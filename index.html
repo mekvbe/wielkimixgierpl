@@ -2450,7 +2450,7 @@ body:has(#tv:not([hidden]) .wick-ending) :is(.demo-toolbar,.tvstatus){visibility
 }
 .wick-owner,.heat-duel .tclock{position:relative;isolation:isolate}
 .wick-frame{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:visible}
-.wick-frame canvas{display:block;width:100%;height:100%}
+.wick-frame svg{display:block;width:100%;height:100%}
 .wick-tip{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
 .wick-tip::before{content:"";position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#705744}
 .burning .wick-tip::before{background:#fffad2;box-shadow:0 0 3px 2px #ffc545,0 0 10px 4px #ff761bbf}
@@ -12946,48 +12946,47 @@ Impreza | drętwa | legendarna`
         d-=arc;
       }
     }
-    return {total,point};
-  }
-  const fuseSurfaces=new Map();
-  function prepareFuse(m,width,height) {
-    const scale=Math.min(2,window.devicePixelRatio || 1);
-    const key=width+"x"+height+"@"+scale;
-    m.canvas.width=Math.round(width*scale);m.canvas.height=Math.round(height*scale);
-    const cached=fuseSurfaces.get(key);
-    if(cached){Object.assign(m,cached,{previous:null});return}
-    const base=document.createElement("canvas");
-    base.width=m.canvas.width;base.height=m.canvas.height;
-    const b=base.getContext("2d");
-    b.scale(scale,scale);
-    const g=fuseGeometry(width,height),path=new Path2D();
-    const first=g.point(0);
-    path.moveTo(first.x,first.y);
-    for(let d=2;d<g.total;d+=2){const p=g.point(d);path.lineTo(p.x,p.y)}
-    path.closePath();
-    b.lineJoin="round";b.lineWidth=6.4;b.strokeStyle="#34221a";b.stroke(path);
-    // Three strands pass over and under each other. Their exposed crowns catch the light.
-    for(let d=0;d<g.total;d+=1.8){
-      const p=g.point(d),q=g.point(Math.min(d+1.9,g.total));
-      const phases=[0,2*Math.PI/3,4*Math.PI/3].map(offset=>d*.48+offset)
-        .sort((a,c)=>Math.cos(a)-Math.cos(c));
-      for(const a of phases){
-        const off=1.95*Math.sin(a),end=1.95*Math.sin(a+.87),light=Math.cos(a);
-        b.strokeStyle=light>.65?"#efca89":light>0?"#ba925f":"#806045";
-        b.lineWidth=light>0?2.4:2;b.lineCap="round";b.beginPath();
-        b.moveTo(p.x+p.nx*off,p.y+p.ny*off);b.lineTo(q.x+q.nx*end,q.y+q.ny*end);b.stroke();
+    const sections=[];
+    let end=0;
+    for(const run of [top,side,top,side]){
+      for(const [length,command] of [[run,"L"],[arc,"A"+r+" "+r+" 0 0 1 "]]){
+        end+=length;
+        const p=point(end);
+        sections.push({end,tail:command+p.x.toFixed(3)+" "+p.y.toFixed(3)});
       }
     }
-    const surface={base,g,path,scale,width,height};
-    if(fuseSurfaces.size>=6)fuseSurfaces.delete(fuseSurfaces.keys().next().value);
-    fuseSurfaces.set(key,surface);
-    Object.assign(m,surface,{previous:null});
+    function remainder(distance){
+      if(distance>=total)return "";
+      const p=point(distance);
+      return "M"+p.x.toFixed(3)+" "+p.y.toFixed(3)+sections.filter(s=>s.end>distance).map(s=>s.tail).join("");
+    }
+    return {total,point,remainder};
+  }
+  function wickSvg(tag,attrs){
+    const el=document.createElementNS("http://www.w3.org/2000/svg",tag);
+    for(const [key,value] of Object.entries(attrs))el.setAttribute(key,value);
+    return el;
+  }
+  function prepareFuse(m,width,height){
+    m.width=width;m.height=height;m.previous=null;
+    m.g=fuseGeometry(width,height);
+    m.svg.setAttribute("viewBox","0 0 "+width+" "+height);
+    m.ash.setAttribute("d",m.g.remainder(0)+"Z");
   }
   function fuseMeter(ms,duration,lit) {
-    const canvas=h("canvas",{}),tip=h("span",{class:"wick-tip"},
+    const svg=wickSvg("svg",{fill:"none","stroke-linejoin":"round",focusable:"false"});
+    const ash=wickSvg("path",{stroke:"#59483c","stroke-width":2.5});
+    const rope=[
+      wickSvg("path",{stroke:"#503420","stroke-width":7}),
+      wickSvg("path",{stroke:"#be935c","stroke-width":5.6}),
+      wickSvg("path",{stroke:"#f5d399","stroke-width":3.8,"stroke-dasharray":"2 3.5"})
+    ];
+    svg.append(ash,...rope);
+    const tip=h("span",{class:"wick-tip"},
       h("i",{class:"wick-flame"}),...Array.from({length:3},()=>h("i",{class:"wick-ember"})));
-    const track=h("div",{class:"wick-frame"+(lit?" burning":""),"aria-hidden":"true"},canvas,tip);
+    const track=h("div",{class:"wick-frame"+(lit?" burning":""),"aria-hidden":"true"},svg,tip);
     tip.hidden=true;
-    const meter={track,canvas,tip,duration:duration || 25000,nextMeasure:0,previous:null};
+    const meter={track,svg,ash,rope,tip,duration:duration || 25000,nextMeasure:0,previous:null};
     queueMicrotask(()=>{if(track.isConnected)paintFuse(meter,ms)});
     return meter;
   }
@@ -13000,16 +12999,12 @@ Impreza | drętwa | legendarna`
       m.nextMeasure=now+200;
     }
     if(!m.g)return;
-    const distance=Math.round((1-Math.max(0,Math.min(1,ms/m.duration)))*m.g.total*2)/2;
+    const distance=(1-Math.max(0,Math.min(1,ms/m.duration)))*m.g.total;
     if(m.previous===distance)return;
     m.previous=distance;
-    const ctx=m.canvas.getContext("2d"),p=m.g.point(distance);
-    ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,m.canvas.width,m.canvas.height);ctx.drawImage(m.base,0,0);
-    if(distance>0){
-      ctx.setTransform(m.scale,0,0,m.scale,0,0);
-      ctx.setLineDash([distance,m.g.total+2]);ctx.lineWidth=7;ctx.strokeStyle="#352c2c";ctx.stroke(m.path);
-      ctx.lineWidth=1.5;ctx.strokeStyle="#77665a";ctx.stroke(m.path);
-    }
+    const p=m.g.point(distance),path=m.g.remainder(distance);
+    for(const strand of m.rope)strand.setAttribute("d",path);
+    m.rope[2].setAttribute("stroke-dashoffset",distance%5.5);
     m.tip.style.transform="translate("+p.x+"px,"+p.y+"px)";
     m.tip.hidden=ms<=0;
   }
