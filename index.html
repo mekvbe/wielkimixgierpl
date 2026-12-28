@@ -2381,12 +2381,14 @@ body:has(#tv:not([hidden]) .wick-ending) :is(.demo-toolbar,.tvstatus){visibility
 .wick-last-face{position:relative;width:var(--face);height:var(--face);isolation:isolate}
 .wick-last-face .av{width:100%;height:100%}
 .wick-tail{position:absolute;width:72%;height:.055em;min-height:5px;font-size:var(--face);background:repeating-linear-gradient(124deg,#85633d 0 2px,#e6bf82 3px 5px,#72523a 6px);right:86%;top:61%;border-radius:1em;transform-origin:right;z-index:-1}
-.wick-tail::before{content:"";position:absolute;left:0;bottom:0;width:.1em;height:.18em;min-width:9px;min-height:13px;border-radius:75% 16% 65% 49%;background:radial-gradient(ellipse at bottom,#ffffcf 15%,#ffc755 42%,#ff651c 75%,transparent 84%);box-shadow:0 0 .04em #ff9a37}
+.wick-tail-tip{position:absolute;right:158%;top:61%;font-size:var(--face);width:0;height:0;z-index:1}.wick-tail-tip::before{content:"";position:absolute;left:0;bottom:0;width:.1em;height:.18em;min-width:9px;min-height:13px;border-radius:75% 16% 65% 49%;background:radial-gradient(ellipse at bottom,#ffffcf 15%,#ffc755 42%,#ff651c 75%,transparent 84%);box-shadow:0 0 .04em #ff9a37}
 .wick-fragment,.wick-ring,.wick-dust{position:absolute;inset:0;pointer-events:none}
 .wick-ring{border-radius:50%;border:3px solid #ffc36c;opacity:0}
 .wick-dust{inset:50% auto auto 50%;width:clamp(3px,.5vw,8px);height:clamp(2px,.34vw,6px);border-radius:60%;background:#ffbb59;opacity:0}
 .wick-ending[data-phase="burst"] .wick-last-face{background:radial-gradient(circle,#9c674959,transparent 58%)}
 @media(prefers-reduced-motion:no-preference){
+ .wick-tail-tip{animation:wick-final-tip var(--length) ease-in both;animation-delay:var(--delay)}
+ @keyframes wick-final-tip{from{right:158%}to{right:86%}}
  .wick-tail{animation:wick-final-burn var(--length) ease-in both;animation-delay:var(--delay)}
  .wick-fragment{animation:wick-break var(--length) cubic-bezier(.15,.64,.26,1) both;animation-delay:var(--delay)}
  .wick-ring{animation:wick-ring-out var(--length) ease-out both;animation-delay:var(--delay)}
@@ -12946,11 +12948,15 @@ Impreza | drętwa | legendarna`
     }
     return {total,point};
   }
+  const fuseSurfaces=new Map();
   function prepareFuse(m,width,height) {
     const scale=Math.min(2,window.devicePixelRatio || 1);
+    const key=width+"x"+height+"@"+scale;
+    m.canvas.width=Math.round(width*scale);m.canvas.height=Math.round(height*scale);
+    const cached=fuseSurfaces.get(key);
+    if(cached){Object.assign(m,cached,{previous:null});return}
     const base=document.createElement("canvas");
-    base.width=m.canvas.width=Math.round(width*scale);
-    base.height=m.canvas.height=Math.round(height*scale);
+    base.width=m.canvas.width;base.height=m.canvas.height;
     const b=base.getContext("2d");
     b.scale(scale,scale);
     const g=fuseGeometry(width,height),path=new Path2D();
@@ -12971,13 +12977,19 @@ Impreza | drętwa | legendarna`
         b.moveTo(p.x+p.nx*off,p.y+p.ny*off);b.lineTo(q.x+q.nx*end,q.y+q.ny*end);b.stroke();
       }
     }
-    Object.assign(m,{base,g,path,scale,width,height,previous:null});
+    const surface={base,g,path,scale,width,height};
+    if(fuseSurfaces.size>=6)fuseSurfaces.delete(fuseSurfaces.keys().next().value);
+    fuseSurfaces.set(key,surface);
+    Object.assign(m,surface,{previous:null});
   }
   function fuseMeter(ms,duration,lit) {
     const canvas=h("canvas",{}),tip=h("span",{class:"wick-tip"},
       h("i",{class:"wick-flame"}),...Array.from({length:3},()=>h("i",{class:"wick-ember"})));
     const track=h("div",{class:"wick-frame"+(lit?" burning":""),"aria-hidden":"true"},canvas,tip);
-    return {track,canvas,tip,duration:duration || 25000,nextMeasure:0,previous:null};
+    tip.hidden=true;
+    const meter={track,canvas,tip,duration:duration || 25000,nextMeasure:0,previous:null};
+    queueMicrotask(()=>{if(track.isConnected)paintFuse(meter,ms)});
+    return meter;
   }
   function paintFuse(m,ms) {
     const now=performance.now();
@@ -13256,7 +13268,6 @@ Impreza | drętwa | legendarna`
       d.finishAge=0;
       if (board.phase==="burnout") {
         board.phase="burst";
-        cue("timeout");
       } else {
         d.w=1-d.act;
         board.phase="result";
@@ -20168,6 +20179,74 @@ Impreza | drętwa | legendarna`
       if (important) duckUntil = now + 490;
     } catch (e) {}
   }
+  // Unpitched effects generated locally so the blast never waits for a download.
+  let wickBed=null, wickSamples=null, lastBlastKey=null;
+  function wickNoise() {
+    if (wickSamples?.context===audio) return wickSamples;
+    const rate=audio.sampleRate;
+    const hiss=audio.createBuffer(1,Math.floor(rate*1.73),rate);
+    const grain=hiss.getChannelData(0);
+    let snap=0;
+    for(let i=0;i<grain.length;i++){
+      if(Math.random()<42/rate) snap=.4+.6*Math.random();
+      grain[i]=(Math.random()*2-1)*(.055+snap);
+      snap*=Math.exp(-1/(.0028*rate));
+    }
+    const blast=audio.createBuffer(1,Math.ceil(rate*.65),rate);
+    const wave=blast.getChannelData(0);
+    for(let i=0;i<wave.length;i++) wave[i]=Math.random()*2-1;
+    return wickSamples={context:audio,hiss,blast};
+  }
+  function stopWickBed() {
+    if(!wickBed)return;
+    const {source,gain,filter}=wickBed, t=source.context.currentTime;
+    wickBed=null;
+    gain.gain.cancelScheduledValues(t);
+    gain.gain.setTargetAtTime(0,t,.012);
+    source.onended=()=>{source.disconnect();filter.disconnect();gain.disconnect()};
+    source.stop(t+.075);
+  }
+  function wickAudible(){
+    return audio?.state==="running" && sfxGain && !document.hidden && AUc().s && AUc().sv;
+  }
+  function updateWickBed(t,now) {
+    const d=t?.d;
+    if(!t?.arena || !d || !(t.ph==="burnout" || t.ph==="duel" && d.run) || !wickAudible()){
+      stopWickBed();return;
+    }
+    const ms=t.ph==="burnout"?0:d.k[d.act]-Math.max(0,Date.now()-recvAt);
+    if(ms<=0 && t.ph!=="burnout"){stopWickBed();return}
+    if(wickBed && now<wickBed.next)return;
+    if(!wickBed){
+      const source=audio.createBufferSource(), gain=audio.createGain(), filter=audio.createBiquadFilter();
+      source.buffer=wickNoise().hiss;source.loop=true;filter.type="highpass";filter.frequency.value=1050;
+      gain.gain.value=0;source.connect(filter);filter.connect(gain);gain.connect(sfxGain);
+      source.start();wickBed={source,gain,filter,next:0};
+    }
+    const heat=Math.max(0,Math.min(1,1-ms/5000)), t0=audio.currentTime;
+    wickBed.gain.gain.setTargetAtTime(.32+.73*heat,t0,.075);
+    wickBed.source.playbackRate.setTargetAtTime(.87+.83*heat,t0,.08);
+    wickBed.next=now+70;
+  }
+  function playWickBlast(view){
+    stopWickBed();
+    if(lastBlastKey===view.arena.key)return;
+    lastBlastKey=view.arena.key;
+    if(!wickAudible() || (view.d.finishAge||0)+Math.max(0,Date.now()-recvAt)>250)return;
+    const now=audio.currentTime, noise=audio.createBufferSource(), lp=audio.createBiquadFilter(), env=audio.createGain();
+    noise.buffer=wickNoise().blast;lp.type="lowpass";
+    lp.frequency.setValueAtTime(6600,now);lp.frequency.exponentialRampToValueAtTime(210,now+.47);
+    env.gain.setValueAtTime(.001,now);env.gain.exponentialRampToValueAtTime(.85,now+.006);
+    env.gain.exponentialRampToValueAtTime(.001,now+.57);
+    noise.connect(lp);lp.connect(env);env.connect(sfxGain);noise.start(now);noise.stop(now+.59);
+    noise.onended=()=>{noise.disconnect();lp.disconnect();env.disconnect()};
+    const thud=audio.createOscillator(), low=audio.createGain();
+    thud.frequency.setValueAtTime(122,now);thud.frequency.exponentialRampToValueAtTime(36,now+.28);
+    low.gain.setValueAtTime(.001,now);low.gain.exponentialRampToValueAtTime(.52,now+.012);low.gain.exponentialRampToValueAtTime(.001,now+.34);
+    thud.connect(low);low.connect(sfxGain);thud.start(now);thud.stop(now+.36);
+    thud.onended=()=>{thud.disconnect();low.disconnect()};
+  }
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)stopWickBed()});
   function syncSfxVol() {
     var A = AUc();
     if (!sfxGain) return;
@@ -22627,7 +22706,7 @@ Impreza | drętwa | legendarna`
         const a=i*Math.PI/8, r=8+i%4*2;
         face.append(h("i",{class:"wick-dust",style:"--px:"+r*Math.cos(a)+"vmin;--py:"+r*Math.sin(a)+"vmin"}));
       }
-    } else face.append(h("i",{class:"wick-tail"}),avEl(player[2]));
+    } else face.append(h("i",{class:"wick-tail"}),h("i",{class:"wick-tail-tip"}),avEl(player[2]));
     return h("section",{class:"wick-ending","data-phase":phase,style:"--length:"+duration+"ms;--delay:-"+age+"ms"},
       h("small",{text:burst?"Lont dopalony!":"Ostatni żar…"}),face,h("strong",{text:player[0]}));
   }
@@ -22636,6 +22715,7 @@ Impreza | drętwa | legendarna`
       d = T.d;
     if (T.arena && isWickEnding(ph)) {
       st.append(wickEnding(ph,d,T.p[d.act===0?d.a:d.b]));
+      if(ph==="burst")playWickBlast(T);
       return;
     }
     if (T.arena && !d) return arenaPanel(st,T,-1,null);
@@ -23414,6 +23494,7 @@ Impreza | drętwa | legendarna`
   function tvFrame(now) {
     requestAnimationFrame(tvFrame);
     fadeMusic(now || performance.now());
+    updateWickBed(T,now || performance.now());
     if (!T) return;
     tvLive.forEach(x => {
       var ms = x.get();
