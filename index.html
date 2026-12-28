@@ -2420,6 +2420,25 @@ body[data-acc="floor"] :is(.cluecard,.pcard,.rail){border-color:#845239}body[dat
  .heat-duel .vs{display:none}.heat-duel .tclock{grid-template-areas:"name name" "role time" "rope rope";padding:1.1vh 2vw}
  .heat-duel .cluecard .clue{font-size:clamp(22px,10vw,62px)!important}
 }
+.wick-owner,.heat-duel .tclock{position:relative;isolation:isolate}
+.wick-frame{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:visible}
+.wick-frame canvas{display:block;width:100%;height:100%}
+.wick-tip{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
+.wick-tip::before{content:"";position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#705744}
+.burning .wick-tip::before{background:#fffad2;box-shadow:0 0 3px 2px #ffc545,0 0 10px 4px #ff761bbf}
+.wick-flame,.wick-ember{display:none;position:absolute;pointer-events:none}
+.burning .wick-flame{display:block;bottom:0;left:-5px;width:11px;height:20px;transform-origin:50% 100%;transform:rotate(12deg);
+ border-radius:75% 15% 68% 48%;background:radial-gradient(ellipse at 42% 85%,#ffffdb 4%,#ffe482 24%,#ff9b30 49%,#fa491bd1 70%,transparent 84%);filter:drop-shadow(0 0 2px #ff761f)}
+.heat-duel .tclock,.duelist.wick-owner,.pcard.wick-owner{padding:max(15px,2.1vh) max(16px,1.8vw)}
+.heat-example-clock.wick-owner{padding:1em .9em;min-height:3em}
+@media(prefers-reduced-motion:no-preference){
+ .burning .wick-flame{animation:wick-flicker .38s ease-in-out infinite alternate}
+ @keyframes wick-flicker{0%{transform:rotate(-8deg) scale(.93,.88)}55%{transform:rotate(7deg) scale(.87,1.06)}100%{transform:rotate(16deg) scale(1,.96)}}
+ .burning .wick-ember{display:block;width:2px;height:3px;border-radius:60%;background:#ffcf80;--drift:7px;--rise:-16px;animation:wick-drift 1.15s ease-out infinite}
+ .burning .wick-ember:nth-child(3){--drift:-6px;--rise:-12px;animation-delay:-.39s}
+ .burning .wick-ember:nth-child(4){--drift:3px;--rise:-21px;animation-delay:-.77s}
+ @keyframes wick-drift{0%{transform:translate(0,-3px);opacity:0}20%{opacity:.74}100%{transform:translate(var(--drift),var(--rise)) scale(.35);opacity:0}}
+}
 </style>
 <script src="polyfills.js"></script>
 <script src="touch-feedback.js"></script>
@@ -12880,25 +12899,101 @@ Impreza | drętwa | legendarna`
   function heatToken() {
     return h("i",{class:"heat-token","aria-hidden":"true"});
   }
-  function fuseMeter(ms, duration, lit) {
-    const reel=h("i",{class:"fuse-reel"});
-    const track=h("div",{class:"fuse-meter"+(lit?" burning":""),"aria-hidden":"true"},reel);
-    const meter={track,reel,duration:duration || 25000};
-    paintFuse(meter,ms);
-    return meter;
+  // Follow the same rounded perimeter for the braid, the char and the flame.
+  function fuseGeometry(width,height) {
+    const inset=6,w=width-2*inset,h=height-2*inset,r=Math.min(14,w/3,h/3);
+    const top=w-2*r,side=h-2*r,arc=Math.PI*r/2,total=2*(top+side)+4*arc;
+    function point(distance) {
+      let d=Math.max(0,Math.min(total,distance));
+      const corners=[[w-r,r],[w-r,h-r],[r,h-r],[r,r]];
+      for(let i=0;i<4;i++){
+        const run=i%2?side:top,angle=i*Math.PI/2,dx=Math.cos(angle),dy=Math.sin(angle);
+        const [cx,cy]=corners[i];
+        if(d<=run) return {x:inset+cx+dy*r-(run-d)*dx,y:inset+cy-dx*r-(run-d)*dy,nx:-dy,ny:dx};
+        d-=run;
+        if(d<=arc || i===3){
+          const a=angle-Math.PI/2+Math.min(d,arc)/r;
+          return {x:inset+cx+r*Math.cos(a),y:inset+cy+r*Math.sin(a),nx:-Math.cos(a),ny:-Math.sin(a)};
+        }
+        d-=arc;
+      }
+    }
+    return {total,point};
   }
-  function paintFuse(meter,ms) {
-    const remaining=Math.max(0,Math.min(1,ms/meter.duration));
-    if (remaining===meter.previous) return;
-    meter.previous=remaining;
-    meter.reel.style.transform="translateX("+((remaining-1)*100)+"%)";
+  function prepareFuse(m,width,height) {
+    const scale=Math.min(2,window.devicePixelRatio || 1);
+    const base=document.createElement("canvas");
+    base.width=m.canvas.width=Math.round(width*scale);
+    base.height=m.canvas.height=Math.round(height*scale);
+    const b=base.getContext("2d");
+    b.scale(scale,scale);
+    const g=fuseGeometry(width,height),path=new Path2D();
+    const first=g.point(0);
+    path.moveTo(first.x,first.y);
+    for(let d=2;d<g.total;d+=2){const p=g.point(d);path.lineTo(p.x,p.y)}
+    path.closePath();
+    b.lineJoin="round";b.lineWidth=6.4;b.strokeStyle="#34221a";b.stroke(path);
+    // Three strands pass over and under each other. Their exposed crowns catch the light.
+    for(let d=0;d<g.total;d+=1.8){
+      const p=g.point(d),q=g.point(Math.min(d+1.9,g.total));
+      const phases=[0,2*Math.PI/3,4*Math.PI/3].map(offset=>d*.48+offset)
+        .sort((a,c)=>Math.cos(a)-Math.cos(c));
+      for(const a of phases){
+        const off=1.95*Math.sin(a),end=1.95*Math.sin(a+.87),light=Math.cos(a);
+        b.strokeStyle=light>.65?"#efca89":light>0?"#ba925f":"#806045";
+        b.lineWidth=light>0?2.4:2;b.lineCap="round";b.beginPath();
+        b.moveTo(p.x+p.nx*off,p.y+p.ny*off);b.lineTo(q.x+q.nx*end,q.y+q.ny*end);b.stroke();
+      }
+    }
+    Object.assign(m,{base,g,path,scale,width,height,previous:null});
+  }
+  function fuseMeter(ms,duration,lit) {
+    const canvas=h("canvas",{}),tip=h("span",{class:"wick-tip"},
+      h("i",{class:"wick-flame"}),...Array.from({length:3},()=>h("i",{class:"wick-ember"})));
+    const track=h("div",{class:"wick-frame"+(lit?" burning":""),"aria-hidden":"true"},canvas,tip);
+    return {track,canvas,tip,duration:duration || 25000,nextMeasure:0,previous:null};
+  }
+  function paintFuse(m,ms) {
+    const now=performance.now();
+    if(now>=m.nextMeasure){
+      const w=m.track.clientWidth,h=m.track.clientHeight;
+      if(w<24||h<24)return;
+      if(w!==m.width || h!==m.height)prepareFuse(m,w,h);
+      m.nextMeasure=now+200;
+    }
+    if(!m.g)return;
+    const distance=Math.round((1-Math.max(0,Math.min(1,ms/m.duration)))*m.g.total*2)/2;
+    if(m.previous===distance)return;
+    m.previous=distance;
+    const ctx=m.canvas.getContext("2d"),p=m.g.point(distance);
+    ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,m.canvas.width,m.canvas.height);ctx.drawImage(m.base,0,0);
+    if(distance>0){
+      ctx.setTransform(m.scale,0,0,m.scale,0,0);
+      ctx.setLineDash([distance,m.g.total+2]);ctx.lineWidth=7;ctx.strokeStyle="#352c2c";ctx.stroke(m.path);
+      ctx.lineWidth=1.5;ctx.strokeStyle="#77665a";ctx.stroke(m.path);
+    }
+    m.tip.style.transform="translate("+p.x+"px,"+p.y+"px)";
+    m.tip.hidden=ms<=0;
   }
   function heatOpening() {
-    const clock=(label,side)=>h("div",{class:"heat-example-clock "+side},
-      h("b",{text:label}),fuseMeter(25000,25000,true).track);
-    return h("div",{class:"heat-opening"},h("h1",{text:"Czas parzy!"}),
-      h("div",{class:"heat-demo-labels"},clock("Twój lont","first"),clock("Lont rywala","second")),
+    const meters=[fuseMeter(25000,25000,true),fuseMeter(25000,25000,false)];
+    const boxes=meters.map((m,i)=>h("div",{class:"heat-example-clock wick-owner"},
+      h("b",{text:i?"Lont rywala":"Twój lont"}),m.track));
+    const scene=h("div",{class:"heat-opening"},h("h1",{text:"Czas parzy!"}),
+      h("div",{class:"heat-demo-labels"},boxes),
       h("p",{text:"Pali się tylko lont odpowiadającego. Trafisz — ratujesz swój. Pasujesz — pali się dalej."}));
+    const start=performance.now();
+    requestAnimationFrame(function frame(now){
+      if(!scene.isConnected)return;
+      const elapsed=Math.min(4200,now-start);
+      meters.forEach((m,i)=>{
+        const burnt=Math.max(0,Math.min(2100,elapsed-i*2100));
+        m.track.classList.toggle("burning",elapsed<4200 && (elapsed<2100?i===0:i===1));
+        paintFuse(m,25000-burnt*5);
+      });
+      if(elapsed<4200)requestAnimationFrame(frame);
+    });
+    return scene;
   }
   function heatDeck(v,select) {
     const deck=h("div",{class:"heat-deck"});
@@ -13495,7 +13590,7 @@ Impreza | drętwa | legendarna`
         text: f.arena ? (d.act===i?"Teraz odpowiada":"Rywal") : i === 0 ? "pretendent" : "broni pola"
       }));
       const fuse=f.arena ? fuseMeter(d.k[i],d.duration,d.act===i && d.run) : null;
-      if (fuse) box.append(fuse.track);
+      if (fuse) {box.classList.add("wick-owner");box.append(fuse.track)}
       liveEls.push({fuse,
         el: clk,
         box,
@@ -24017,7 +24112,7 @@ Impreza | drętwa | legendarna`
       class: "eyebrow",
       text: d.cn
     }), tm));
-    if (PT.arena) card.append(personalFuse.track);
+    if (PT.arena) {card.classList.add("wick-owner");card.append(personalFuse.track)}
     if (d.act !== side) card.append(h("div", {
       class: "pstatus",
       text: PT.arena ? "Twój lont zgaszony · odpowiada rywal" : "Teraz odpowiada rywal…"
