@@ -68,7 +68,7 @@ const noop=()=>{};
 const element=new Proxy(noop,{get:(_,key)=>key==="then"?undefined:element,apply:()=>element});
 const source=read("index.html").split("<script>").pop().split("</script>")[0]
   .replace("var TEST = false;", "var TEST = true;")
-  .replace("  route();", `
+  .replace("\n  route();", `
     renderHost=renderPhone=renderChips=renderTv=renderTvWait=tvStatus=wakeWant=
       syncSfxVol=setMusic=playCues=pbSync=paintLive=()=>{};
     window.probe={state:()=>PT,tv:()=>T,priv:()=>PP,action:phoneDo,
