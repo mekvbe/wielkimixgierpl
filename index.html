@@ -2316,6 +2316,9 @@ body[data-bg]:has(.game-setup)::after{filter:brightness(.63) saturate(.83)}
 .setup-help{background:#11192b;max-height:85dvh;overflow:auto}
 @media(max-width:365px){.setup-panel{padding:3px 10px}.game-setup .seg button{font-size:13px;padding:5px}.game-setup .srow-l span{font-size:16px}}
 @media(max-height:510px){.game-setup{gap:5px}.game-setup .cta .btn{min-height:42px;padding:8px}}
+.arena-panel{padding:1.2em;max-width:70rem;margin:auto;background:#182239;color:#fff;border-radius:1em;line-height:1.35}
+.arena-panel h2{margin:.35em 0;line-height:1.1}.arena-options,.arena-standings{display:flex;flex-wrap:wrap;gap:.45em;margin:.75em 0}.arena-options>span,.arena-standings>span{padding:.35em .65em;background:#263857;border-radius:.5em}.arena-standings{font-size:.82em}.arena-panel input{max-width:7em}
+#stage>.arena-panel{position:absolute;inset:12% 5% 4%;max-width:none;overflow:auto;font-size:min(3.2vh,2.4vw);padding:3vh 4vw}#stage .arena-options>span{background:#ffcf64;color:#151c2d;font-weight:800}
 </style>
 <script src="polyfills.js"></script>
 <script src="touch-feedback.js"></script>
@@ -4838,12 +4841,12 @@ function fmDrawPhone(root,g,i){
 
   var GAMES_ALL = [{
     id: "floor",
-    name: "Plansza",
+    name: "Arena pojedynków",
     av: 8,
-    desc: "Wybierasz sąsiada na planszy i mierzysz się z nim w pojedynku na czas. Jeśli wygrasz, przejmujesz jego pola.",
+    desc: "Wyzwij rywala, wybierzcie kategorię i walczcie na dwóch zegarach. Najlepsza dwójka zagra finał do dwóch zwycięstw.",
     meta: "4-16 graczy · 1 na 1",
     host: true,
-    tag: "Pojedynki o terytorium",
+    tag: "Turniej na dwóch zegarach",
     badge: "4-16",
     bg: "VS",
     min: 4,
@@ -4963,7 +4966,7 @@ function fmDrawPhone(root,g,i){
   var gameById = id => GAMES.find(g => g.id === id);
   var gameLocked = id => !gameById(id);
   var RULES = {fam:["Odpowiedz na dwa pytania","Wskaż osobę i obstawiaj odpowiedzi","Ścigaj się w pojedynkach na dwóch telefonach","Pokaż hasło lub zgaduj na głos","W 5 sekund podaj 3 odpowiedzi","Odbierz rodzinną nagrodę"],
-    floor: ["Pretendent wyzywa sąsiada", "Kategoria broniącego się", "Dobrze = zegar przechodzi", "Kto straci czas, traci pola"],
+    floor: ["Wybierz rywala", "Odrzuć kategorię, rywal wybiera z dwóch", "Trafienie przełącza zegar", "Finał do dwóch zwycięstw"],
     kal: ["Jedna osoba pokazuje, bez słów", "Drużyna zgaduje na czas", "Każde hasło = 1 punkt", "Pominięte hasło przepada"],
     ank: ["Zgadujcie najczęstsze odpowiedzi", "Trzy błędy = szansa rywali", "Kradzież zabiera całą pulę", "Wygrywa więcej punktów"],
     quiz: ["Pytania A-D, prawda/fałsz, liczby i kolejność", "Co 3 pytania głosujecie na kategorię", "Drużyny się naradzają", "Dobra odpowiedź = 1 punkt"],
@@ -9949,6 +9952,10 @@ Impreza | drętwa | legendarna`
     }
   }
   function phoneAction(idx, a, uid) {
+    if (a.k === "arena" && _S.app==="floor" && _S.floor.arena) {
+      const f=_S.floor, me=f.players.findIndex(p=>p.ri===idx);
+      return arenaInput(f,me,String(a.q),a.v);
+    }
     if (a.k === "floorJudge") return floorJudge(idx, uid, a);
     if(a.k==="famLive"&&_S.app==="fam")return fmRelay(idx,a);
     if(a.k==="fam"&&_S.app==="fam")return familyAction(idx,a);
@@ -11163,7 +11170,7 @@ Impreza | drętwa | legendarna`
   var isTeamGame = id => id === "kal" || id === "ank" || id === "quiz" && _S.cfg.quiz.mode !== "solo";
   function settingsSummary(id) {if(id==="fam")return ["4-12 graczy","Pokaż to! • 5 sekund","Rodzinna gala"];
     var c = _S.cfg[id];
-    if (id === "floor") return [...(floorPresenterIndex() >= 0 ? ["Prowadzi " + c.presenter] : []), `${c.time} s na gracza`, `kara za pas ${c.pen} s`, "losowe kategorie", c.adult ? "treści 18+" : "bez treści 18+"];
+    if (id === "floor") return [...(floorPresenterIndex() >= 0 ? ["Prowadzi " + c.presenter] : []), `${c.time} s na gracza`, `kara za pas ${c.pen} s`, "weto i wybór kategorii", "finał do dwóch zwycięstw", c.adult ? "treści 18+" : "bez treści 18+"];
     if (id === "kal") return [`pakiet: ${packName(C.kal, c.pack)}`, `${c.time} s na turę`, `${c.rounds} ${plural(c.rounds, "tura", "tury", "tur")} na drużynę`];
     if (id === "ank") return [`pakiet: ${packName(C.ank, c.pack)}`, `${c.count} ${plural(c.count, "pytanie", "pytania", "pytań")}`, ...(autoMode() ? [c.buzz ? "na refleks" : "na zmianę", c.seconds ? c.seconds + " s na odpowiedź" : "bez limitu"] : []), ...(c.doubleLast ? ["finał ×2"] : [])];
     if (id === "quiz") return [c.mode === "solo" ? "każdy na siebie" : "drużynowo", c.cat !== "pack" && autoMode() ? "kategorie: głosowanie" : `pakiet: ${packName(C.quiz, c.pack)}`, `${c.count} ${plural(c.count, "pytanie", "pytania", "pytań")}`, `${c.time} s na pytanie`];
@@ -11701,16 +11708,17 @@ Impreza | drętwa | legendarna`
     var team = false,
       err = "";
     if (id === "floor") {
-      notes.push("Kategorie losujemy na początku gry. Są wśród nich zdjęcia, parodie, emoji i hasła.");
+      notes.push("Gracze wybierają kategorię przed każdą walką. Są wśród nich zdjęcia, parodie, emoji i hasła.");
       groups.push(sgroup(null, null,
         srow("Prowadzący",floorPresenterPicker(cfg)),
         srow("Czas na gracza",optSeg("fTime","Czas na gracza",FLOOR_TIMES,snapTo(cfg.time,FLOOR_TIMES)," s",v=>cfg.time=v)),
         srow("Kara za pas",optSeg("fPen","Kara za pas",FLOOR_PENS,snapTo(cfg.pen,FLOOR_PENS)," s",v=>cfg.pen=v)),
-        srow("Losowe miejsca",toggleSw("shufIn",cfg.shuffle,v=>cfg.shuffle=v)),
+
         srow("Treści 18+",toggleSw("adultIn",cfg.adult,v=>{cfg.adult=v;changed()}),"Pikantne obrazki i parodie logo")));
       n = floorRoster().length;
-      notes.push("Prowadzący wybiera rywali i ocenia odpowiedzi na głos. Nie zajmuje pola na planszy.");
-      if (floorPresenterMissing()) err = "Prowadzący jest poza pokojem. Wybierz inną osobę.";
+      notes.push("Prowadzący może obsługiwać wybory i oceniać odpowiedzi na głos. O awansie decydują wygrane, bezpośrednia walka dwóch remisujących, potem zachowane sekundy i dogrywka liczbowa.");
+      if (arenaCategories().length < 5) err = "Do finału potrzeba pięciu kategorii z hasłami.";
+      else if (floorPresenterMissing()) err = "Prowadzący jest poza pokojem. Wybierz inną osobę.";
       else if (n < MIN_FLOOR) err = cfg.presenter || !vipMode()
         ? `Potrzeba ${MIN_FLOOR} graczy poza prowadzącym.` : `Minimum ${MIN_FLOOR} graczy.`;
     } else if (id === "kal") {
@@ -12055,6 +12063,10 @@ Impreza | drętwa | legendarna`
     if (id === "fam") {
       body = [h("h3",{text:"Gala rodzinna"}),list(z.g.rows)];
 
+    } else if (id==="floor" && z.arena) {
+      const t=floorPayload(), panel=h("div",{});
+      arenaPanel(panel,t,-1,null);
+      body=[panel];
     } else if (id === "floor") {
       var counts = (z.players || []).map((_, i) => [i, fTiles(i).length]).filter(x => x[1] > 0);
       // Keep the declared champion first when the host ends a tied board.
@@ -12253,7 +12265,7 @@ Impreza | drętwa | legendarna`
     stopTimers();
     if (id === "floor") {
       var f = _S.floor;
-      if (f.owner && f.owner.length) {
+      if (f.arena) { f.phase="champion"; f.duel=null; f.early=true; f.arena.choices=[]; delete f.arena.tie; } else if (f.owner && f.owner.length) {
         var al = fAlive();
         var best = al[0];
         al.forEach(p => {
@@ -12576,55 +12588,222 @@ Impreza | drętwa | legendarna`
     if (!ids.length) return;
     shuffle(R.map((_, i) => i)).forEach((pi, k) => R[pi].cat = ids[k % ids.length]);
   }
+  function arenaSchedule(n) {
+    const seats = shuffle(Array.from({length:n}, (_, i) => i));
+    const quota = n <= 8 && n % 2 === 0 ? 3 : 2;
+    const edges = [];
+    seats.forEach((id, i) => {
+      edges.push([id, seats[(i+1)%n]]);
+      if (quota === 3 && i < n/2) edges.push([id, seats[i+n/2]]);
+    });
+    return {edges, quota};
+  }
+  function arenaCategories() {
+    return floorCatList().filter(c => c.items.length);
+  }
   function floorStart() {
+    const players = floorRoster().map(p => ({name:p.name, av:avIdx(p.av), ri:_S.roster.indexOf(p)}));
+    if (players.length < MIN_FLOOR || players.length > 16 || arenaCategories().length < 5) return;
     judgeOfflineAt = 0;
-    var eligible = floorRoster();
-    fDealRandom(eligible);
-    var roster = eligible.map(p => ({
-      name: p.name.trim() || "?",
-      cat: p.cat,
-      av: avIdx(p.av),
-      ri: _S.roster.indexOf(p)
-    }));
-    var n = roster.length;
-    if (n < MIN_FLOOR || n > MAX_PLAYERS) return;
-    var _gridFor = gridFor(n),
-      rows = _gridFor.rows,
-      cols = _gridFor.cols;
-    var order = _S.cfg.floor.shuffle ? shuffle(roster.map((_, i) => i)) : roster.map((_, i) => i);
-    var owner = new Array(rows * cols).fill(-1);
-    var lastK = n - cols * (rows - 1),
-      off = Math.floor((cols - lastK) / 2);
-    var k = 0;
-    for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
-      if (r === rows - 1 && (c < off || c >= off + lastK)) continue;
-      owner[r * cols + c] = order[k++];
-    }
-    var intro = true;
-    _S.floor = {
-      phase: intro ? "intro" : "board",
-      players: roster,
-      presenter: _S.cfg.floor.presenter || "",
-      presenterUid: floorPresenterId(_S.cfg.floor.presenter),
-      roundId: Date.now().toString(36),
-      revision: 0,
-      owner,
-      rows,
-      cols,
-      sel: null,
-      duel: null,
-      hist: [],
-      log: [],
-      used: {},
-      champ: null,
-      intro: intro ? {
-        id: Math.random().toString(36).slice(2, 10),
-        at: Date.now(),
-        dur: 0
-      } : null
+    const schedule = arenaSchedule(players.length);
+    const f = _S.floor = {
+      players, presenter:_S.cfg.floor.presenter || "", presenterUid:floorPresenterId(_S.cfg.floor.presenter),
+      roundId:Date.now().toString(36), revision:0, used:{}, owner:[], hist:[], log:[], duel:null,
+      arena:{...schedule, fights:[], challenges:players.map(()=>0), key:0, final:null}
     };
-    if (!intro) cue("gamestart");
+    f.phase="arenaIntro";
+    cue("gamestart");
     changed();
+  }
+  function arenaStats(f) {
+    const rows = f.players.map((p,id)=>({id, wins:0, played:0, time:0}));
+    for (const fight of f.arena.fights) {
+      rows[fight.a].played++;
+      rows[fight.b].played++;
+      rows[fight.win].wins++;
+      rows[fight.win].time += fight.seconds;
+    }
+    return rows.sort((a,b)=>b.wins-a.wins || b.time-a.time || a.id-b.id);
+  }
+  function arenaTurn(f, phase, actor, choices) {
+    const s = f.arena;
+    f.phase = phase;
+    Object.assign(s,{actor,choices,key:s.key+1,until:Date.now()+10000});
+  }
+  function arenaNextPair(f) {
+    const s = f.arena;
+    if (!s.edges.length) return arenaQualify(f);
+    const stats = arenaStats(f).sort((a,b)=>a.played-b.played || s.challenges[a.id]-s.challenges[b.id]);
+    const a = stats.find(x=>s.edges.some(pair=>pair.includes(x.id))).id;
+    const rivals = stats.filter(x=>x.id!==a && s.edges.some(pair=>pair.includes(a)&&pair.includes(x.id))).map(x=>x.id);
+    s.pair = [a];
+    s.challenges[a]++;
+    arenaTurn(f,"rival",a,rivals);
+    if (rivals.length===1) arenaSelect(f,rivals[0]);
+  }
+  function arenaSelect(f, choice) {
+    const s = f.arena;
+    if (!s.choices?.includes(choice)) return;
+    if (f.phase==="rival") {
+      const a=s.actor;
+      s.pair=[a,choice];
+      s.edges=s.edges.filter(pair=>!(pair.includes(a)&&pair.includes(choice)));
+      arenaTurn(f,"ban",a,shuffle(arenaCategories().map(c=>c.id)).slice(0,3));
+    } else {
+      const left=s.choices.filter(x=>x!==choice);
+      if (f.phase==="ban") arenaTurn(f,"pick",s.pair[1],left);
+      else if (f.phase==="pick") arenaDuel(f,choice,0);
+      else if (f.phase==="draft") {
+        const fin=s.final, step=fin.step++;
+        if (step===1 || step===2) fin.order.push(choice);
+        if (step===3) {
+          fin.order.push(left[0]);
+          arenaDuel(f,fin.order[0],0);
+        } else arenaTurn(f,"draft",fin.ids[fin.step%2],left);
+      }
+    }
+  }
+  function arenaDuel(f, cat, starter) {
+    f.arena.choices=[];
+    fStartDuel(...f.arena.pair,cat,starter);
+    fToggle();
+  }
+  function arenaQualify(f) {
+    const s=f.arena;
+    const groups=[];
+    for (const row of arenaStats(f)) {
+      let group=groups[groups.length-1];
+      if (!group || group[0].wins!==row.wins) groups.push(group=[]);
+      group.push(row);
+    }
+    s.seeds=[];
+    s.groups=[];
+    for (const group of groups) {
+      const match=group.length===2 && s.fights.find(x=>group.every(row=>row.id===x.a||row.id===x.b));
+      if (match) {
+        s.groups.push([match.win],[group.find(x=>x.id!==match.win).id]);
+      } else {
+        let t=-1;
+        for (const row of group) {
+          if (row.time!==t) s.groups.push([]);
+          t=row.time;
+          s.groups[s.groups.length-1].push(row.id);
+        }
+      }
+    }
+    arenaSeed(f);
+  }
+  function arenaSeed(f) {
+    const s=f.arena;
+    while (s.seeds.length<2) {
+      const group=s.groups.shift();
+      if (group.length===1) {s.seeds.push(group[0]);continue;}
+      const x=17+Math.floor(Math.random()*79), y=12+Math.floor(Math.random()*48);
+      s.tie={ids:group,answers:{},q:"Ile to "+x+" × "+y+"?",target:x*y};
+      arenaTurn(f,"estimate",-1,[]);
+      s.until=Date.now()+25000;
+      return;
+    }
+    s.pair=s.seeds.slice();
+    s.final={ids:s.pair.slice(),score:[0,0],step:0,order:[]};
+    arenaTurn(f,"draft",s.pair[0],shuffle(arenaCategories().map(c=>c.id)).slice(0,5));
+  }
+  function arenaResolveTie(f) {
+    const s=f.arena, tie=s.tie;
+    const distances=tie.ids.map(id=>({id,dist:id in tie.answers?Math.abs(tie.answers[id]-tie.target):Infinity}));
+    const ordered=shuffle(distances).sort((a,b)=>a.dist-b.dist);
+    const groups=[];
+    ordered.forEach((row,i)=>{
+      if (!i || !Number.isFinite(row.dist) || row.dist!==ordered[i-1].dist) groups.push([]);
+      groups[groups.length-1].push(row.id);
+    });
+    s.groups.unshift(...groups);
+    delete s.tie;
+    arenaSeed(f);
+  }
+  function arenaConfirm(f) {
+    const s=f.arena, d=f.duel;
+    if (f.phase!=="result" || !d || d.w==null) return;
+    const win=d.w===0?d.a:d.b;
+    f.duel=null;
+    if (s.final) {
+      const fin=s.final;
+      fin.score[d.w]++;
+      if (fin.score[d.w]===2) {
+        f.phase="champion"; f.champ=win; cue("champion");
+      } else {
+        const next=fin.score[0]+fin.score[1];
+        arenaDuel(f,fin.order[next],next===1?1:Math.floor(Math.random()*2));
+      }
+    } else {
+      s.fights.push({a:d.a,b:d.b,win,seconds:Math.ceil(d.k[d.w]/1000)});
+      arenaNextPair(f);
+    }
+    changed();
+  }
+  function arenaView(f) {
+    const s=f.arena, fin=s.final, ph=f.phase;
+    const prompts={arenaIntro:"Pokazać, jak grać?",arenaRules:"Jak grać w Arenę pojedynków",rival:"Wybierz przeciwnika",ban:"Odrzuć kategorię",pick:"Wybierz kategorię pojedynku",
+      estimate:"Dogrywka o rozstawienie",champion:f.early?"Turniej zakończony":"Mistrz Areny"};
+    const draft=["Odrzuć pierwszą kategorię","Wybierz kategorię pierwszej walki","Wybierz kategorię drugiej walki","Odrzuć kategorię. Pozostała trafi do dogrywki."];
+    return {key:f.roundId+"."+s.key, actor:s.actor, prompt:ph==="draft"?draft[fin.step]:prompts[ph]||"",
+      options:(s.choices||[]).map(x=>ph==="rival"?f.players[x].name:catById(x).name),
+      standings:arenaStats(f).map(x=>[x.id,x.wins,x.played,x.time]),quota:s.quota,
+      final:fin?fin.ids.map((id,i)=>f.players[id].name+" "+fin.score[i]).join(" · "):"",
+      order:fin?fin.order.map(id=>catById(id).name):[],
+      tie:s.tie?{ids:s.tie.ids,done:Object.keys(s.tie.answers).map(Number),q:s.tie.q}:null};
+  }
+  function arenaInput(f, actor, key, value) {
+    const s=f.arena;
+    if (key!==f.roundId+"."+s.key || !Number.isInteger(value)) return;
+    if (f.phase==="estimate") {
+      if (!s.tie.ids.includes(actor) || actor in s.tie.answers || value<0 || value>99999) return;
+      s.tie.answers[actor]=value;
+      if (s.tie.ids.every(id=>id in s.tie.answers)) arenaResolveTie(f);
+    } else {
+      if (s.actor!==actor || value<0 || value>=s.choices.length) return;
+      arenaSelect(f,s.choices[value]);
+    }
+    changed();
+  }
+  function arenaPanel(root,t,me,send,host=false) {
+    const v=t.arena, name=id=>t.p[id]?.[0]||"";
+    const panel=h("section",{class:"arena-panel"});
+    root.append(panel);
+    panel.append(h("small",{text:v.final?"Wielki finał · "+v.final:"Eliminacje · "+v.quota+" walki na osobę"}),
+      h("h2",{text:t.ph==="champion"&&!t.early?v.prompt+" · "+name(t.ch):v.prompt}));
+    if (v.order.length) panel.append(h("p",{text:v.order.map((x,i)=>(i===2?"Dogrywka":"Walka "+(i+1))+" · "+x).join("   /   ")}));
+    if (t.ph==="arenaIntro" || t.ph==="arenaRules") {
+      if (t.ph==="arenaRules") panel.append(h("ol",{},[
+        "Wybierz rywala. Z trzech kategorii odrzucasz jedną, rywal wybiera jedną z dwóch.",
+        "Dobra odpowiedź przełącza zegar. Gdy rywalowi skończy się czas, zdobywasz punkt.",
+        "Każdy rozegra "+v.quota+" walki. Pierwsza dwójka wybierze kategorie finału z pięciu kart i zagra do dwóch zwycięstw."
+      ].map(text=>h("li",{text}))));
+      if (host) {
+        const proceed=()=>{arenaNextPair(_S.floor);changed()};
+        if (t.ph==="arenaIntro") panel.append(h("button",{class:"btn primary",text:"Pokaż zasady",onclick:()=>{_S.floor.phase="arenaRules";changed()}}));
+        panel.append(h("button",{class:"btn",text:t.ph==="arenaRules"?"Rozpocznij turniej":"Pomiń i graj",onclick:proceed}));
+      } else panel.append(h("p",{text:"Prowadzący rozpocznie turniej."}));
+      return;
+    }
+    if (v.tie) {
+      panel.append(h("p",{text:v.tie.q}));
+      const pending=v.tie.ids.filter(id=>!v.tie.done.includes(id));
+      for (const id of pending.filter(id=>host || id===me)) {
+        const input=h("input",{type:"number",min:0,max:99999,required:true,"aria-label":"Odpowiedź: "+name(id)});
+        panel.append(h("form",{onsubmit:e=>{e.preventDefault();send(id,input.valueAsNumber)}},name(id)+" ",input,h("button",{class:"btn",text:"Zatwierdź"})));
+      }
+    } else if (v.options.length) {
+      panel.append(h("p",{text:"Wybiera "+name(v.actor)+" · limit 10 s"}));
+      const cards=h("div",{class:"arena-options"});
+      v.options.forEach((label,i)=>cards.append(send&&(host||me===v.actor)
+        ? h("button",{class:"btn primary",type:"button",text:label,onclick:()=>send(v.actor,i)})
+        : h("span",{text:label})));
+      panel.append(cards);
+    }
+    const standings=h("div",{class:"arena-standings"});
+    v.standings.forEach(([id,w,n,time])=>standings.append(h("span",{},h("b",{text:name(id)})," · "+w+" pkt · "+n+"/"+v.quota+" · "+time+" s")));
+    panel.append(standings);
   }
   function fIntroEnd(why) {
     var f = _S.floor;
@@ -12660,7 +12839,7 @@ Impreza | drętwa | legendarna`
     var msg = {
       r: f.rows || 0,
       c: f.cols || 0,
-      p: list.map(p => [clamp(p.name, 20), clamp(catById(p.cat).name, 28), avIdx(p.av)]),
+      p: list.map(p => [clamp(p.name, 20), f.arena ? "" : clamp(catById(p.cat).name, 28), avIdx(p.av)]),
       o: f.owner || [],
       ph: f.phase,
       sel: (_f$sel = f.sel) !== null && _f$sel !== void 0 ? _f$sel : null,
@@ -12674,9 +12853,10 @@ Impreza | drętwa | legendarna`
       judgeOffline: !!judgeOfflineAt,
       ak: f.aAct || "",
       at: Math.round(f.aT || 0),
-      ck: "c" + (f.hist || []).length + ":" + ((_f$sel2 = f.sel) !== null && _f$sel2 !== void 0 ? _f$sel2 : ""),
+      ck: "c" + (f.arena ? f.arena.key : (f.hist || []).length) + ":" + ((_f$sel2 = f.sel) !== null && _f$sel2 !== void 0 ? _f$sel2 : ""),
       nb: f.phase === "board" && f.sel != null ? fNeighbors(f.sel) : []
     };
+    if (f.arena) msg.arena = arenaView(f);
     if (d) msg.d = {
       a: d.a,
       b: d.b,
@@ -12815,6 +12995,14 @@ Impreza | drętwa | legendarna`
         return false;
       }
     }
+    if (board.phase==="arenaIntro" || board.phase==="arenaRules") return false;
+    if (board.arena && !board.duel && board.phase !== "champion") {
+      const s=board.arena;
+      if (Date.now()<s.until) return false;
+      if (board.phase==="estimate") arenaResolveTie(board);
+      else if (s.choices.length) arenaSelect(board,s.choices[Math.floor(Math.random()*s.choices.length)]);
+      return true;
+    }
     if (autoMode()) floorAuto(dt);
     var f = _S.floor,
       d = f.duel;
@@ -12853,15 +13041,16 @@ Impreza | drętwa | legendarna`
     }
     return false;
   }
-  function fStartDuel(a, b) {
+  function fStartDuel(a, b, category, starter = 0) {
     var f = _S.floor,
       T = snapTo(_S.cfg.floor.time, FLOOR_TIMES) * 1000;
     f.duel = {
       a,
       b,
-      cat: f.players[b].cat,
+      cat: category || f.players[b].cat,
+      ck: f.arena ? (f.arena.key++ * 10000) : 0,
       k: [T, T],
-      act: 0,
+      act: starter,
       run: false,
       pen: 0,
       q: "",
@@ -12927,6 +13116,7 @@ Impreza | drętwa | legendarna`
     changed();
   }
   function fConfirm() {
+    if (_S.floor.arena) return arenaConfirm(_S.floor);
     var f = _S.floor,
       d = f.duel,
       win = d.w === 0 ? d.a : d.b,
@@ -12981,6 +13171,14 @@ Impreza | drętwa | legendarna`
   };
   function hostFloor(root) {
     var f = _S.floor;
+    if (f.arena && !f.duel) {
+      const t=floorPayload();
+      return arenaPanel(root,t,-1,(actor,value)=>arenaInput(f,actor,t.arena.key,value),true);
+    }
+    if (f.arena && f.phase==="ready") {
+      root.append(h("button",{class:"btn primary",text:"Wznów pojedynek",onclick:fToggle}));
+      return;
+    }
     if (f.phase === "setup") return hostFloorSetup(root);
     if (f.phase === "intro") {
       root.append(h("div", {
@@ -13139,7 +13337,7 @@ Impreza | drętwa | legendarna`
         text: f.players[p].name
       })), clk, h("div", {
         class: "hint",
-        text: i === 0 ? "pretendent" : "broni pola"
+        text: f.arena ? (d.act===i?"Teraz odpowiada":"Rywal") : i === 0 ? "pretendent" : "broni pola"
       }));
       liveEls.push({
         el: clk,
@@ -13242,7 +13440,7 @@ Impreza | drętwa | legendarna`
         lose = d.w === 0 ? d.b : d.a;
       r.append(h("h2", {}, plabel(win, 44)), h("p", {
         class: "hint",
-        text: `${d.timeout ? "Czas " + f.players[lose].name + " minął." : "Rozstrzygnięte ręcznie."} Zwycięzca przejmie ${fTiles(lose).length} pól.`
+        text: f.arena ? "Wygrana walka · "+f.players[win].name : `${d.timeout ? "Czas " + f.players[lose].name + " minął." : "Rozstrzygnięte ręcznie."} Zwycięzca przejmie ${fTiles(lose).length} pól.`
       }), h("div", {
         class: "row"
       }, h("button", {
@@ -22107,6 +22305,7 @@ Impreza | drętwa | legendarna`
   function tvFloor(st) {
     var ph = T.ph,
       d = T.d;
+    if (T.arena && !d) return arenaPanel(st,T,-1,null);
     if (ph === "setup") {
       st.append(h("div", {
         class: "tvscreen"
@@ -22244,7 +22443,7 @@ Impreza | drętwa | legendarna`
     }, h("div", {
       class: "cat"
     }, h("small", {
-      text: "Kategoria"
+      text: T.arena?.final ? "Finał · "+T.arena.final : "Kategoria"
     }), d.cn), card, h("div", {
       class: "clocks"
     }, mk(0, pa, d.a), h("div", {
@@ -23520,7 +23719,7 @@ Impreza | drętwa | legendarna`
   function phoneJudge(root) {
     const t = PT, d = t.d, key = t.judgeKey;
     const name = i => t.p[i][0];
-    const card = h("div",{class:"pcard judge-panel"},h("div",{class:"eyebrow",text:"Plansza · Prowadzisz"}));
+    const card = h("div",{class:"pcard judge-panel"},h("div",{class:"eyebrow",text:t.arena?"Arena · Prowadzisz":"Plansza · Prowadzisz"}));
     root.append(card);
     const title = text => card.append(h("h2",{text}));
     const button = (text,v,kind="") => h("button",{type:"button",class:"btn big "+kind,text,
@@ -23556,6 +23755,10 @@ Impreza | drętwa | legendarna`
   }
   function phoneFloor(root) {
     if (PT.judgeOffline) return phoneWait(root,"Pauza","Czekamy na powrót prowadzącego.");
+    if (PT.arena && !PT.d) {
+      const me=PT.p.findIndex(p=>p[0].toLowerCase()===PH.name.trim().toLowerCase());
+      return arenaPanel(root,PT,me,(actor,value)=>phoneDo("arena",PT.arena.key,value),isEngine && ["arenaIntro","arenaRules"].includes(PT.ph));
+    }
     if (PT.ph !== "champion" && PT.presenter && PH.name === PT.presenter) return phoneJudge(root);
     var ph = PT.ph,
       d = PT.d,
@@ -23599,7 +23802,7 @@ Impreza | drętwa | legendarna`
     if (side < 0) return phoneWait(root, `${name(d.a)} vs ${name(d.b)}`, `Kategoria: ${d.cn}. Patrz na TV.`);
     if (ph === "result") {
       var won = d.w === side;
-      return phoneWait(root, won ? "Wygrany pojedynek!" : "Przegrany pojedynek", won ? "Przejmujesz pola rywala." : "Twoje pola przechodzą do rywala.");
+      return phoneWait(root, won ? "Wygrany pojedynek!" : "Przegrany pojedynek", PT.arena ? "Wynik walki na TV." : won ? "Przejmujesz pola rywala." : "Twoje pola przechodzą do rywala.");
     }
     if (ph !== "duel") return phoneWait(root, `Pojedynek: ${d.cn}`, `Grasz z: ${name(side === 0 ? d.b : d.a)}. Zaczyna ${name(d.act === 0 ? d.a : d.b)}.`);
     var tm = h("div", {
