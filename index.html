@@ -2372,6 +2372,32 @@ body[data-acc="floor"] :is(.cluecard,.pcard,.rail){border-color:#845239}body[dat
 .heat-duel .tclock{background:#271e21}.heat-duel .tclock.act .tt{color:#ffdc91}
 .arena-panel[data-heat-phase="champion"]{text-align:center;background:radial-gradient(ellipse at 50% 15%,#713723,#20181b 65%)}
 .heat-winner-mark{font-size:clamp(3rem,9vh,7rem);line-height:1}.arena-panel[data-heat-phase="champion"] .arena-standings{justify-content:center}
+/* The duel clock is already stopped while this scene is on air. */
+.wick-ending{--face:clamp(90px,min(30vw,37vh),420px);position:relative;isolation:isolate;display:grid;align-content:center;justify-items:center;gap:clamp(14px,3vh,44px);min-height:48vh;overflow:hidden;text-align:center;background:radial-gradient(ellipse at 50% 45%,#573428 0,#251b20 34%,#130f14 72%);color:#fff3dd;border-radius:1em}
+#tv .stage>.wick-ending{position:absolute;inset:0;z-index:12;min-height:0;border-radius:0}
+body:has(#tv:not([hidden]) .wick-ending) :is(.demo-toolbar,.tvstatus){visibility:hidden}
+.wick-ending strong{font:900 clamp(24px,min(7.5vw,7.6vh),108px)/1.05 var(--display);max-width:90%;overflow-wrap:anywhere}
+.wick-ending small{font-weight:800;font-size:clamp(15px,3vh,40px);color:#ffd39e}
+.wick-last-face{position:relative;width:var(--face);height:var(--face);isolation:isolate}
+.wick-last-face .av{width:100%;height:100%}
+.wick-tail{position:absolute;width:72%;height:.055em;min-height:5px;font-size:var(--face);background:repeating-linear-gradient(124deg,#85633d 0 2px,#e6bf82 3px 5px,#72523a 6px);right:86%;top:61%;border-radius:1em;transform-origin:right;z-index:-1}
+.wick-tail::before{content:"";position:absolute;left:0;bottom:0;width:.1em;height:.18em;min-width:9px;min-height:13px;border-radius:75% 16% 65% 49%;background:radial-gradient(ellipse at bottom,#ffffcf 15%,#ffc755 42%,#ff651c 75%,transparent 84%);box-shadow:0 0 .04em #ff9a37}
+.wick-fragment,.wick-ring,.wick-dust{position:absolute;inset:0;pointer-events:none}
+.wick-ring{border-radius:50%;border:3px solid #ffc36c;opacity:0}
+.wick-dust{inset:50% auto auto 50%;width:clamp(3px,.5vw,8px);height:clamp(2px,.34vw,6px);border-radius:60%;background:#ffbb59;opacity:0}
+.wick-ending[data-phase="burst"] .wick-last-face{background:radial-gradient(circle,#9c674959,transparent 58%)}
+@media(prefers-reduced-motion:no-preference){
+ .wick-tail{animation:wick-final-burn var(--length) ease-in both;animation-delay:var(--delay)}
+ .wick-fragment{animation:wick-break var(--length) cubic-bezier(.15,.64,.26,1) both;animation-delay:var(--delay)}
+ .wick-ring{animation:wick-ring-out var(--length) ease-out both;animation-delay:var(--delay)}
+ .wick-dust{animation:wick-scatter var(--length) ease-out both;animation-delay:var(--delay)}
+ @keyframes wick-final-burn{from{transform:scaleX(1)}to{transform:scaleX(.04)}}
+ @keyframes wick-break{0%{transform:scale(1);opacity:1}12%{transform:scale(1.09);opacity:1}78%,100%{transform:translate(var(--dx),var(--dy)) rotate(var(--spin)) scale(.72);opacity:0}}
+ @keyframes wick-ring-out{0%{transform:scale(.3);opacity:0}12%{opacity:.7}80%,100%{transform:scale(2.7);opacity:0}}
+ @keyframes wick-scatter{0%{transform:scale(.4);opacity:0}10%{opacity:.95}88%,100%{transform:translate(var(--px),var(--py)) scale(.3);opacity:0}}
+}
+@media(prefers-reduced-motion:reduce){.wick-fragment{filter:grayscale(.85)}.wick-ring{opacity:.25}}
+
 /* Each participant owns one fuse. The reel moves as a single composited layer. */
 .fuse-meter{position:relative;width:100%;height:1.55em;overflow:hidden;isolation:isolate;border-radius:.3em;background:linear-gradient(180deg,transparent 37%,#160f13 38% 64%,transparent 65%)}
 .fuse-reel{display:block;position:absolute;inset:0;will-change:transform}
@@ -13109,6 +13135,7 @@ Impreza | drętwa | legendarna`
       cn: clamp(catById(d.cat).name, 40),
       duration:d.duration || snapTo(_S.cfg.floor.time,FLOOR_TIMES)*1000,
       timeout:!!d.timeout,
+      finishAge:d.finishAge || 0,
       k: [Math.round(d.k[0]), Math.round(d.k[1])],
       act: d.act,
       run: !!d.run && !judgeOfflineAt,
@@ -13222,6 +13249,21 @@ Impreza | drętwa | legendarna`
   var judgeOfflineAt = 0;
   function floorTick(dt) {
     const board = _S.floor;
+    if (board.arena && isWickEnding(board.phase)) {
+      const d=board.duel;
+      d.finishAge=(d.finishAge || 0)+dt;
+      if (d.finishAge < (board.phase==="burnout"?850:1150)) return false;
+      d.finishAge=0;
+      if (board.phase==="burnout") {
+        board.phase="burst";
+        cue("timeout");
+      } else {
+        d.w=1-d.act;
+        board.phase="result";
+        cue("duelwin");
+      }
+      return true;
+    }
     if (board.presenter && gameInProgress("floor") && !localPresenter() && floorPresenterId(board.presenter) !== board.presenterUid) {
       if (!judgeOfflineAt) { judgeOfflineAt = Date.now(); return true; }
       if (Date.now()-judgeOfflineAt < 12000) return false;
@@ -13271,8 +13313,14 @@ Impreza | drętwa | legendarna`
         d.k[d.act] = 0;
         d.run = false;
         d.pen = 0;
-        d.w = 1 - d.act;
         d.timeout = true;
+        if (f.arena) {
+          d.f=null;
+          d.finishAge=0;
+          f.phase="burnout";
+          return true;
+        }
+        d.w = 1 - d.act;
         f.phase = "result";
         cue("timeout");
         cue("duelwin", 700);
@@ -13421,6 +13469,11 @@ Impreza | drętwa | legendarna`
   };
   function hostFloor(root) {
     var f = _S.floor;
+    if (f.arena && isWickEnding(f.phase)) {
+      const t=floorPayload(),d=t.d;
+      root.append(wickEnding(f.phase,d,t.p[d.act===0?d.a:d.b]));
+      return;
+    }
     if (f.arena && !f.duel) {
       const t=floorPayload();
       return arenaPanel(root,t,-1,(actor,value)=>arenaInput(f,actor,t.arena.key,value),true);
@@ -22554,26 +22607,37 @@ Impreza | drętwa | legendarna`
     g.spark.setAttribute("opacity", sp && sp[2] > .02 ? Math.min(1, sp[2]).toFixed(2) : "0");
     if (sp) g.spark.setAttribute("transform", `translate(${sp[0]} ${sp[1]}) rotate(${(t * 60 % 360).toFixed(0)}) scale(${(.3 + sp[2]).toFixed(2)})`);
   }
-  let lastFuseBurst="";
-  function fuseBurst(box,key) {
-    if (lastFuseBurst===key) return;
-    lastFuseBurst=key;
-    const face=box.querySelector(".av");
-    if (!face || !face.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    face.animate([{transform:"scale(1)"},{transform:"scale(1.16) rotate(-5deg)",offset:.25},{transform:"scale(.82) rotate(4deg)",opacity:.4},{transform:"scale(1)",opacity:1}],{duration:540});
-    const burst=h("span",{class:"fuse-burst","aria-hidden":"true"});
-    face.append(burst);
-    for(let i=0;i<12;i++){
-      const chip=h("i",{});
-      burst.append(chip);
-      const angle=2*Math.PI*i/12, dist=40+(i%3)*14;
-      chip.animate([{transform:"scale(.5)",opacity:1},{transform:"translate("+Math.cos(angle)*dist+"px,"+Math.sin(angle)*dist+"px) rotate("+i*31+"deg) scale(.35)",opacity:0}],{duration:480+i%3*70,easing:"ease-out",fill:"forwards"});
-    }
-    setTimeout(()=>burst.remove(),700);
+  function isWickEnding(phase) {
+    return phase==="burnout" || phase==="burst";
+  }
+  function wickEnding(phase,d,player) {
+    const burst=phase==="burst", duration=burst?1150:850;
+    const age=Math.max(0,Math.min(duration,d.finishAge || 0));
+    const face=h("div",{class:"wick-last-face","aria-hidden":"true"});
+    if (burst) {
+      // The fragments exactly tile the same avatar before flying apart.
+      const edges=[[0,0],[100,0],[100,62],[100,100],[0,100],[0,45]];
+      edges.forEach(([x,y],i)=>{
+        const [u,v]=edges[(i+1)%edges.length];
+        const style="clip-path:polygon(48% 51%,"+x+"% "+y+"%,"+u+"% "+v+"%);--dx:"+((x+u)/2-48)*2.3+"%;--dy:"+((y+v)/2-51)*2+"%;--spin:"+((i%2?1:-1)*(12+i*4))+"deg";
+        face.append(h("span",{class:"wick-fragment",style},avEl(player[2])));
+      });
+      face.append(h("i",{class:"wick-ring"}));
+      for(let i=0;i<16;i++){
+        const a=i*Math.PI/8, r=8+i%4*2;
+        face.append(h("i",{class:"wick-dust",style:"--px:"+r*Math.cos(a)+"vmin;--py:"+r*Math.sin(a)+"vmin"}));
+      }
+    } else face.append(h("i",{class:"wick-tail"}),avEl(player[2]));
+    return h("section",{class:"wick-ending","data-phase":phase,style:"--length:"+duration+"ms;--delay:-"+age+"ms"},
+      h("small",{text:burst?"Lont dopalony!":"Ostatni żar…"}),face,h("strong",{text:player[0]}));
   }
   function tvFloor(st) {
     var ph = T.ph,
       d = T.d;
+    if (T.arena && isWickEnding(ph)) {
+      st.append(wickEnding(ph,d,T.p[d.act===0?d.a:d.b]));
+      return;
+    }
     if (T.arena && !d) return arenaPanel(st,T,-1,null);
     if (ph === "setup") {
       st.append(h("div", {
@@ -22703,7 +22767,6 @@ Impreza | drętwa | legendarna`
           ph!=="duel" ? "Gotowość" : !d.run ? "Pauza" : lit ? (d.pen>0?"Pas · lont płonie":"Odpowiada") : "Czeka";
         const hit=ph==="duel" && d.run && i!==d.act && d.f?.t==="ok";
         box.append(h("b",{class:"fuse-status"+(hit?" last-hit":""),text:hit?"✓ "+d.f.a:status}),fuse.track);
-        if (ph==="result" && d.timeout && d.w!==i) fuseBurst(box,T.arena.key);
       }
       tvLive.push({fuse,
         el: tt,
@@ -24038,6 +24101,11 @@ Impreza | drętwa | legendarna`
   }
   function phoneFloor(root) {
     if (PT.judgeOffline) return phoneWait(root,"Pauza","Czekamy na powrót prowadzącego.");
+    if (PT.arena && isWickEnding(PT.ph)) {
+      const d=PT.d;
+      root.append(wickEnding(PT.ph,d,PT.p[d.act===0?d.a:d.b]));
+      return;
+    }
     if (PT.arena && !PT.d) {
       const me=PT.p.findIndex(p=>p[0].toLowerCase()===PH.name.trim().toLowerCase());
       return arenaPanel(root,PT,me,(actor,value)=>phoneDo("arena",PT.arena.key,value),isEngine && ["arenaIntro","arenaRules"].includes(PT.ph));
