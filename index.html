@@ -2334,12 +2334,7 @@ body[data-bg="floor"]::after{background:radial-gradient(ellipse at 48% 110%,#a33
 #stage .arena-panel .arena-options>span{background:#f4d8ac;color:#301c1b}
 .heat-opening{position:relative;overflow:hidden;text-align:center;padding:clamp(.65rem,2.4vh,2rem);background:radial-gradient(ellipse at bottom,#813418,#24191a 75%);border-radius:.65em}
 .heat-opening h1{position:relative;font-size:clamp(2rem,7.8vh,6rem);font-weight:950;letter-spacing:-.06em;line-height:1;margin:.1em 0 .25em;color:#ffe6ad;text-shadow:.035em .045em #922c18}
-.heat-demo,.heat-track{position:relative;display:block;--left:24%;--right:76%}
-.heat-demo{height:2.4em;font-size:1.55em;background:linear-gradient(90deg,transparent 20%,#ffa640 20% 80%,transparent 80%) center 80% / 100% 2px no-repeat}
-.heat-demo .heat-token,.heat-track .heat-token{position:absolute;left:var(--left);bottom:8%;transform:translateX(-50%)}
 .heat-demo-labels{display:flex;justify-content:space-around;font-weight:800}.heat-opening p{margin:.5em 0 0}
-.heat-track{position:absolute;inset:0 0 auto;height:0;pointer-events:none;z-index:2}
-.heat-track .heat-token{font-size:clamp(1.3rem,4vh,3rem);bottom:-.36em;left:var(--to)}
 .heat-duel .clocks{position:relative}.heat-duel .tclock.act{border-color:#ffaf4f;box-shadow:inset 0 .25vh #ffb84c,0 0 2vh #ff701f42}
 body[data-acc="floor"] :is(.cluecard,.pcard,.rail){border-color:#845239}body[data-acc="floor"] .pstatus{font-weight:750}
 .heat-deck{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.6em),1fr));gap:.6em}
@@ -2348,15 +2343,11 @@ body[data-acc="floor"] :is(.cluecard,.pcard,.rail){border-color:#845239}body[dat
 .heat-card[data-state=pick],.heat-card[data-state=reserve]{border-color:#ffb752;box-shadow:inset 0 -.22em #cc742a}
 .heat-card[data-state=burn]::before{content:"";position:absolute;z-index:-1;inset:-1px;background:linear-gradient(115deg,#3b2724 20%,#291d1b 65%,#fb6a22 76%,#ffce69 81%,transparent 83%);transform:translateX(40%)}
 #stage .heat-deck{grid-template-columns:repeat(5,minmax(0,1fr))}
-@keyframes heat-cross{0%{left:var(--from);transform:translateX(-50%) scale(.8)}48%{transform:translate(-50%,-.85em) rotate(12deg)}100%{left:var(--to);transform:translateX(-50%)}}
 @keyframes heat-scorch{from{transform:translateX(-105%)}to{transform:translateX(40%)}}
 @keyframes heat-stamp{from{transform:translateY(-.35em) rotate(-3deg)}to{transform:none}}
 @keyframes heat-title{from{opacity:0;transform:translateY(.3em)}to{opacity:1;transform:none}}
-@keyframes heat-intro{0%,24%{left:24%;transform:translateX(-50%)}40%{transform:translate(-50%,-.8em) rotate(14deg)}55%,100%{left:76%;transform:translateX(-50%)}72%,85%{filter:drop-shadow(0 0 .28em #ff9026)}}
 @media(prefers-reduced-motion:no-preference){
  .heat-opening h1{animation:heat-title .65s ease-out both}
- .heat-demo .heat-token{animation:heat-intro 4.5s ease-in-out both}
- .heat-track.flight .heat-token{animation:heat-cross .48s ease-out both;animation-delay:var(--heat-delay,0ms)}
  .heat-card.fresh[data-state=burn]::before{animation:heat-scorch .85s ease-out both;animation-delay:var(--heat-delay,0ms)}
  .heat-card.fresh[data-state=pick]{animation:heat-stamp .4s ease-out both;animation-delay:var(--heat-delay,0ms)}
 }
@@ -2381,6 +2372,53 @@ body[data-acc="floor"] :is(.cluecard,.pcard,.rail){border-color:#845239}body[dat
 .heat-duel .tclock{background:#271e21}.heat-duel .tclock.act .tt{color:#ffdc91}
 .arena-panel[data-heat-phase="champion"]{text-align:center;background:radial-gradient(ellipse at 50% 15%,#713723,#20181b 65%)}
 .heat-winner-mark{font-size:clamp(3rem,9vh,7rem);line-height:1}.arena-panel[data-heat-phase="champion"] .arena-standings{justify-content:center}
+/* Each participant owns one fuse. The reel moves as a single composited layer. */
+.fuse-meter{position:relative;width:100%;height:1.55em;overflow:hidden;isolation:isolate;border-radius:.3em;background:linear-gradient(180deg,transparent 37%,#160f13 38% 64%,transparent 65%)}
+.fuse-reel{display:block;position:absolute;inset:0;will-change:transform}
+.fuse-reel::before{content:"";position:absolute;inset:37% .4em 33% 0;border-radius:1em;background:repeating-linear-gradient(124deg,#70412c 0 .11em,#d9ac72 .12em .26em,#97724e .27em .39em);box-shadow:inset 0 1px #ffdc9766,0 1px 2px #160e0b}
+.fuse-reel::after{content:"";position:absolute;right:.12em;top:50%;width:.55em;height:.55em;transform:translateY(-50%);border-radius:50%;background:#806a58}
+.burning .fuse-reel::after{background:#fff5cb;box-shadow:0 0 .12em .12em #ffc34b,0 0 .35em .21em #fa681e,0 0 .65em .3em #e946153d}
+.heat-duel .clocks{gap:clamp(.45rem,1.3vw,2rem);grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.heat-duel .tclock{min-width:0;position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name time" "role role" "rope rope";align-items:center;text-align:left;gap:.45vh 1vw;padding:1.8vh 1.65vw;border:1px solid #705446;border-radius:1.6vh;background:linear-gradient(150deg,#342829,#201b20);opacity:1}
+.heat-duel .tclock.act{border-color:#ffb552;background:linear-gradient(130deg,#59331f,#302020);box-shadow:inset .22em 0 #ffac4f}
+.heat-duel .tclock .thead{grid-area:name;flex-direction:row;gap:.7vw}
+.heat-duel .tclock .thead .av{position:relative;width:min(6.7vh,7vw);height:min(6.7vh,7vw);animation:none}
+.heat-duel .tclock .tnm{font-size:clamp(14px,min(3.2vh,3vw),40px);line-height:1.08;white-space:normal;overflow-wrap:anywhere;letter-spacing:0;color:#ffefdb!important}
+.heat-duel .tclock .tt{grid-area:time;align-self:start;font-size:clamp(24px,min(7.5vh,6vw),112px);color:#e3c9b0}
+.heat-duel .tclock.act .tt{color:#ffd08c}.heat-duel .tclock.low.act .tt{color:#ffb072}
+.fuse-status{grid-area:role;font-size:clamp(13px,2.1vh,28px);font-weight:750;color:#cbbcb4}
+.heat-duel .tclock.act .fuse-status{color:#ffd08c}
+.heat-duel .fuse-meter{grid-area:rope;font-size:clamp(12px,2.2vh,25px)}
+.heat-duel .vs{font-size:min(3.1vh,3vw);color:#dcc6ae}
+.heat-duel .cluecard{min-width:0;min-height:0;background:radial-gradient(ellipse at 50% 110%,#583120,#251c20 78%);border:1px solid #936648;box-shadow:inset 0 1px #ffc39733,0 .5vh 2vh #100b0b55}
+.heat-duel .cat{background:transparent;color:#ffe0a6}
+.heat-duel .clue{max-width:100%}.heat-duel .clueimg{height:100%;min-height:0;object-fit:contain}
+.heat-duel .fuse-result{align-content:center;gap:1vh;color:#ffdfa0}
+.fuse-result small{font-weight:700;font-size:clamp(14px,2.8vh,38px)}.fuse-result strong{font:900 clamp(28px,min(10vh,9vw),136px)/1 var(--display);overflow-wrap:anywhere}
+.fuse-burst{position:absolute;inset:50% auto auto 50%;z-index:2;pointer-events:none}
+.fuse-burst i{position:absolute;width:.6rem;height:.3rem;border-radius:50%;background:#ffbc53;box-shadow:0 0 .22rem #ee732a}
+.fuse-burst i:nth-child(3n){background:#fff3ce}.fuse-burst i:nth-child(3n+1){background:#ca6541}
+.heat-example-clock{min-width:0;width:44%;padding:.4em .65em}
+.heat-example-clock .fuse-meter{font-size:.85em}
+.heat-example-clock.second .fuse-reel::after{background:#806a58;box-shadow:none}
+.heat-duel .cluecard .ans{font-size:clamp(18px,min(7vh,7vw),98px);overflow-wrap:anywhere}
+@media(prefers-reduced-motion:no-preference){
+ .burning .fuse-reel::after{animation:fuse-glow .52s ease-in-out infinite alternate}
+ @keyframes fuse-glow{to{opacity:.79}}
+ .heat-example-clock.first .fuse-reel{animation:fuse-short 1.6s linear forwards}
+ .heat-example-clock.second .fuse-reel{animation:fuse-short 1.6s 1.6s linear forwards}
+ @keyframes fuse-short{to{transform:translateX(-22%)}}
+ .heat-example-clock.first .fuse-reel::after{animation:fuse-off .01s 1.6s forwards}
+ .heat-example-clock.second .fuse-reel::after{animation:fuse-on .01s 1.6s forwards}
+ @keyframes fuse-off{to{background:#806a58;box-shadow:none}}@keyframes fuse-on{to{background:#ffedbb;box-shadow:0 0 .3em .16em #ff842f}}
+}
+@media(max-aspect-ratio:4/5){
+ #stage>.arena-panel{inset:10% 3% 3%;padding:1em;font-size:clamp(15px,3.8vw,22px)}
+ #stage .heat-deck{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .heat-duel .clocks{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .heat-duel .vs{display:none}.heat-duel .tclock{grid-template-areas:"name name" "role time" "rope rope";padding:1.1vh 2vw}
+ .heat-duel .cluecard .clue{font-size:clamp(22px,10vw,62px)!important}
+}
 </style>
 <script src="polyfills.js"></script>
 <script src="touch-feedback.js"></script>
@@ -4905,7 +4943,7 @@ function fmDrawPhone(root,g,i){
     id: "floor",
     name: "Czas parzy!",
     av: 8,
-    desc: "Wyzwij rywala. Gdy odpowiesz poprawnie, iskra przeskoczy na jego zegar. Najlepsza dwójka zagra finał do dwóch zwycięstw.",
+    desc: "Wyzwij rywala. Pali się lont osoby, która odpowiada. Trafienie zapala lont rywala. Najlepsza dwójka zagra finał do dwóch zwycięstw.",
     meta: "4-16 graczy · 1 na 1",
     host: true,
     tag: "Turniej na dwóch zegarach",
@@ -10615,7 +10653,9 @@ Impreza | drętwa | legendarna`
     if (!liveEls) return;
     liveEls.forEach(x => {
       var ms = x.get();
-      x.el.textContent = x.fmt(ms);
+      const label=x.fmt(ms);
+      if (x.el.textContent!==label) x.el.textContent=label;
+      if (x.fuse) paintFuse(x.fuse,ms);
       if (x.box) x.box.classList.toggle("low", ms < 10000);
     });
   }
@@ -12839,14 +12879,25 @@ Impreza | drętwa | legendarna`
   function heatToken() {
     return h("i",{class:"heat-token","aria-hidden":"true"});
   }
+  function fuseMeter(ms, duration, lit) {
+    const reel=h("i",{class:"fuse-reel"});
+    const track=h("div",{class:"fuse-meter"+(lit?" burning":""),"aria-hidden":"true"},reel);
+    const meter={track,reel,duration:duration || 25000};
+    paintFuse(meter,ms);
+    return meter;
+  }
+  function paintFuse(meter,ms) {
+    const remaining=Math.max(0,Math.min(1,ms/meter.duration));
+    if (remaining===meter.previous) return;
+    meter.previous=remaining;
+    meter.reel.style.transform="translateX("+((remaining-1)*100)+"%)";
+  }
   function heatOpening() {
-    const clock=(label,start,end,side)=>h("div",{class:"heat-example-clock "+side},
-      h("b",{text:label}),h("span",{class:"heat-clock-face","aria-hidden":"true"},
-        h("i",{text:start}),h("i",{text:end})));
+    const clock=(label,side)=>h("div",{class:"heat-example-clock "+side},
+      h("b",{text:label}),fuseMeter(25000,25000,true).track);
     return h("div",{class:"heat-opening"},h("h1",{text:"Czas parzy!"}),
-      h("div",{class:"heat-demo","aria-hidden":"true"},heatToken()),
-      h("div",{class:"heat-demo-labels"},clock("Twój zegar","25","24","first"),clock("Zegar rywala","25","24","second")),
-      h("p",{text:"Trafienie przerzuca iskrę. Przy pasie zostaje u ciebie."}));
+      h("div",{class:"heat-demo-labels"},clock("Twój lont","first"),clock("Lont rywala","second")),
+      h("p",{text:"Pali się tylko lont odpowiadającego. Trafisz — ratujesz swój. Pasujesz — pali się dalej."}));
   }
   function heatDeck(v,select) {
     const deck=h("div",{class:"heat-deck"});
@@ -12867,11 +12918,11 @@ Impreza | drętwa | legendarna`
     if (t.ph==="champion" && !t.early) panel.append(h("div",{class:"heat-winner-mark","aria-hidden":"true"},heatToken()));
     panel.append(h("small",{text:v.final?"Wielki finał · "+v.final:"Eliminacje · "+v.quota+" walki na osobę"}),
       h("h2",{text:t.ph==="champion"&&!t.early?v.prompt+" · "+name(t.ch):v.prompt}));
-    if (v.order.length) panel.append(h("p",{text:v.order.map((x,i)=>(i===2?"Dogrywka":"Walka "+(i+1))+" · "+x).join("   /   ")}));
+    if (v.order.length && !v.cards) panel.append(h("p",{text:v.order.map((x,i)=>(i===2?"Dogrywka":"Walka "+(i+1))+" · "+x).join("   /   ")}));
     if (t.ph==="arenaIntro" || t.ph==="arenaRules") {
       if (t.ph==="arenaRules") panel.append(h("ol",{},[
         "Wybierz rywala. Z trzech kategorii odrzucasz jedną, rywal wybiera jedną z dwóch.",
-        "Dobra odpowiedź przełącza zegar. Gdy rywalowi skończy się czas, zdobywasz punkt.",
+        "Trafienie gasi twój lont i zapala lont rywala. Przy pasie twój lont pali się dalej. Gdy dopali się do końca, przegrywasz walkę.",
         "Każdy rozegra "+v.quota+" walki. Pierwsza dwójka wybierze kategorie finału z pięciu kart i zagra do dwóch zwycięstw."
       ].map(text=>h("li",{text}))));
       if (host) {
@@ -12899,6 +12950,7 @@ Impreza | drętwa | legendarna`
         : h("span",{text:label})));
       panel.append(cards);
     }
+    if (v.cards) return;
     const standings=h("div",{class:"arena-standings"});
     v.standings.forEach(([id,w,n,time])=>standings.append(h("span",{},h("b",{text:name(id)})," · "+w+" pkt · "+n+"/"+v.quota+" · "+time+" s")));
     panel.append(standings);
@@ -12959,6 +13011,8 @@ Impreza | drętwa | legendarna`
       a: d.a,
       b: d.b,
       cn: clamp(catById(d.cat).name, 40),
+      duration:d.duration || snapTo(_S.cfg.floor.time,FLOOR_TIMES)*1000,
+      timeout:!!d.timeout,
       k: [Math.round(d.k[0]), Math.round(d.k[1])],
       act: d.act,
       run: !!d.run && !judgeOfflineAt,
@@ -13117,15 +13171,6 @@ Impreza | drętwa | legendarna`
       }
     } else if (f.phase === "duel" && d.run) {
       d.k[d.act] -= dt;
-      if (d.pen > 0) {
-        d.pen -= dt;
-        if (d.pen <= 0) {
-          d.pen = 0;
-          d.f = null;
-          fNextClue();
-          return true;
-        }
-      }
       if (d.k[d.act] <= 0) {
         d.k[d.act] = 0;
         d.run = false;
@@ -13136,6 +13181,15 @@ Impreza | drętwa | legendarna`
         cue("timeout");
         cue("duelwin", 700);
         return true;
+      }
+      if (d.pen > 0) {
+        d.pen -= dt;
+        if (d.pen <= 0) {
+          d.pen = 0;
+          d.f = null;
+          fNextClue();
+          return true;
+        }
       }
     }
     return false;
@@ -13149,6 +13203,7 @@ Impreza | drętwa | legendarna`
       cat: category || f.players[b].cat,
       ck: f.arena ? (f.arena.key++ * 10000) : 0,
       k: [T, T],
+      duration: T,
       act: starter,
       run: false,
       pen: 0,
@@ -13438,7 +13493,9 @@ Impreza | drętwa | legendarna`
         class: "hint",
         text: f.arena ? (d.act===i?"Teraz odpowiada":"Rywal") : i === 0 ? "pretendent" : "broni pola"
       }));
-      liveEls.push({
+      const fuse=f.arena ? fuseMeter(d.k[i],d.duration,d.act===i && d.run) : null;
+      if (fuse) box.append(fuse.track);
+      liveEls.push({fuse,
         el: clk,
         box,
         get: () => _S.floor.duel ? _S.floor.duel.k[i] : 0,
@@ -22401,13 +22458,22 @@ Impreza | drętwa | legendarna`
     g.spark.setAttribute("opacity", sp && sp[2] > .02 ? Math.min(1, sp[2]).toFixed(2) : "0");
     if (sp) g.spark.setAttribute("transform", `translate(${sp[0]} ${sp[1]}) rotate(${(t * 60 % 360).toFixed(0)}) scale(${(.3 + sp[2]).toFixed(2)})`);
   }
-  let heatClockView=null;
-  function heatFlight(key,side,feedback) {
-    const before=heatClockView, now=performance.now();
-    const jump=before && before.key===key && before.side!==side && feedback?.t==="ok";
-    const since=jump?now:before?.key===key && before.side===side?before.since:null;
-    heatClockView={key,side,since};
-    return feedback?.t==="ok" && since!=null && now-since<480 ? now-since : null;
+  let lastFuseBurst="";
+  function fuseBurst(box,key) {
+    if (lastFuseBurst===key) return;
+    lastFuseBurst=key;
+    const face=box.querySelector(".av");
+    if (!face || !face.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    face.animate([{transform:"scale(1)"},{transform:"scale(1.16) rotate(-5deg)",offset:.25},{transform:"scale(.82) rotate(4deg)",opacity:.4},{transform:"scale(1)",opacity:1}],{duration:540});
+    const burst=h("span",{class:"fuse-burst","aria-hidden":"true"});
+    face.append(burst);
+    for(let i=0;i<12;i++){
+      const chip=h("i",{});
+      burst.append(chip);
+      const angle=2*Math.PI*i/12, dist=40+(i%3)*14;
+      chip.animate([{transform:"scale(.5)",opacity:1},{transform:"translate("+Math.cos(angle)*dist+"px,"+Math.sin(angle)*dist+"px) rotate("+i*31+"deg) scale(.35)",opacity:0}],{duration:480+i%3*70,easing:"ease-out",fill:"forwards"});
+    }
+    setTimeout(()=>burst.remove(),700);
   }
   function tvFloor(st) {
     var ph = T.ph,
@@ -22534,7 +22600,15 @@ Impreza | drętwa | legendarna`
         style: `color:${pcol(idx)}`,
         text: p[0]
       })), tt);
-      tvLive.push({
+      const lit=ph==="duel" && d.run && d.act===i;
+      const fuse=T.arena ? fuseMeter(d.k[i],d.duration,lit) : null;
+      if (fuse) {
+        const status=ph==="result" ? (d.w===i?"Wygrana":d.timeout?"Lont dopalony":"Przegrana") :
+          ph!=="duel" ? "Gotowość" : !d.run ? "Pauza" : lit ? (d.pen>0?"Pas · lont płonie":"Odpowiada") : "Czeka";
+        box.append(h("b",{class:"fuse-status",text:status}),fuse.track);
+        if (ph==="result" && d.timeout && d.w!==i) fuseBurst(box,T.arena.key);
+      }
+      tvLive.push({fuse,
         el: tt,
         box,
         get: () => Math.max(0, T.d.k[i] - (T.d.run && T.d.act === i ? Date.now() - recvAt : 0)),
@@ -22557,14 +22631,7 @@ Impreza | drętwa | legendarna`
       class: "vs",
       text: "VS"
     }), mk(1, pb, d.b))));
-    if (T.arena && ph!=="result") {
-      const clocks=dm.querySelector(".clocks"), to=d.act===0?"24%":"76%", from=d.act===0?"76%":"24%";
-      const move=heatFlight(T.arena.key,d.act,d.f);
-      clocks.append(h("span",{class:"heat-track"+(move!==null?" flight":""),
-        style:"--to:"+to+";--from:"+from+";--heat-delay:-"+(move||0)+"ms"},heatToken()));
-      dm.querySelector(".vs").textContent=d.pen>0?"PAS":"VS";
-    }
-    if (d.f && d.f.t === "ok" && d.f.id !== okShownId) {
+    if (ph!=="result" && d.f && d.f.t === "ok" && d.f.id !== okShownId) {
       okShownId = d.f.id;
       if (Date.now() - recvAt < 1500) {
         var ov = h("div", {
@@ -22587,7 +22654,10 @@ Impreza | drętwa | legendarna`
     if (ph === "result" && d.w != null) {
       var wi = d.w === 0 ? d.a : d.b,
         wp = T.p[wi] || ["?", "", 0];
-      dm.append(winner("Pojedynek wygrywa", wp[0], pcol(wi), wp[2]));
+      if (T.arena) {
+        card.className="cluecard fuse-result";
+        card.replaceChildren(h("small",{text:"Pojedynek wygrywa"}),h("strong",{text:wp[0]}));
+      } else dm.append(winner("Pojedynek wygrywa", wp[0], pcol(wi), wp[2]));
     }
   }
   function anchorTiles() {
@@ -23187,7 +23257,9 @@ Impreza | drętwa | legendarna`
     if (!T) return;
     tvLive.forEach(x => {
       var ms = x.get();
-      x.el.textContent = x.fmt(ms);
+      const label=x.fmt(ms);
+      if (x.el.textContent!==label) x.el.textContent=label;
+      if (x.fuse) paintFuse(x.fuse,ms);
       if (x.box) x.box.classList.toggle("low", ms < 10000);
     });
     if (tvCd) {
@@ -23916,6 +23988,7 @@ Impreza | drętwa | legendarna`
     if (side < 0) return phoneWait(root, `${name(d.a)} vs ${name(d.b)}`, `Kategoria: ${d.cn}. Patrz na TV.`);
     if (ph === "result") {
       var won = d.w === side;
+      if (PT.arena && !won && d.timeout) return phoneWait(root,"Twój lont się dopalił","Pojedynek wygrywa "+name(side===0?d.b:d.a)+".");
       return phoneWait(root, won ? "Wygrany pojedynek!" : "Przegrany pojedynek", PT.arena ? "Wynik walki na TV." : won ? "Przejmujesz pola rywala." : "Twoje pola przechodzą do rywala.");
     }
     if (ph !== "duel") return phoneWait(root, `Pojedynek: ${d.cn}`, `Grasz z: ${name(side === 0 ? d.b : d.a)}. Zaczyna ${name(d.act === 0 ? d.a : d.b)}.`);
@@ -23923,8 +23996,9 @@ Impreza | drętwa | legendarna`
       class: "ptimer num",
       text: fmt(d.k[side])
     });
+    const personalFuse=PT.arena ? fuseMeter(d.k[side],d.duration,d.run && side===d.act) : null;
     pTimers.push({
-      el: tm,
+      fuse:personalFuse,el: tm,
       get: () => {
         var dd = PT.d;
         if (!dd) return 0;
@@ -23941,13 +24015,13 @@ Impreza | drętwa | legendarna`
       class: "eyebrow",
       text: d.cn
     }), tm));
-    if (PT.arena && d.act===side) tm.before(heatToken());
+    if (PT.arena) card.append(personalFuse.track);
     if (d.act !== side) card.append(h("div", {
       class: "pstatus",
-      text: PT.arena ? "Iskra u rywala · teraz jego odpowiedź" : "Teraz odpowiada rywal…"
+      text: PT.arena ? "Twój lont zgaszony · odpowiada rywal" : "Teraz odpowiada rywal…"
     }));else if (d.pen > 0) card.append(h("div", {
       class: "pstatus bad",
-      text: PT.arena ? "Pas · iskra zostaje u ciebie" : "Kara · za chwilę następne hasło"
+      text: PT.arena ? "Pas · twój lont nadal płonie" : "Kara · za chwilę następne hasło"
     }));else if (!d.run) card.append(h("div", {
       class: "pstatus",
       text: "Pauza"
@@ -23958,7 +24032,7 @@ Impreza | drętwa | legendarna`
         text: "Odpowiedz na głos"
       }));else card.append(h("div", {
         class: "pbig",
-        text: PT.arena ? "Iskra u ciebie. Co widzisz?" : "Co widzisz?"
+        text: PT.arena ? "Twój lont płonie. Co widzisz?" : "Co widzisz?"
       }), h("div", {
         class: "pans"
       }, opts.map((o, i) => h("button", {
@@ -25312,7 +25386,9 @@ Impreza | drętwa | legendarna`
   function phoneFrame() {
     requestAnimationFrame(phoneFrame);
     pTimers.forEach(x => {
-      x.el.textContent = x.fmt(x.get());
+      const ms=x.get(),label=x.fmt(ms);
+      if (x.el.textContent!==label) x.el.textContent=label;
+      if (x.fuse) paintFuse(x.fuse,ms);
     });
   }
   route();
