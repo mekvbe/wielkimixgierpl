@@ -2319,6 +2319,68 @@ body[data-bg]:has(.game-setup)::after{filter:brightness(.63) saturate(.83)}
 .arena-panel{padding:1.2em;max-width:70rem;margin:auto;background:#182239;color:#fff;border-radius:1em;line-height:1.35}
 .arena-panel h2{margin:.35em 0;line-height:1.1}.arena-options,.arena-standings{display:flex;flex-wrap:wrap;gap:.45em;margin:.75em 0}.arena-options>span,.arena-standings>span{padding:.35em .65em;background:#263857;border-radius:.5em}.arena-standings{font-size:.82em}.arena-panel input{max-width:7em}
 #stage>.arena-panel{position:absolute;inset:12% 5% 4%;max-width:none;overflow:auto;font-size:min(3.2vh,2.4vw);padding:3vh 4vw}#stage .arena-options>span{background:#ffcf64;color:#151c2d;font-weight:800}
+/* Czas parzy! — blackened steel, copper, and paper by the fire. */
+body[data-acc="floor"]{--g1:#ffae46;--g2:#bf4223}
+body[data-bg="floor"]::after{background:radial-gradient(ellipse at 48% 110%,#a33d1f99,transparent 58%),repeating-linear-gradient(115deg,#23191a 0 2px,#1a1518 2px 9px)}
+.gcard.gc-floor,.gcard.gc-floor[data-g],.info-art.gc-floor{background:radial-gradient(ellipse at 50% 88%,#bb4314,transparent 57%),repeating-linear-gradient(123deg,#402122 0 2px,#301b20 2px 10px);color:#fff3ce;border-color:#eaa355}
+.gc-floor .gc-bg{color:#ffd3a437}
+.heat-token{position:relative;display:inline-block;width:1em;height:1em;flex:none;filter:drop-shadow(0 0 .11em #ff842e);vertical-align:middle}
+.heat-token::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 76%,#fff5b4 0 16%,#ffb537 39%,#fa551d 67%,#9f261c 90%);clip-path:polygon(5% 72%,22% 40%,24% 54%,53% 0,58% 38%,80% 18%,76% 50%,93% 43%,96% 72%,80% 92%,51% 100%,21% 91%)}
+.heat-token::after{content:"";position:absolute;left:36%;top:63%;width:9%;height:13%;border-radius:50%;background:#39191a;box-shadow:.23em 0 #39191a}
+.gc-floor .heat-token{position:absolute;font-size:calc(var(--cw)*.55);bottom:6%;left:50%;transform:translateX(-50%) rotate(-7deg)}
+.arena-panel{background:linear-gradient(145deg,#301e21,#19161b 67%);color:#fff6e3;border:1px solid #865035;box-shadow:inset 0 .18em #f39b45}
+.arena-panel>small,.heat-caption{color:#ffcb88}.arena-panel h2{color:#fff6e3}.arena-panel .arena-standings>span{background:#38282a;color:#ffe9cd}
+.arena-panel .btn.primary,body[data-acc="floor"] .btn.primary{background:#ffc078;color:#281813;border-color:#ffa747}
+#stage .arena-panel .arena-options>span{background:#f4d8ac;color:#301c1b}
+.heat-opening{position:relative;overflow:hidden;text-align:center;padding:clamp(.65rem,2.4vh,2rem);background:radial-gradient(ellipse at bottom,#813418,#24191a 75%);border-radius:.65em}
+.heat-opening h1{position:relative;font-size:clamp(2rem,7.8vh,6rem);font-weight:950;letter-spacing:-.06em;line-height:1;margin:.1em 0 .25em;color:#ffe6ad;text-shadow:.035em .045em #922c18}
+.heat-demo,.heat-track{position:relative;display:block;--left:24%;--right:76%}
+.heat-demo{height:2.4em;font-size:1.55em;background:linear-gradient(90deg,transparent 20%,#ffa640 20% 80%,transparent 80%) center 80% / 100% 2px no-repeat}
+.heat-demo .heat-token,.heat-track .heat-token{position:absolute;left:var(--left);bottom:8%;transform:translateX(-50%)}
+.heat-demo-labels{display:flex;justify-content:space-around;font-weight:800}.heat-opening p{margin:.5em 0 0}
+.heat-track{position:absolute;inset:0 0 auto;height:0;pointer-events:none;z-index:2}
+.heat-track .heat-token{font-size:clamp(1.3rem,4vh,3rem);bottom:-.36em;left:var(--to)}
+.heat-duel .clocks{position:relative}.heat-duel .tclock.act{border-color:#ffaf4f;box-shadow:inset 0 .25vh #ffb84c,0 0 2vh #ff701f42}
+body[data-acc="floor"] :is(.cluecard,.pcard,.rail){border-color:#845239}body[data-acc="floor"] .pstatus{font-weight:750}
+.heat-deck{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.6em),1fr));gap:.6em}
+.heat-deck .heat-card{position:relative;isolation:isolate;overflow:hidden;display:grid;align-content:space-between;gap:.45em;min-height:4.7em;padding:.6em;border:2px solid #a87c50;border-radius:.25em;background:#f6dfa9;color:#31211c;text-align:left;font:inherit;line-height:1.15;overflow-wrap:anywhere}
+.heat-card strong{font-weight:900}.heat-card small{font-size:.72em}.heat-card[data-state=burn]{background:#432e2b;color:#f7d8b7;border-color:#9c5e40}.heat-card[data-state=burn] strong{text-decoration:line-through}
+.heat-card[data-state=pick],.heat-card[data-state=reserve]{border-color:#ffb752;box-shadow:inset 0 -.22em #cc742a}
+.heat-card[data-state=burn]::before{content:"";position:absolute;z-index:-1;inset:-1px;background:linear-gradient(115deg,#3b2724 20%,#291d1b 65%,#fb6a22 76%,#ffce69 81%,transparent 83%);transform:translateX(40%)}
+#stage .heat-deck{grid-template-columns:repeat(5,minmax(0,1fr))}
+@keyframes heat-cross{0%{left:var(--from);transform:translateX(-50%) scale(.8)}48%{transform:translate(-50%,-.85em) rotate(12deg)}100%{left:var(--to);transform:translateX(-50%)}}
+@keyframes heat-scorch{from{transform:translateX(-105%)}to{transform:translateX(40%)}}
+@keyframes heat-stamp{from{transform:translateY(-.35em) rotate(-3deg)}to{transform:none}}
+@keyframes heat-title{from{opacity:0;transform:translateY(.3em)}to{opacity:1;transform:none}}
+@keyframes heat-intro{0%,24%{left:24%;transform:translateX(-50%)}40%{transform:translate(-50%,-.8em) rotate(14deg)}55%,100%{left:76%;transform:translateX(-50%)}72%,85%{filter:drop-shadow(0 0 .28em #ff9026)}}
+@media(prefers-reduced-motion:no-preference){
+ .heat-opening h1{animation:heat-title .65s ease-out both}
+ .heat-demo .heat-token{animation:heat-intro 4.5s ease-in-out both}
+ .heat-track.flight .heat-token{animation:heat-cross .48s ease-out both;animation-delay:var(--heat-delay,0ms)}
+ .heat-card.fresh[data-state=burn]::before{animation:heat-scorch .85s ease-out both;animation-delay:var(--heat-delay,0ms)}
+ .heat-card.fresh[data-state=pick]{animation:heat-stamp .4s ease-out both;animation-delay:var(--heat-delay,0ms)}
+}
+@media(max-height:650px){#stage .heat-opening{padding:.35em}.heat-opening h1{font-size:clamp(1.6rem,6.8vh,4rem)}}
+
+.heat-example-clock{display:grid;min-width:36%;gap:.05em;padding:.2em;border-radius:.45em;background:#21181a;border:1px solid #995f3e}
+.heat-clock-face{position:relative;font-size:1.55em;line-height:1;font-weight:900;font-variant-numeric:tabular-nums;color:#ffd69c}
+.heat-clock-face i{font-style:normal}.heat-clock-face i+i{position:absolute;inset:0;opacity:0}
+.heat-opening::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 13% 80%,#ffc568 0 2px,transparent 3px),radial-gradient(circle at 28% 74%,#f78032 0 3px,transparent 4px),radial-gradient(circle at 70% 66%,#ffc568 0 2px,transparent 3px),radial-gradient(circle at 91% 89%,#ffb04a 0 3px,transparent 4px)}
+@keyframes heat-clock-out{to{opacity:0}}@keyframes heat-clock-in{to{opacity:1}}
+@keyframes heat-rise{from{transform:translateY(12%);opacity:0}40%{opacity:1}to{transform:translateY(-28%);opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+ .heat-opening::before{animation:heat-rise 2.4s ease-out 2 both}
+ .heat-example-clock{--tick:1.05s}.heat-example-clock.second{--tick:3.2s}
+ .heat-clock-face i:first-child{animation:heat-clock-out .01s var(--tick) forwards}
+ .heat-clock-face i+i{animation:heat-clock-in .01s var(--tick) forwards}
+}
+
+.game-lobby[data-game="floor"]{background:radial-gradient(ellipse at 50% 30%,#693321,#21171b 68%);color:#fff3dc}
+.heat-duel .cat{background:#382121;color:#ffdd9b;border-color:#98593c}
+.heat-duel .cluecard{background:linear-gradient(165deg,#312026,#1a171b);color:#fff8e9;box-shadow:inset 0 0 0 1px #88563d}
+.heat-duel .tclock{background:#271e21}.heat-duel .tclock.act .tt{color:#ffdc91}
+.arena-panel[data-heat-phase="champion"]{text-align:center;background:radial-gradient(ellipse at 50% 15%,#713723,#20181b 65%)}
+.heat-winner-mark{font-size:clamp(3rem,9vh,7rem);line-height:1}.arena-panel[data-heat-phase="champion"] .arena-standings{justify-content:center}
 </style>
 <script src="polyfills.js"></script>
 <script src="touch-feedback.js"></script>
@@ -4841,14 +4903,14 @@ function fmDrawPhone(root,g,i){
 
   var GAMES_ALL = [{
     id: "floor",
-    name: "Arena pojedynków",
+    name: "Czas parzy!",
     av: 8,
-    desc: "Wyzwij rywala, wybierzcie kategorię i walczcie na dwóch zegarach. Najlepsza dwójka zagra finał do dwóch zwycięstw.",
+    desc: "Wyzwij rywala. Gdy odpowiesz poprawnie, iskra przeskoczy na jego zegar. Najlepsza dwójka zagra finał do dwóch zwycięstw.",
     meta: "4-16 graczy · 1 na 1",
     host: true,
     tag: "Turniej na dwóch zegarach",
     badge: "4-16",
-    bg: "VS",
+    bg: "25 s",
     min: 4,
     max: 16,
     modes: ["1 na 1"]
@@ -11049,7 +11111,7 @@ Impreza | drętwa | legendarna`
         h("div", {class:"gc-pills"},
           h("span", {class:"gc-badge", text:g.min+"-"+g.max+" graczy"}),
           g.beta ? h("span", {class:"gc-beta",text:"Beta"}) : null))),
-      avEl(g.av, "gc-av"));
+      id==="floor" ? heatToken() : avEl(g.av, "gc-av"));
   }
   var fanTf = d => {
     var ad = Math.abs(d),
@@ -11224,7 +11286,7 @@ Impreza | drętwa | legendarna`
   function gameInfoArt(game) {
     return h("div", {
       class: "gcard info-art gc-" + game.id, "aria-hidden": "true"
-    }, h("div", {class: "gc-bg", text: game.bg}), avEl(game.av, "gc-av"));
+    }, h("div", {class: "gc-bg", text: game.bg}), game.id==="floor" ? heatToken() : avEl(game.av, "gc-av"));
   }
   function gameInfoCopy(game) {
     return h("div", {class: "info-copy"},
@@ -12655,10 +12717,13 @@ Impreza | drętwa | legendarna`
       else if (f.phase==="pick") arenaDuel(f,choice,0);
       else if (f.phase==="draft") {
         const fin=s.final, step=fin.step++;
+        if (!fin.cards) fin.cards=[...s.choices];
+        (fin.moves ||= []).push(choice);
         if (step===1 || step===2) fin.order.push(choice);
         if (step===3) {
           fin.order.push(left[0]);
-          arenaDuel(f,fin.order[0],0);
+          arenaTurn(f,"draftReveal",-1,[]);
+          s.until=Date.now()+1550;
         } else arenaTurn(f,"draft",fin.ids[fin.step%2],left);
       }
     }
@@ -12743,14 +12808,19 @@ Impreza | drętwa | legendarna`
   }
   function arenaView(f) {
     const s=f.arena, fin=s.final, ph=f.phase;
-    const prompts={arenaIntro:"Pokazać, jak grać?",arenaRules:"Jak grać w Arenę pojedynków",rival:"Wybierz przeciwnika",ban:"Odrzuć kategorię",pick:"Wybierz kategorię pojedynku",
-      estimate:"Dogrywka o rozstawienie",champion:f.early?"Turniej zakończony":"Mistrz Areny"};
+    const prompts={draftReveal:"Kategorie finału gotowe",arenaIntro:"Pokazać, jak grać?",arenaRules:"Jak grać w „Czas parzy!”",rival:"Wybierz przeciwnika",ban:"Odrzuć kategorię",pick:"Wybierz kategorię pojedynku",
+      estimate:"Dogrywka o rozstawienie",champion:f.early?"Turniej zakończony":"Mistrz gry „Czas parzy!”"};
     const draft=["Odrzuć pierwszą kategorię","Wybierz kategorię pierwszej walki","Wybierz kategorię drugiej walki","Odrzuć kategorię. Pozostała trafi do dogrywki."];
     return {key:f.roundId+"."+s.key, actor:s.actor, prompt:ph==="draft"?draft[fin.step]:prompts[ph]||"",
       options:(s.choices||[]).map(x=>ph==="rival"?f.players[x].name:catById(x).name),
       standings:arenaStats(f).map(x=>[x.id,x.wins,x.played,x.time]),quota:s.quota,
       final:fin?fin.ids.map((id,i)=>f.players[id].name+" "+fin.score[i]).join(" · "):"",
       order:fin?fin.order.map(id=>catById(id).name):[],
+      cards:fin && (ph==="draft" || ph==="draftReveal") ? (fin.cards||s.choices).map(id=>{
+        const turn=(fin.moves||[]).indexOf(id), slot=fin.order.indexOf(id);
+        const state=turn===0 || turn===3 ? "burn" : slot===2 ? "reserve" : slot>=0 ? "pick" : "open";
+        return {name:catById(id).name,state,slot,option:s.choices.indexOf(id),last:turn>=0 && turn===fin.step-1};
+      }):null,
       tie:s.tie?{ids:s.tie.ids,done:Object.keys(s.tie.answers).map(Number),q:s.tie.q}:null};
   }
   function arenaInput(f, actor, key, value) {
@@ -12766,10 +12836,35 @@ Impreza | drętwa | legendarna`
     }
     changed();
   }
+  function heatToken() {
+    return h("i",{class:"heat-token","aria-hidden":"true"});
+  }
+  function heatOpening() {
+    const clock=(label,start,end,side)=>h("div",{class:"heat-example-clock "+side},
+      h("b",{text:label}),h("span",{class:"heat-clock-face","aria-hidden":"true"},
+        h("i",{text:start}),h("i",{text:end})));
+    return h("div",{class:"heat-opening"},h("h1",{text:"Czas parzy!"}),
+      h("div",{class:"heat-demo","aria-hidden":"true"},heatToken()),
+      h("div",{class:"heat-demo-labels"},clock("Twój zegar","25","24","first"),clock("Zegar rywala","25","24","second")),
+      h("p",{text:"Trafienie przerzuca iskrę. Przy pasie zostaje u ciebie."}));
+  }
+  function heatDeck(v,select) {
+    const deck=h("div",{class:"heat-deck"});
+    for (const card of v.cards) {
+      const active=select && card.state==="open" && card.option>=0;
+      const label=card.state==="burn"?"Odrzucona":card.slot===2?"Dogrywka":card.slot>=0?"Walka "+(card.slot+1):"Do wyboru";
+      deck.append(h(active?"button":"div",{class:"heat-card"+(card.last?" fresh":""),
+        "data-state":card.state,type:active?"button":null,onclick:active?()=>select(card.option):null},
+        h("strong",{text:card.name}),h("small",{text:label})));
+    }
+    return deck;
+  }
   function arenaPanel(root,t,me,send,host=false) {
     const v=t.arena, name=id=>t.p[id]?.[0]||"";
-    const panel=h("section",{class:"arena-panel"});
+    const panel=h("section",{class:"arena-panel","data-heat-phase":t.ph});
     root.append(panel);
+    if (t.ph==="arenaIntro") panel.append(heatOpening());
+    if (t.ph==="champion" && !t.early) panel.append(h("div",{class:"heat-winner-mark","aria-hidden":"true"},heatToken()));
     panel.append(h("small",{text:v.final?"Wielki finał · "+v.final:"Eliminacje · "+v.quota+" walki na osobę"}),
       h("h2",{text:t.ph==="champion"&&!t.early?v.prompt+" · "+name(t.ch):v.prompt}));
     if (v.order.length) panel.append(h("p",{text:v.order.map((x,i)=>(i===2?"Dogrywka":"Walka "+(i+1))+" · "+x).join("   /   ")}));
@@ -12793,6 +12888,9 @@ Impreza | drętwa | legendarna`
         const input=h("input",{type:"number",min:0,max:99999,required:true,"aria-label":"Odpowiedź: "+name(id)});
         panel.append(h("form",{onsubmit:e=>{e.preventDefault();send(id,input.valueAsNumber)}},name(id)+" ",input,h("button",{class:"btn",text:"Zatwierdź"})));
       }
+    } else if (v.cards) {
+      if (t.ph==="draft") panel.append(h("p",{text:"Wybiera "+name(v.actor)+" · limit 10 s"}));
+      panel.append(heatDeck(v,send && (host||me===v.actor) ? i=>send(v.actor,i) : null));
     } else if (v.options.length) {
       panel.append(h("p",{text:"Wybiera "+name(v.actor)+" · limit 10 s"}));
       const cards=h("div",{class:"arena-options"});
@@ -12999,7 +13097,8 @@ Impreza | drętwa | legendarna`
     if (board.arena && !board.duel && board.phase !== "champion") {
       const s=board.arena;
       if (Date.now()<s.until) return false;
-      if (board.phase==="estimate") arenaResolveTie(board);
+      if (board.phase==="draftReveal") arenaDuel(board,s.final.order[0],0);
+      else if (board.phase==="estimate") arenaResolveTie(board);
       else if (s.choices.length) arenaSelect(board,s.choices[Math.floor(Math.random()*s.choices.length)]);
       return true;
     }
@@ -19526,7 +19625,7 @@ Impreza | drętwa | legendarna`
       style: "max-width:none;margin-top:14px"
     }, h("p", {
       class: "hint",
-      text: "Kategorie Planszy. Jedno hasło w linii: to, co widzi publiczność = odpowiedź dla prowadzącego. Może to być tekst albo emoji."
+      text: "Kategorie gry „Czas parzy!”. Jedno hasło w linii: to, co widzi publiczność = odpowiedź dla prowadzącego. Może to być tekst albo emoji."
     }), h("div", {
       class: "row"
     }, h("button", {
@@ -22302,6 +22401,14 @@ Impreza | drętwa | legendarna`
     g.spark.setAttribute("opacity", sp && sp[2] > .02 ? Math.min(1, sp[2]).toFixed(2) : "0");
     if (sp) g.spark.setAttribute("transform", `translate(${sp[0]} ${sp[1]}) rotate(${(t * 60 % 360).toFixed(0)}) scale(${(.3 + sp[2]).toFixed(2)})`);
   }
+  let heatClockView=null;
+  function heatFlight(key,side,feedback) {
+    const before=heatClockView, now=performance.now();
+    const jump=before && before.key===key && before.side!==side && feedback?.t==="ok";
+    const since=jump?now:before?.key===key && before.side===side?before.since:null;
+    heatClockView={key,side,since};
+    return feedback?.t==="ok" && since!=null && now-since<480 ? now-since : null;
+  }
   function tvFloor(st) {
     var ph = T.ph,
       d = T.d;
@@ -22309,7 +22416,7 @@ Impreza | drętwa | legendarna`
     if (ph === "setup") {
       st.append(h("div", {
         class: "tvscreen"
-      }, heroSplit("floor", "Teraz gramy", "Plansza", null, RULES.floor, h("div", {
+      }, heroSplit("floor", "Teraz gramy", gameById("floor").name, null, RULES.floor, h("div", {
         class: "pv-strip",
         style: "justify-content:flex-start"
       }, T.p.map((p, i) => h("div", {}, avEl(p[2]), h("span", {
@@ -22439,7 +22546,7 @@ Impreza | drętwa | legendarna`
       noHud: true
     });
     dm.append(h("div", {
-      class: "duel"
+      class: T.arena ? "duel heat-duel" : "duel"
     }, h("div", {
       class: "cat"
     }, h("small", {
@@ -22450,6 +22557,13 @@ Impreza | drętwa | legendarna`
       class: "vs",
       text: "VS"
     }), mk(1, pb, d.b))));
+    if (T.arena && ph!=="result") {
+      const clocks=dm.querySelector(".clocks"), to=d.act===0?"24%":"76%", from=d.act===0?"76%":"24%";
+      const move=heatFlight(T.arena.key,d.act,d.f);
+      clocks.append(h("span",{class:"heat-track"+(move!==null?" flight":""),
+        style:"--to:"+to+";--from:"+from+";--heat-delay:-"+(move||0)+"ms"},heatToken()));
+      dm.querySelector(".vs").textContent=d.pen>0?"PAS":"VS";
+    }
     if (d.f && d.f.t === "ok" && d.f.id !== okShownId) {
       okShownId = d.f.id;
       if (Date.now() - recvAt < 1500) {
@@ -23719,7 +23833,7 @@ Impreza | drętwa | legendarna`
   function phoneJudge(root) {
     const t = PT, d = t.d, key = t.judgeKey;
     const name = i => t.p[i][0];
-    const card = h("div",{class:"pcard judge-panel"},h("div",{class:"eyebrow",text:t.arena?"Arena · Prowadzisz":"Plansza · Prowadzisz"}));
+    const card = h("div",{class:"pcard judge-panel"},h("div",{class:"eyebrow",text:t.arena?"Czas parzy! · Prowadzisz":"Plansza · Prowadzisz"}));
     root.append(card);
     const title = text => card.append(h("h2",{text}));
     const button = (text,v,kind="") => h("button",{type:"button",class:"btn big "+kind,text,
@@ -23765,7 +23879,7 @@ Impreza | drętwa | legendarna`
       nm = PH.name.trim().toLowerCase();
     var me = PT.p.findIndex(p => p[0].trim().toLowerCase() === nm);
     var name = i => (PT.p[i] || ["?"])[0];
-    if (ph === "setup") return phoneWait(root, "Za chwilę: Plansza", "W pojedynku wybierasz tutaj, co widać na TV.");
+    if (ph === "setup") return phoneWait(root, "Za chwilę: Czas parzy!", "W pojedynku wybierasz tutaj, co widać na TV.");
     if (ph === "intro") {
       phoneWait(root, "Zaraz zaczynamy!");
       if (isEngine && !PT.presenter) root.append(introSkipBtn());
@@ -23827,12 +23941,13 @@ Impreza | drętwa | legendarna`
       class: "eyebrow",
       text: d.cn
     }), tm));
+    if (PT.arena && d.act===side) tm.before(heatToken());
     if (d.act !== side) card.append(h("div", {
       class: "pstatus",
-      text: "Teraz odpowiada rywal…"
+      text: PT.arena ? "Iskra u rywala · teraz jego odpowiedź" : "Teraz odpowiada rywal…"
     }));else if (d.pen > 0) card.append(h("div", {
       class: "pstatus bad",
-      text: "Kara · za chwilę następne hasło"
+      text: PT.arena ? "Pas · iskra zostaje u ciebie" : "Kara · za chwilę następne hasło"
     }));else if (!d.run) card.append(h("div", {
       class: "pstatus",
       text: "Pauza"
@@ -23843,7 +23958,7 @@ Impreza | drętwa | legendarna`
         text: "Odpowiedz na głos"
       }));else card.append(h("div", {
         class: "pbig",
-        text: "Co widzisz?"
+        text: PT.arena ? "Iskra u ciebie. Co widzisz?" : "Co widzisz?"
       }), h("div", {
         class: "pans"
       }, opts.map((o, i) => h("button", {
