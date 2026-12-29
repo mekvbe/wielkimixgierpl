@@ -373,7 +373,14 @@ body.lite *,body.lite *::before,body.lite *::after{animation-duration:1ms!import
 .tclock.low .tt{color:var(--bad)}
 .vs{font-family:var(--display);font-weight:900;font-size:6vh;color:var(--muted)}
 .overlay{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;text-align:center;z-index:3;background:rgba(6,8,15,.86)}
-.overlay .starter-label{display:block;color:#fff;font:750 clamp(20px,4vh,58px)/1.2 system-ui;overflow-wrap:anywhere;padding:0 4vw}
+.starter-draw{box-sizing:border-box;display:grid;align-content:center;justify-items:center;gap:clamp(12px,3vh,32px);width:100%;margin:auto;padding:16px;text-align:center;color:#f7f6f2}
+#stage>.starter-draw{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 70%,#333037,#191a20 75%)}
+.starter-draw h2{margin:0;font:750 clamp(22px,min(5vh,6vw),68px)/1.14 system-ui;overflow-wrap:anywhere}
+.draw-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,2.4vw,36px);width:min(100%,760px)}
+.draw-seat{display:grid;justify-items:center;align-content:center;gap:.45em;padding:clamp(10px,2.5vh,28px);border:2px solid #51535b;border-radius:16px;background:#28292f;font:700 clamp(16px,min(4vh,4vw),36px)/1.12 system-ui;overflow-wrap:anywhere}
+.draw-seat strong{max-width:100%}.draw-seat .av{width:clamp(44px,min(15vh,18vw),140px);height:auto;aspect-ratio:1}
+.draw-seat.lit{color:#fff1d9;border-color:#ffc781;background:#493b2c;box-shadow:0 0 16px #f7b55c38}
+@media(prefers-reduced-motion:no-preference){.draw-seat{transition:border-color 90ms,background-color 90ms,box-shadow 90ms}}
 .overlay .cd{font-family:var(--display);font-weight:900;font-size:40vh;line-height:1;color:var(--amber);text-shadow:0 0 60px rgba(255,181,71,.5)}
 .overlay .win{display:grid;grid-gap:2vh;gap:2vh;justify-items:center;max-width:90vw}
 .overlay .win small{font-size:3.4vh;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);font-weight:800}
@@ -13898,6 +13905,10 @@ Impreza | drętwa | legendarna`
       text: `Pojedynek · kategoria: ${catById(d.cat).name}`
     }));
     liveEls = [];
+    if(f.arena && f.phase==="countdown"){
+      const players=[d.a,d.b].map(id=>[f.players[id].name,null,f.players[id].av]);
+      return r.append(starterDraw(players,d.act,Date.now()+d.cd));
+    }
     var mk = i => {
       var p = i === 0 ? d.a : d.b;
       var clk = h("div", {
@@ -13963,7 +13974,7 @@ Impreza | drętwa | legendarna`
       })));
     } else if (f.phase === "countdown") {
       r.append(h("h3", {
-        text: f.arena?"Losowanie · zaczyna "+f.players[d.act===0?d.a:d.b].name:"Odliczanie…"
+        text: "Odliczanie…"
       }));
     } else if (f.phase === "duel") {
       r.append(h("div", {
@@ -22973,6 +22984,26 @@ Impreza | drętwa | legendarna`
     return h("section",{class:"wick-ending","data-phase":phase,style:"--length:"+duration+"ms;--delay:-"+age+"ms"},
       h("small",{text:burst?"Lont dopalony!":"Ostatni żar…"}),face,h("strong",{text:player[0]}));
   }
+  function starterDraw(players,first,deadline) {
+    // Measured from the existing countdown; reconnects enter the current beat.
+    const beats=[180,380,610,870,1170,1530,1990];
+    const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const label=h("h2",{role:"status",text:"Kto zaczyna?"});
+    const cards=players.map(p=>h("div",{class:"draw-seat"},avEl(p[2]),h("strong",{text:p[0]})));
+    const scene=h("section",{class:"starter-draw"},label,h("div",{class:"draw-pair"},...cards));
+    function paint(){
+      const age=Math.max(0,3000-deadline+Date.now());
+      const beat=beats.findIndex(end=>age<end);
+      const settled=beat<0;
+      const side=settled?first:reduced?-1:(first+1+beat)%2;
+      cards.forEach((card,i)=>card.classList.toggle("lit",side===i));
+      if(settled){label.textContent="Zaczyna "+players[first][0];return}
+      const next=reduced?beats[beats.length-1]:beats[beat];
+      setTimeout(()=>{if(scene.isConnected)paint()},Math.max(1,next-age));
+    }
+    paint();
+    return scene;
+  }
   function tvFloor(st) {
     var ph = T.ph,
       d = T.d;
@@ -22981,6 +23012,7 @@ Impreza | drętwa | legendarna`
       if(ph==="burst")playWickBlast(T);
       return;
     }
+    if (T.arena && ph==="countdown") return st.append(starterDraw([T.p[d.a],T.p[d.b]],d.act,recvAt+d.cd));
     if (T.arena && !d) return arenaPanel(st,T,-1,null);
     if (ph === "setup") {
       st.append(h("div", {
@@ -23154,7 +23186,7 @@ Impreza | drętwa | legendarna`
       class: "pausedtag",
       text: "PAUZA"
     }));
-    if (ph === "countdown") addCountdown(st, () => T.d ? T.d.cd : 0,T.arena?(d.act===0?pa:pb)[0]:"");
+    if (ph === "countdown") addCountdown(st, () => T.d ? T.d.cd : 0);
     if (ph === "result" && d.w != null) {
       var wi = d.w === 0 ? d.a : d.b,
         wp = T.p[wi] || ["?", "", 0];
@@ -23191,7 +23223,7 @@ Impreza | drętwa | legendarna`
     }
     return out;
   }
-  function addCountdown(st, getMs, firstName="") {
+  function addCountdown(st, getMs) {
     tvCd = {
       el: h("div", {
         class: "cd num",
@@ -23201,7 +23233,7 @@ Impreza | drętwa | legendarna`
     };
     st.append(h("div", {
       class: "overlay"
-    }, firstName?h("div",{},h("strong",{class:"starter-label",text:"Losowanie · zaczyna "+firstName}),tvCd.el):tvCd.el));
+    }, tvCd.el));
   }
   function tvKal(st) {
     var g = T.g,
@@ -24450,6 +24482,10 @@ Impreza | drętwa | legendarna`
   }
   function phoneFloor(root) {
     if (PT.judgeOffline) return phoneWait(root,"Pauza","Czekamy na powrót prowadzącego.");
+    if (PT.arena && PT.ph==="countdown") {
+      const d=PT.d;
+      return root.append(starterDraw([PT.p[d.a],PT.p[d.b]],d.act,pRecv+d.cd));
+    }
     if (PT.arena && isWickEnding(PT.ph)) {
       const d=PT.d;
       root.append(wickEnding(PT.ph,d,PT.p[d.act===0?d.a:d.b]));
