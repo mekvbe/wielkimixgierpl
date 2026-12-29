@@ -277,20 +277,19 @@
       d.addEventListener("keydown", e => e.stopPropagation()); document.body.append(d); d.showModal(); return d;
     }
     function zasady(t) { const T = window.SZCZURY_TRYBY[t]; okno(`${T.nazwa}: ${T.tytul}`, h("ol", {class: "sz-zasady"}, ZASADY[t].map(x => h("li", {text: x})))); }
-    // Pokaz animacji: steruje telewizorem i ma mały podgląd w telefonie
+    // Filmik z przykładowej partii: leci na telewizorze i w małym podglądzie w telefonie
     function pokaz() {
-      const podgl = h("div", {class: "sz-podglad-demo"}), wybor = h("div", {class: "sz-dema"}), ster = h("div", {class: "sz-przyciski"});
-      const D = G.demo; let gr = null;
+      const D = G.demo, podgl = h("div", {class: "sz-podglad-demo"}), wybor = h("div", {class: "sz-dema"});
+      let pak = null, kiedy = 0;
+      const ekran = window.SZCZURY_TV(Object.assign({}, X, {T: () => ({g: pak}), recvAt: () => kiedy, audio: () => null, scisz() {}}));
       const odsw = () => {
-        if (gr) gr.stop(); gr = null; podgl.textContent = ""; wybor.textContent = ""; ster.textContent = "";
-        Object.entries(G.DEMA).forEach(([id, [n]]) => wybor.append(btn(n, () => G.pokaz(id), D.on && D.kind === id ? "on" : "")));
-        if (!D.on) { podgl.append(h("p", {class: "hint", text: "Wybierz pokaz. Obejrzysz go tutaj i na telewizorze, z dźwiękiem na TV."})); return; }
-        const k = D.lista[D.i], sc = window.SZCZURY_SCENY.scena(Object.assign({flow: 1, nicki: G.NICKI}, k)), e = window.SZCZURY_FILM.svg(sc); podgl.append(e);
-        gr = window.SZCZURY_FILM.podlacz(e, sc); gr.graj(performance.now() - D.t, 1, !X.ruch(), null, true);
-        ster.append(btn("Wstecz", () => G.pokazDalej(-1), "", {disabled: !D.i}), btn("Dalej", () => G.pokazDalej(1)), btn("Zatrzymaj", G.pokazStop));
+        wybor.textContent = ""; pak = G.pokazPakiet(); kiedy = Date.now();
+        ["C", "H"].forEach(t => wybor.append(btn(window.SZCZURY_TRYBY[t].nazwa, () => G.pokaz(t), D.on && D.kind === t ? "on" : "")));
+        if (pak) return ekran.pokaz(podgl);
+        ekran.koniecPokazu(); podgl.textContent = ""; podgl.append(h("p", {class: "hint", text: "Wybierz tryb. Krótki filmik obejrzysz tutaj i na telewizorze."}));
       };
       D.zmiana = odsw;
-      const d = okno("Zobacz, jak wygląda gra", podgl, ster, wybor); d.classList.add("sz-okno-demo"); d.addEventListener("close", () => { D.zmiana = null; if (gr) gr.stop(); G.pokazStop(); }); odsw();
+      const d = okno("Zobacz, jak wygląda gra", podgl, wybor); d.classList.add("sz-okno-demo"); d.addEventListener("close", () => { D.zmiana = null; ekran.koniecPokazu(); G.pokazStop(); }); odsw();
     }
     function lobby(c, zmien) { return h("div", {class: "sz-lobby"}, kafle(c, zmien), h("button", {type: "button", class: "settings-link sz-zobacz", "aria-haspopup": "dialog", text: "Zobacz, jak wygląda gra", onclick: pokaz})); }
     // Telefon gościa w poczekalni: aktualny wybór gospodarza

@@ -81,14 +81,13 @@
       if (!g.agents.length) k.push({s: "ogon", n: g.n, w});
       return k;
     }
-    function ruch(v) {
-      const s = z(), g = s.g;
-      if (s.phase !== "tura" || g.done) return false;
-      const v0 = widok(g), duzo = g.n > 5, kroki = [];
+    // Wykonuje ruch v na stanie g i rozpisuje go na kroki filmu. Zły ruch: null.
+    function rozpisz(g, v) {
+      const C = g.m === "C", s = {}, v0 = widok(g), duzo = g.n > 5, kroki = [];
       let e;
-      try { e = s.tryb === "C" ? Z.ruchKlasyczny(g, v) : Z.turaChaosu(g, v); } catch (x) { return false; }
+      try { e = C ? Z.ruchKlasyczny(g, v) : Z.turaChaosu(g, v); } catch (x) { return null; }
       const v1 = widok(g);
-      if (s.tryb === "C") {
+      if (C) {
         const i = e.i;
         s.ost = {i, typ: e.typ};
         if (e.typ === "rura") {
@@ -121,7 +120,15 @@
         if (e.wynik) { s.ost.wynik = e.wynik; kroki.push({s: e.wynik, a: i, lit: e.track[e.track.length - 1][1] === 1 ? "A" : "B", w, wp: v1}); }
         if (g.done) kroki.push(g.win ? {s: "home", n: g.n, a: i, w: v1} : {s: "catch", n: g.n, w: v1, powod: g.cat >= 100 ? "kot" : "limit"}, ...odsloniecie(g, v1));
       }
-      kolejka(s, kroki, g.done ? "wynik" : "tura");
+      return {kroki, ost: s.ost};
+    }
+    function ruch(v) {
+      const s = z();
+      if (s.phase !== "tura" || s.g.done) return false;
+      const r = rozpisz(s.g, v);
+      if (!r) return false;
+      s.ost = r.ost;
+      kolejka(s, r.kroki, s.g.done ? "wynik" : "tura");
       return true;
     }
     function koniecFilmu() {
@@ -240,27 +247,54 @@
       return {sz: o};
     }
 
-    /* ---------- POKAZ ANIMACJI ---------- dane zmyślone, poza stanem gry */
+    /* ---------- FILMIK „JAK WYGLĄDA GRA” ---------- przykładowa partia poza stanem gry.
+       Ruchy przechodzą przez silnik, więc plansza zawsze zgadza się z zasadami. Film urywa się
+       przy otwieraniu lodówki: bez agentów, zawartości lodówki i finału. */
     const demo = {on: false, lista: [], i: 0, t: 0, id: 0};
-    const NICKI = ["Pusia", "Gryzek", "Fela", "Ogonek", "Maślak", "Tuptuś", "Skwarek", "Lusia"];
-    const DEMA = {
-      C: ["Animacje klasyczne", n => [{s: "awaria", v: 2, a: 0, c: 2}, {s: "naprawa", v: 2, a: 1, c: 2}, {s: "awaria", v: 1, a: 3, c: 1}, {s: "naprawa", v: 1, a: 0, c: 1}, {s: "awaria", v: 4, a: 2, c: 0}, {s: "naprawa", v: 4, a: 3, c: 0}, {s: "petarda", a: 1}, {s: "wech", a: 2, lit: "B"}, {s: "skarpeta", a: 0, lit: "A"}, {s: "ser", a: 3, lit: "C"}]],
-      H: ["Animacje Chaosu", n => ["build", "drive", "rush", "valve", "calm", "noise", "wait"].map((s, i) => ({s, a: i % n, flow: -1})).concat({s: "mark", a: 1, c: 3}, {s: "sniff", a: 2}, {s: "skarpeta", a: 0, lit: "A"}, {s: "ser", a: 1, lit: "B"})],
-      F: ["Finały", n => [{s: "home", n, a: 0}, {s: "catch", n, powod: "kot"}]],
-      A: ["Ujawnienie agenta", n => [{s: "karty", n, agenci: [1]}, {s: "karty", n: 8, agenci: [1, 4, 6]}]],
-      O: ["Agenta nie było", n => [{s: "karty", n, agenci: []}, {s: "ogon", n}]]
+    const NICKI = ["Pusia", "Gryzek", "Fela", "Ogonek"];
+    // Klasyczny: [karta, x, y, rura] albo [karta, gracz, 0, 0, sprzęt]. Chaos: kolejne akcje.
+    const PARTIE = {
+      C: [[10, 1, 2, 10], [6, 2, 2, 9], [6, 2, 1, 6], [10, 3, 1, 10], ["b2", 1], ["f2", 1, 0, 0, 2], [11, 4, 1, 14], [10, 5, 1, 10], ["bomb", 5, 1], [3, 4, 2, 3], [10, 5, 2, 10], [10, 6, 2, 10], [10, 7, 2, 10]],
+      H: ["build", "drive", "build", "calm", "valve", "rush"]
     };
+    function filmik(tryb) {
+      const g = tryb === "C" ? Z.nowaKlasyczna({n: 4, agents: [], gold: 1}) : Z.nowyChaos({n: 4, agents: [], gold: 1, start: 0}), byly = {};
+      if (tryb === "H") g.cat = 45;
+      const l = [{s: "tytul", tryb, w: widok(g), dur: 2400}];
+      for (const r of PARTIE[tryb]) {
+        let v = {id: r, d: 1, mark: null};
+        if (tryb === "C") { g.hands[g.turn][0] = r[0]; v = {k: 0, p: r[0] === "bomb" || r[3] ? Z.pole(r[1], r[2]) : r[1], m: r[3] || 0, v: r[4]}; }
+        for (const k of rozpisz(g, v).kroki) {
+          if (k.s === "ser") { l.push({s: "ser", a: k.a, lit: k.lit, w: k.w, stop: 750, dur: 1900}, {s: "tytul", koniec: 1, tryb, w: k.w, dur: 3600}); return l; }
+          if (k.s && byly[k.s]) continue; // druga taka sama scena tylko na planszy
+          byly[k.s] = 1; delete k.wp;
+          l.push(Object.assign(k, {dur: k.dur || SC.czas(k), v: k.pl === "rura" ? 1.35 : 1}));
+        }
+      }
+      return l;
+    }
     function pokaz(id) {
-      if (!DEMA[id]) return;
-      Object.assign(demo, {on: true, lista: DEMA[id][1](4), i: 0, t: 0, id: demo.id + 1, kind: id});
-      demo.lista.forEach(k => { k.dur = SC.czas(k); });
+      if (!PARTIE[id]) return;
+      Object.assign(demo, {on: true, lista: filmik(id), i: 0, t: 0, id: demo.id + 1, kind: id});
       X.quiet(); if (demo.zmiana) demo.zmiana();
     }
-    function pokazDalej(n) { if (!demo.on) return; demo.i += n; demo.t = 0; if (demo.i < 0) demo.i = 0; if (demo.i >= demo.lista.length) return pokazStop(); X.quiet(); if (demo.zmiana) demo.zmiana(); }
     function pokazStop() { if (!demo.on) return; demo.on = false; X.quiet(); if (demo.zmiana) demo.zmiana(); }
-    function demoTick(dt) { if (S().app !== "menu") { demo.on = false; return; } demo.t += Math.min(dt, 1500); if (demo.t >= demo.lista[demo.i].dur + 250) pokazDalej(1); }
-    const pokazPakiet = () => demo.on ? {demo: 1, pl: NICKI.map((n, i) => [n, (i * 3 + 1) % 16, 0]), f: {id: "demo" + demo.id, i: demo.i, k: demo.lista[demo.i], v: 1, z: demo.lista.length}, t: Math.round(demo.t)} : null;
+    function demoTick(dt) {
+      if (S().app !== "menu") { demo.on = false; return; }
+      const k = demo.lista[demo.i];
+      demo.t += Math.min(dt, 1500) * (k.v || 1);
+      if (demo.t < k.dur) return;
+      demo.i++; demo.t = 0;
+      if (demo.i >= demo.lista.length) return pokazStop();
+      X.quiet(); if (demo.zmiana) demo.zmiana();
+    }
+    function pokazPakiet() {
+      if (!demo.on) return null;
+      const k = demo.lista[demo.i], kr = Object.assign({}, k), u = Z.USTAWIENIA[4];
+      delete kr.w;
+      return {demo: 1, ph: "film", try: demo.kind, key: "demo" + demo.id, r: 1, pl: NICKI.map((n, i) => [n, (i * 3 + 1) % 16, 0]), of: [], w: k.w, u: {D: u.D, B: u.B, lim: u.lim}, f: {id: "demo" + demo.id, i: demo.i, k: kr, v: k.v || 1}, t: Math.round(demo.t)};
+    }
 
-    return {TRYBY, DEMA, NICKI, demo, start, tick, akcja, wskazMlodego, ruszaj, dalej, pomin, zastap, zakoncz, tabela, wynik, trwa, tura, publiczne, prywatne, poza, wgNicku, znacznik, pokaz, pokazDalej, pokazStop, pokazPakiet};
+    return {TRYBY, demo, start, tick, akcja, wskazMlodego, ruszaj, dalej, pomin, zastap, zakoncz, tabela, wynik, trwa, tura, publiczne, prywatne, poza, wgNicku, znacznik, pokaz, pokazStop, pokazPakiet};
   };
 })();
