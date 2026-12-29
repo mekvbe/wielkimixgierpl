@@ -12910,14 +12910,14 @@ Impreza | drętwa | legendarna`
     changed();
   }
   function arenaStats(f) {
-    const rows = f.players.map((p,id)=>({id, wins:0, played:0, time:0}));
+    const rows = f.players.map((p,id)=>({id, wins:0, played:0}));
     for (const fight of f.arena.fights) {
       rows[fight.a].played++;
       rows[fight.b].played++;
       rows[fight.win].wins++;
-      rows[fight.win].time += fight.seconds;
+
     }
-    return rows.sort((a,b)=>b.wins-a.wins || b.time-a.time || a.id-b.id);
+    return rows.sort((a,b)=>b.wins-a.wins || a.id-b.id);
   }
   function arenaTurn(f, phase, actor, choices) {
     const s = f.arena;
@@ -12935,6 +12935,17 @@ Impreza | drętwa | legendarna`
     arenaTurn(f,"rival",a,rivals);
     if (rivals.length===1) arenaSelect(f,rivals[0]);
   }
+  const arenaEasyClues={"stolice": ["Hiszpania", "Portugalia", "Norwegia", "Szwecja"], "zwierzeta": ["🦒", "🦓", "🐘", "🦔"], "owoce": ["🍍", "🥝", "🍇", "🍉"], "filmy": ["🦁👑", "🚢❄️💔", "🦖🏝️", "🧙‍♂️💍🌋"], "polska": ["Smok Wawelski", "Spodek", "Krasnale", "Krzywy Domek"], "tory": ["Monza", "Silverstone", "Spa-Francorchamps", "Suzuka"], "auta": ["Škoda", "Volvo", "Fiat", "Peugeot"], "kuchnia": ["Sushi", "Paella", "Gulasz", "Moussaka"], "pierwiastki": ["Fe", "Au", "Ag", "Cu"], "sport": ["Rakieta i lotka", "Kij i krążek", "Siatka i libero", "Kosz i rzut za trzy"], "waluty": ["Japonia", "Wielka Brytania", "USA", "Szwajcaria"], "przyslowia": ["Gdzie kucharek sześć", "Kto rano wstaje", "Nie chwal dnia", "Darowanemu koniowi"], "angielski": ["Butterfly", "Strawberry", "Chair", "Window"], "rzymskie": ["IV", "IX", "XIV", "XIX"], "zawody": ["Stetoskop", "Kielnia", "Nożyczki i grzebień", "Pędzel i sztalugi"], "piosenki": ["Bohemian Rhapsody", "We Will Rock You", "Thriller", "Billie Jean"], "bajki": ["Osioł", "Fiona", "Kot w butach", "Prosiaczek"], "jezyki": ["Gracias", "Merci", "Danke", "Grazie"], "ileto": ["Nóg ma pająk", "Nóg ma owad", "Serc ma ośmiornica", "Dni w roku przestępnym"], "kontynenty": ["Kenia", "Egipt", "Nigeria", "Maroko"], "superbohaterowie": ["Bruce Wayne", "Clark Kent", "Tony Stark", "Steve Rogers"], "gry": ["Mario", "Luigi", "Bowser", "Yoshi"], "kierowcy": ["Lewis Hamilton", "Max Verstappen", "Charles Leclerc", "Fernando Alonso"], "pilkarze": ["Robert Lewandowski", "Lionel Messi", "Cristiano Ronaldo", "Kylian Mbappé"], "wojewodztwa": ["Dolnośląskie", "Kujawsko-pomorskie", "Lubelskie", "Lubuskie"], "kraje-emoji": ["🗼🥐", "🍕🛵", "🍣🗻", "🦘🏄"], "bajki-emoji": ["🐭🧀🐱", "🐝🌼", "🧽🍍🌊", "🐷💦👢"], "sporty-emoji": ["⚽", "🏀", "🏐", "🎾"], "przyslowia-emoji": ["🐦✋🆚🕊️🏠", "🐱❌🐭🎉", "🍎🌳⬇️", "🐴🎁🦷"], "cytaty": ["Do nieskończoności i jeszcze dalej!", "Hakuna matata", "Niech moc będzie z tobą", "Nie, to ja jestem twoim ojcem"], "glupie": ["Ile nóg ma kura?", "Jakiego koloru był biały koń Napoleona?", "Który miesiąc ma 28 dni?", "Ile jajek zjesz na pusty żołądek?"], "wynalazki": ["Telefon", "Dynamit", "Żarówka (praktyczna)", "Fonograf"], "malarze": ["Mona Lisa", "Ostatnia Wieczerza", "Dama z gronostajem", "Gwiaździsta noc"], "pisarze": ["Lalka", "Faraon", "Quo vadis", "W pustyni i w puszczy"], "kompozytorzy": ["Cztery pory roku", "Dla Elizy", "Oda do radości", "Sonata księżycowa"], "daty": ["Chrzest Polski", "Zjazd gnieźnieński", "Koronacja Bolesława Chrobrego", "Bitwa pod Legnicą"], "krolowie": ["Chrobry", "Śmiały", "Krzywousty", "Łokietek"], "rzeki": ["Nil", "Amazonka", "Missisipi", "Jangcy"], "skroty": ["NATO", "ONZ", "UE", "PKP"], "jednostki": ["Amper", "Wolt", "Om", "Wat"], "mitologia": ["Król bogów", "Bóg mórz", "Bóg podziemi", "Bogini mądrości"], "mieszkancy": ["Warszawa", "Kraków", "Wrocław", "Poznań"], "marki": ["Wedel", "Wawel", "Krakus", "Hortex"], "sportowcy": ["Iga Świątek", "Hubert Hurkacz", "Agnieszka Radwańska", "Adam Małysz"], "regionalne": ["Kluski śląskie", "Rolada z modrą kapustą", "Krupnioki", "Moczka"], "tablice": ["DW", "DBL", "DJ", "DL"], "muzycy": ["Kazik Staszewski", "Grzegorz Markowski", "Zbigniew Hołdys", "Janusz Panasewicz"], "zawody-emoji": ["👨‍🚒", "👩‍⚕️", "👨‍🍳", "👮"], "polskie-emoji": ["🥟🥟🥟", "🎅🎄🐟", "🐣🥚🐰", "💦👦👧"], "prawdafalsz": ["Pingwiny żyją na biegunie północnym", "Mur Chiński widać gołym okiem z Księżyca", "Pomidor to botanicznie owoc", "Nietoperze są ślepe"], "seriale": ["Walter White", "Jesse Pinkman", "Saul Goodman", "Jon Snow"], "aktorzy": ["Walter White", "Jesse Pinkman", "Saul Goodman", "Jon Snow"], "rap": ["Jestem Bogiem", "Chwile ulotne", "Na mocy paktu", "Deszcz na betonie"], "pop": ["Szampan", "Melodia", "No sory", "Ale jazz!"], "hity2000": ["Crazy in Love", "Single Ladies", "Hey Ya!", "In da Club"], "ubrania": ["Zara", "Mango", "Pull&Bear", "Bershka"], "matma": ["7 × 8", "12 × 12", "9 × 7", "15 × 4"], "zabytki": ["Wieża Eiffla", "Luwr", "Mont Saint-Michel", "Pałac w Wersalu"], "usa": ["Statua Wolności", "Central Park", "Times Square", "Empire State Building"], "gadzety": ["LEGO", "Playmobil", "Barbie", "Hot Wheels"], "twierdzenia": ["Twierdzenie o trójkącie prostokątnym (a² + b²", "Twierdzenie o odcinkach na ramionach kąta", "Prawo wyporu w cieczy", "Wielkie twierdzenie (udowodnione dopiero w 1994)"], "kluby": ["Real Madryt", "FC Barcelona", "Atlético Madryt", "Sevilla FC"]};
+  function arenaDrawTopics() {
+    const groups=["stolice polska waluty kontynenty wojewodztwa kraje-emoji rzeki mieszkancy zabytki usa tablice mx-miasta","sport sporty-emoji kierowcy pilkarze sportowcy kluby tory","piosenki muzycy rap pop hity2000 kompozytorzy","filmy bajki bajki-emoji cytaty seriale aktorzy superbohaterowie","angielski jezyki przyslowia przyslowia-emoji skroty","matma rzymskie ileto jednostki twierdzenia pierwiastki wynalazki","regionalne kuchnia owoce","krolowie daty mitologia","zawody zawody-emoji","gadzety marki ubrania auta mx-logo"];
+    const choices=shuffle(arenaCategories()),seen=new Set(),draw=[];
+    for(const c of choices){
+      const group=groups.find(g=>g.split(" ").includes(c.id)) || c.domain || c.id;
+      if(!seen.has(group)){seen.add(group);draw.push(c.id)}
+      if(draw.length===3)return draw;
+    }
+    return draw.concat(choices.map(c=>c.id).filter(id=>!draw.includes(id))).slice(0,3);
+  }
   function arenaSelect(f, choice) {
     const s = f.arena;
     if (!s.choices?.includes(choice)) return;
@@ -12942,12 +12953,16 @@ Impreza | drętwa | legendarna`
       const a=s.actor;
       s.pair=[a,choice];
       s.edges=s.edges.filter(pair=>!(pair.includes(a)&&pair.includes(choice)));
-      s.drawnTopics=shuffle(arenaCategories().map(c=>c.id)).slice(0,3);
+      s.drawnTopics=arenaDrawTopics();
       arenaTurn(f,"ban",a,s.drawnTopics.slice());
     } else {
       const left=s.choices.filter(x=>x!==choice);
       if (f.phase==="ban") arenaTurn(f,"pick",s.pair[1],left);
-      else if (f.phase==="pick") arenaDuel(f,choice,0);
+      else if (f.phase==="pick") {
+        const starts=s.pair.map(id=>s.fights.filter(match=>match.starter===id).length);
+        const first=starts[0]===starts[1]?Math.floor(Math.random()*2):Number(starts[1]<starts[0]);
+        arenaDuel(f,choice,first);
+      }
       else if (f.phase==="draft") {
         const fin=s.final, step=fin.step++;
         if (!fin.cards) fin.cards=[...s.choices];
@@ -12966,58 +12981,87 @@ Impreza | drętwa | legendarna`
     fStartDuel(...f.arena.pair,cat,starter);
     fToggle();
   }
-  function arenaQualify(f) {
-    const s=f.arena;
-    const groups=[];
-    for (const row of arenaStats(f)) {
-      let group=groups[groups.length-1];
-      if (!group || group[0].wins!==row.wins) groups.push(group=[]);
-      group.push(row);
-    }
-    s.seeds=[];
-    s.groups=[];
-    for (const group of groups) {
-      const match=group.length===2 && s.fights.find(x=>group.every(row=>row.id===x.a||row.id===x.b));
-      if (match) {
-        s.groups.push([match.win],[group.find(x=>x.id!==match.win).id]);
-      } else {
-        let t=-1;
-        for (const row of group) {
-          if (row.time!==t) s.groups.push([]);
-          t=row.time;
-          s.groups[s.groups.length-1].push(row.id);
-        }
-      }
-    }
-    arenaSeed(f);
+  function arenaCutoff(ids, score, places) {
+    const ranked=ids.slice().sort((a,b)=>score(b)-score(a));
+    if(ranked.length<=places)return {seeds:ranked,tied:[]};
+    const cutoff=score(ranked[places-1]);
+    const seeds=ranked.filter(id=>score(id)>cutoff);
+    const group=ranked.filter(id=>score(id)===cutoff);
+    if(seeds.length+group.length===places)return {seeds:seeds.concat(group),tied:[]};
+    return {seeds,tied:group};
   }
-  function arenaSeed(f) {
-    const s=f.arena;
-    while (s.seeds.length<2) {
-      const group=s.groups.shift();
-      if (group.length===1) {s.seeds.push(group[0]);continue;}
-      const x=17+Math.floor(Math.random()*79), y=12+Math.floor(Math.random()*48);
-      s.tie={ids:group,answers:{},q:"Ile to "+x+" × "+y+"?",target:x*y};
-      arenaTurn(f,"estimate",-1,[]);
-      s.until=Date.now()+25000;
-      return;
+  function arenaQualification(f,rows) {
+    const wins=new Map(rows.map(row=>[row.id,row.wins]));
+    const cut=arenaCutoff(rows.map(row=>row.id),id=>wins.get(id),2);
+    if(cut.tied.length===2 && cut.seeds.length===1){
+      const match=f.arena.fights.find(x=>cut.tied.includes(x.a) && cut.tied.includes(x.b));
+      if(match){cut.seeds.push(match.win);cut.tied=[]}
     }
+    return cut;
+  }
+  function arenaFinal(f) {
+    const s=f.arena;
+    delete s.tie;
     s.pair=s.seeds.slice();
     s.final={ids:s.pair.slice(),score:[0,0],step:0,order:[]};
     arenaTurn(f,"draft",s.pair[0],shuffle(arenaCategories().map(c=>c.id)).slice(0,5));
   }
+  function arenaQualify(f) {
+    const s=f.arena,cut=arenaQualification(f,arenaStats(f));
+    s.seeds=cut.seeds;
+    if(!cut.tied.length)return arenaFinal(f);
+    s.tiePoints={};
+    const tie=s.tie={ids:cut.tied,round:0,domains:shuffle([0,1,2,3,4]),used:[]};
+    for(const id of tie.ids)s.tiePoints[id]=0;
+    arenaAskEstimate(f);
+  }
+  function arenaAskEstimate(f) {
+    const tie=f.arena.tie;
+    const domain=tie.domains[tie.round%tie.domains.length];
+    const numbers=Array.from({length:69},(_,i)=>i+12);
+    let pool=numbers.filter(n=>!tie.used.includes(domain+"-"+n));
+    if(!pool.length){tie.used=tie.used.filter(key=>!key.startsWith(domain+"-"));pool=numbers}
+    const n=pool[Math.floor(Math.random()*pool.length)];
+    tie.used.push(domain+"-"+n);
+    const questions=[
+      ["Sport","Ile metrów pokona zawodnik, płynąc "+n+" długości basenu po 25 m?",25*n],
+      ["Muzyka","Ile uderzeń usłyszysz przez 3 minuty przy tempie "+(n+50)+" uderzeń na minutę?",3*(n+50)],
+      ["Czas","Ile godzin mija w ciągu "+n+" pełnych dób?",24*n],
+      ["Geometria","Ile wynosi obwód sześciokąta foremnego o boku "+n+" cm? Podaj wynik w cm.",6*n],
+      ["Kuchnia","Na 4 porcje potrzeba 200 g ryżu. Ile gramów potrzeba na "+n+" porcji?",50*n]
+    ];
+    const [label,q,target]=questions[domain];
+    Object.assign(tie,{domain:label,q,target,answers:{},round:tie.round+1});
+    arenaTurn(f,"estimate",-1,[]);
+    f.arena.until=Date.now()+25000;
+  }
   function arenaResolveTie(f) {
-    const s=f.arena, tie=s.tie;
-    const distances=tie.ids.map(id=>({id,dist:id in tie.answers?Math.abs(tie.answers[id]-tie.target):Infinity}));
-    const ordered=shuffle(distances).sort((a,b)=>a.dist-b.dist);
-    const groups=[];
-    ordered.forEach((row,i)=>{
-      if (!i || !Number.isFinite(row.dist) || row.dist!==ordered[i-1].dist) groups.push([]);
-      groups[groups.length-1].push(row.id);
+    const s=f.arena,tie=s.tie;
+    if(!tie.round || !s.tiePoints)return arenaQualify(f);
+    const errors=tie.ids.filter(id=>id in tie.answers).map(id=>[id,Math.abs(tie.answers[id]-tie.target)]);
+    const best=Math.min(...errors.map(entry=>entry[1]));
+    for(const [id,error] of errors)if(error===best)s.tiePoints[id]++;
+    s.lastEstimate={q:tie.q,target:tie.target,winners:errors.filter(entry=>entry[1]===best).map(entry=>entry[0])};
+    if(tie.round>=3){
+      const cut=arenaCutoff(tie.ids,id=>s.tiePoints[id],2-s.seeds.length);
+      s.seeds.push(...cut.seeds);
+      if(!cut.tied.length)return arenaFinal(f);
+      tie.ids=cut.tied;
+    }
+    arenaAskEstimate(f);
+  }
+  function arenaStandings(f) {
+    const s=f.arena, rows=arenaStats(f);
+    const decided=!!(s.final || s.tie);
+    const cut=decided?{seeds:s.final?.ids || s.seeds || [],tied:s.tie?.ids || []}:arenaQualification(f,rows);
+    const rank=id=>cut.seeds.includes(id)?0:cut.tied.includes(id)?1:2;
+    return rows.sort((a,b)=>b.wins-a.wins || rank(a.id)-rank(b.id) ||
+      (s.tiePoints?.[b.id] || 0)-(s.tiePoints?.[a.id] || 0)).map(row=>{
+      const r=rank(row.id);
+      const status=decided?["Awans","Dogrywka","Poza finałem"][r]:
+        !s.fights.length?"W grze":["Na miejscu finałowym","Remis o finał","W grze"][r];
+      return [row.id,row.wins,row.played,status,s.tiePoints?.[row.id]??null];
     });
-    s.groups.unshift(...groups);
-    delete s.tie;
-    arenaSeed(f);
   }
   function arenaConfirm(f) {
     const s=f.arena, d=f.duel;
@@ -13034,7 +13078,7 @@ Impreza | drętwa | legendarna`
         arenaDuel(f,fin.order[next],next===1?1:Math.floor(Math.random()*2));
       }
     } else {
-      s.fights.push({a:d.a,b:d.b,win,seconds:Math.ceil(d.k[d.w]/1000)});
+      s.fights.push({a:d.a,b:d.b,win,starter:d.starter});
       arenaNextPair(f);
     }
     changed();
@@ -13042,7 +13086,7 @@ Impreza | drętwa | legendarna`
   function arenaView(f) {
     const s=f.arena, fin=s.final, ph=f.phase;
     const prompts={draftReveal:"Kategorie finału gotowe",arenaIntro:"Pokazać, jak grać?",arenaRules:"Jak grać w „Czas parzy!”",rival:"Wybierz przeciwnika",ban:"Odrzuć kategorię",pick:"Wybierz kategorię pojedynku",
-      estimate:"Dogrywka o rozstawienie",champion:f.early?"Turniej zakończony":"Mistrz gry „Czas parzy!”"};
+      estimate:"Dogrywka o finał",champion:f.early?"Turniej zakończony":"Mistrz gry „Czas parzy!”"};
     const draft=["Odrzuć pierwszą kategorię","Wybierz kategorię pierwszej walki","Wybierz kategorię drugiej walki","Odrzuć kategorię. Pozostała trafi do dogrywki."];
     return {exampleAt:s.exampleAt,finalists:fin?.ids,key:f.roundId+"."+s.key, actor:s.actor, prompt:ph==="draft"?draft[fin.step]:prompts[ph]||"",
       seats:ph==="rival"?[s.actor,...s.choices]:ph==="ban" || ph==="pick"?s.pair:null,
@@ -13052,7 +13096,7 @@ Impreza | drętwa | legendarna`
         return {name:c.name,option,state};
       }):null,
       options:(s.choices||[]).map(x=>ph==="rival"?f.players[x].name:catById(x).name),
-      standings:arenaStats(f).map(x=>[x.id,x.wins,x.played,x.time]),quota:s.quota,
+      standings:arenaStandings(f),quota:s.quota,
       final:fin?fin.ids.map((id,i)=>f.players[id].name+" "+fin.score[i]).join(" · "):"",
       order:fin?fin.order.map(id=>catById(id).name):[],
       cards:fin && (ph==="draft" || ph==="draftReveal") ? (fin.cards||s.choices).map(id=>{
@@ -13060,13 +13104,14 @@ Impreza | drętwa | legendarna`
         const state=turn===0 || turn===3 ? "burn" : slot===2 ? "reserve" : slot>=0 ? "pick" : "open";
         return {name:catById(id).name,state,slot,option:s.choices.indexOf(id),last:turn>=0 && turn===fin.step-1};
       }):null,
-      tie:s.tie?{ids:s.tie.ids,done:Object.keys(s.tie.answers).map(Number),q:s.tie.q}:null};
+      tie:s.tie?{ids:s.tie.ids,done:Object.keys(s.tie.answers).map(Number),q:s.tie.q,round:s.tie.round || 1,domain:s.tie.domain || "",places:2-(s.seeds?.length || 0)}:null,
+      lastEstimate:s.lastEstimate || null};
   }
   function arenaInput(f, actor, key, value) {
     const s=f.arena;
     if (key!==f.roundId+"."+s.key || !Number.isInteger(value)) return;
     if (f.phase==="estimate") {
-      if (!s.tie.ids.includes(actor) || actor in s.tie.answers || value<0 || value>99999) return;
+      if (Date.now()>=s.until || !s.tie.ids.includes(actor) || actor in s.tie.answers || value<0 || value>99999) return;
       s.tie.answers[actor]=value;
       if (s.tie.ids.every(id=>id in s.tie.answers)) arenaResolveTie(f);
     } else {
@@ -13231,7 +13276,7 @@ Impreza | drętwa | legendarna`
       }else actions.append(h("p",{text:"Prowadzący rozpocznie grę."}));
       content.append(actions,h("details",{class:"intro-details"},h("summary",{text:"Jak wygląda turniej?"}),
         h("ol",{},h("li",{text:"Wybierasz rywala i odrzucasz jedną z trzech kategorii. Rywal wybiera kategorię pojedynku."}),
-          h("li",{text:"Każdy rozgrywa "+v.quota+" pojedynki w eliminacjach. Dwie najlepsze osoby przechodzą do finału."}),
+          h("li",{text:"Każdy rozgrywa "+v.quota+" pojedynki. Wygrana to 1 punkt. Do finału awansują dwie osoby. Remis dwóch graczy o ostatnie miejsce rozstrzyga ich bezpośrednia walka, jeśli się odbyła. Pozostałe remisy o awans rozstrzygają trzy wspólne pytania liczbowe. Najbliższa odpowiedź daje punkt, także ex aequo. Przy dalszym remisie gracie kolejne pytanie."}),
           h("li",{text:"W finale macie pięć kart. Dwie odrzucacie, po jednej wybieracie dla siebie, a ostatnia zostaje na dogrywkę. Wygrywa osoba, która zwycięży w dwóch pojedynkach."}))));
       panel.append(content);
       return;
@@ -13241,7 +13286,8 @@ Impreza | drętwa | legendarna`
       h("h2",{text:t.ph==="champion"&&!t.early?v.prompt+" · "+name(t.ch):v.prompt}));
     if (v.order.length && !v.cards) panel.append(h("p",{text:v.order.map((x,i)=>(i===2?"Dogrywka":"Walka "+(i+1))+" · "+x).join("   /   ")}));
     if (v.tie) {
-      panel.append(h("p",{text:v.tie.q}));
+      panel.append(h("small",{text:(v.tie.round<=3?"Pytanie "+v.tie.round+" z 3":"Dodatkowe pytanie "+(v.tie.round-3))+" · "+v.tie.domain+" · 25 s · "+(v.tie.places===1?"1 miejsce":"2 miejsca")}),
+        h("p",{text:v.tie.q}));
       const pending=v.tie.ids.filter(id=>!v.tie.done.includes(id));
       for (const id of pending.filter(id=>host || id===me)) {
         const input=h("input",{type:"number",min:0,max:99999,required:true,"aria-label":"Odpowiedź: "+name(id)});
@@ -13277,15 +13323,18 @@ Impreza | drętwa | legendarna`
         : h("span",{class:"topic-card",text:label})));
       panel.append(cards);
     }
-    if (v.cards) return;
+    if (v.lastEstimate && (v.tie || t.ph==="draft" && !v.cards?.some(c=>c.last))) {
+      const result=v.lastEstimate;
+      panel.append(h("p",{text:"Poprzednie pytanie: "+result.q+" Odpowiedź: "+result.target+". "+(result.winners.length?"Punkt: "+result.winners.map(name).join(", "):"Brak odpowiedzi.")}));
+    }
     const final=t.ph==="champion";
     const table=h("table",{},h("caption",{text:"Wyniki eliminacji"}),
-      h("thead",{},h("tr",{},...["Gracz","Punkty","Walki","Czas"].map(text=>h("th",{scope:"col",text})))));
+      h("thead",{},h("tr",{},...["Gracz","Wygrane","Walki","Kwalifikacja"].map(text=>h("th",{scope:"col",text})))));
     const body=h("tbody",{});
-    v.standings.forEach(([id,w,n,time])=>body.append(h("tr",{},h("th",{scope:"row",text:name(id)}),
-      h("td",{text:String(w)}),h("td",{text:n+"/"+v.quota}),h("td",{text:time+" s"}))));
+    v.standings.forEach(([id,w,n,status,points])=>body.append(h("tr",{},h("th",{scope:"row",text:name(id)}),
+      h("td",{text:String(w)}),h("td",{text:n+"/"+v.quota}),h("td",{text:(typeof status==="string"?status:"W grze")+(points!=null?" · "+points+" pkt dogrywki":"")}))));
     table.append(body);
-    panel.append(final?h("div",{class:"score-list"},table):h("details",{class:"score-list"},h("summary",{text:"Tabela eliminacji"}),table));
+    panel.append(final || v.tie || t.ph==="draft" && !v.cards?.some(c=>c.last)?h("div",{class:"score-list"},table):h("details",{class:"score-list"},h("summary",{text:"Tabela eliminacji"}),table));
   }
   function fIntroEnd(why) {
     var f = _S.floor;
@@ -13370,10 +13419,17 @@ Impreza | drętwa | legendarna`
       return;
     }
     var used = f.used[c.id] || (f.used[c.id] = []);
-    var pool = c.items.map((_, i) => i).filter(i => !used.includes(i));
+    let eligible=c.items.map((_,i)=>i);
+    if(f.arena){
+      const level=(d.handoffs || 0)<2?0:1;
+      const easy=arenaEasyClues[c.id] || [];
+      const tier=eligible.filter(i=>(easy.includes(c.items[i][0])?0:1)===level);
+      if(tier.length>=2)eligible=tier;
+    }
+    var pool = eligible.filter(i => !used.includes(i));
     if (!pool.length) {
-      used.length = 0;
-      pool = c.items.map((_, i) => i);
+      f.used[c.id]=used=used.filter(i=>!eligible.includes(i));
+      pool=eligible;
       d.recycled = true;
     }
     var pick = pool[Math.floor(Math.random() * pool.length)];
@@ -13497,6 +13553,15 @@ Impreza | drętwa | legendarna`
     if (board.phase==="arenaIntro" || board.phase==="arenaRules") return false;
     if (board.arena && !board.duel && board.phase !== "champion") {
       const s=board.arena;
+      if (board.phase==="estimate" && !s.tie?.round){arenaQualify(board);changed();return true}
+      if (board.phase==="estimate" && Date.now()<s.until-500 && Date.now()>=s.until-22500){
+        const id=s.tie.ids.find(id=>!(id in s.tie.answers) && _S.roster?.[board.players[id]?.ri]?.bot);
+        if(id!=null){
+          const range=Math.max(2,Math.round(s.tie.target*.17));
+          arenaInput(board,id,board.roundId+"."+s.key,Math.max(0,s.tie.target+Math.floor(Math.random()*(2*range+1))-range));
+          return true;
+        }
+      }
       if (Date.now()<s.until) return false;
       if (board.phase==="draftReveal") arenaDuel(board,s.final.order[0],0);
       else if (board.phase==="estimate") arenaResolveTie(board);
@@ -13557,6 +13622,7 @@ Impreza | drętwa | legendarna`
       ck: f.arena ? (f.arena.key++ * 10000) : 0,
       k: [T, T],
       duration: T,
+      starter:starter===0?a:b,
       act: starter,
       run: false,
       pen: 0,
@@ -13581,6 +13647,7 @@ Impreza | drętwa | legendarna`
       id: ++fid
     };
     d.act = 1 - d.act;
+    if(f.arena)d.handoffs=(d.handoffs || 0)+1;
     fNextClue();
     cue("ok");
     changed();
