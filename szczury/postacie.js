@@ -171,10 +171,12 @@ ${rad("sz-dym", [[0, "#f4e9dd", .95], [.7, "#b9a8a4", .8], [1, "#8c7f88", .5]], 
 <g transform="translate(296 416) scale(.6)">${gracz("m2", 3, {nr: 0, rL: [108, 20], dodatek: 3, usta: "c", f: "hsl(150 34% 62%)", k: "#ffd45c"})}</g>
 <g transform="translate(204 300) scale(.56)">${R.ser()}</g></svg>`;
   }
+  // Głowa i ramiona: mała ikona gry
+  const ikona = () => `<svg viewBox="-160 -420 320 320" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${szczur("ikona", {f: futro(0), usta: "u"})}</svg>`;
   // Mały portret (telefon: karta roli)
   const portret = (i, agent) => `<svg viewBox="-190 -430 380 440" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${gracz("pr" + i, i, {usta: agent ? "c" : "u", dodatek: agent ? null : i, naGlowie: agent ? maska() : ""})}</svg>`;
   function maska() {
     return `<g ${L} stroke-width="6"><path d="M-104 -132L-96 -232L-34 -172Z" fill="url(#sz-rudy)"/><path d="M104 -132L96 -232L34 -172Z" fill="url(#sz-rudy)"/><path d="M-88 -152L-84 -204L-52 -172ZM88 -152L84 -204L52 -172Z" fill="#ff8f8f" stroke-width="4"/><path fill-rule="evenodd" d="M-98 -118C-60 -144 60 -144 98 -118C96 -76 66 -58 40 -62Q14 -68 0 -80Q-14 -68 -40 -62C-66 -58 -96 -76 -98 -118ZM-64 -92C-60 -112 -24 -110 -18 -90C-26 -74 -56 -74 -64 -92ZM64 -92C60 -112 24 -110 18 -90C26 -74 56 -74 64 -92Z" fill="#2b2145"/></g><path d="M-84 -120Q-40 -136 0 -132" stroke="#7d6bb8" stroke-width="5" fill="none" stroke-linecap="round"/>`;
   }
-  window.SZCZURY_POSTACIE = {INK, L, g, p, hue, kolor, futro, defs, szczur, gracz, kot, lapa, R, miniatura, portret, maska};
+  window.SZCZURY_POSTACIE = {INK, L, g, p, hue, kolor, futro, defs, szczur, gracz, kot, lapa, R, miniatura, ikona, portret, maska};
 })();

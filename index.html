@@ -9504,7 +9504,7 @@ Impreza | drętwa | legendarna`
       var details = g.meta.split(" · ");
       if (g.id === "ank" || g.id === "quiz") details.unshift(g.min + "-" + g.max + " graczy");
       return h("article", {class: "gov-item"},
-        avEl(g.av),
+        gameIcon(g),
         h("div", {},
           h("h4", {}, g.name, g.beta ? h("span", {class: "gov-beta", text: "BETA"}) : null),
           h("span", {class: "gov-tag", text: g.tag})),
@@ -11253,6 +11253,12 @@ Impreza | drętwa | legendarna`
           h("span", {class:"gc-badge", text:g.min+"-"+g.max+" graczy"}),
           g.beta ? h("span", {class:"gc-beta",text:"Beta"}) : null))),
       avEl(g.av, "gc-av"));
+  }
+  // Ikona na liście gier. Szczury mają własną zamiast awatara gracza.
+  function gameIcon(g) {
+    var el = avEl(g.av), P = window.SZCZURY_POSTACIE;
+    if (g.id === "sz" && P) { P.defs(); el.innerHTML = P.ikona(); el.style.cssText = "padding:0;overflow:hidden"; }
+    return el;
   }
   // Szczury mają własną miniaturę zamiast awatara i napisu w tle.
   function cardBg(g) {
