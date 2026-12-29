@@ -42,7 +42,7 @@ vm.runInContext(html
   .replace("var TEST = false;", "var TEST = true;")
   .replace("\n  route();", `
     renderHost=renderPhone=renderChips=wakeWant=paintLive=()=>{};
-    window.gz={start:gzStart, act:gzAct, key:gzKey, board:gzBoard, canVote:gzCanVote, deck:gzDeck, orderAll:GZ_ORDER,
+    window.gz={start:gzStart, act:gzAct, key:gzKey, board:gzBoard, canVote:gzCanVote, isTruth:gzIsTruth, deck:gzDeck, orderAll:GZ_ORDER,
       bots:addBots, begin(){ _S.app="gz"; gzStart(); }, engine:()=>becomeEngine()};
     route();`), ctx, {filename: "index.js"});
 async function advance(ms, each) {
@@ -69,13 +69,31 @@ async function advance(ms, each) {
   S().cfg.gz.adult = false;
   S().cfg.gz.per = 2;   // Ala nie odpowiada: jeden pojedynek może być walkowerem, drugi już nie
 
+  // Prawda wpisana jako kłamstwo: rozpoznana mimo pisowni, zwykłe kłamstwa przechodzą.
+  for (const [a, b] of [["łajka", "Łajka"], ["LAJKA!", "Łajka"], ["3 serca", "trzy serca"], ["w głowie", "głowie"], ["40 minut", "około 40 minut"]])
+    assert.ok(ctx.gz.isTruth(a, b), a);
+  for (const [a, b] of [["Burek", "Łajka"], ["cztery serca", "trzy serca"], ["w", "głowie"], ["", "głowie"], ["constructor", "głowie"], ["30 minut", "około 40 minut"]])
+    assert.ok(!ctx.gz.isTruth(a, b), a);
+  for (const f of deck.prawda) assert.ok(ctx.gz.isTruth(f.p, f.p), f.p);
+
   ctx.gz.begin();
+  let tried = 0;
   const seen = new Set(); let biggest = 0, stale = "";
   const done = await advance(40 * 60 * 1000, () => {
     const z = S().gz, p = g(), k = p.k;
     biggest = Math.max(biggest, ctx.__wmg.bytes());
     if (z.phase === "final") return true;
     seen.add(z.mode + ":" + z.phase);
+    if (z.mode === "liar" && z.phase === "write" && tried < 1) {
+      tried++;
+      ctx.gz.act(0, k, "moje kłamstwo"); assert.equal(z.ans[0], "moje kłamstwo");
+      ctx.gz.act(0, k, " " + z.truth.toUpperCase() + " "); assert.equal(z.ans[0], undefined, "przyjęto prawdę jako kłamstwo");
+      const q = JSON.parse(JSON.stringify(g()));
+      assert.deepEqual(q.tr, [[0, 1]]); assert.ok(!q.dn.includes(0));
+      assert.ok(!JSON.stringify(q).toLowerCase().includes(z.truth.toLowerCase()), "stan zdradza prawdę");
+      ctx.gz.act(0, k, "inne kłamstwo"); assert.equal(z.ans[0], "inne kłamstwo");
+    }
+    if (z.mode === "liar" && z.phase === "vote") assert.equal(p.ans.filter(x => ctx.gz.isTruth(x, z.truth)).length, 1, "prawda na liście nie dokładnie raz");
     // Przed wynikiem stan nie może zdradzać autora, wyboru ani prawdy.
     if (z.phase === "guess") { assert.equal(p.au, undefined); assert.equal(p.hit, undefined); }
     if (z.phase === "pick") { assert.equal(p.ch, undefined); assert.equal(p.gs, undefined); }
@@ -92,6 +110,7 @@ async function advance(ms, each) {
     }
     return false;
   });
+  assert.equal(tried, 1);
   assert.ok(done, "gra się nie skończyła");
   for (const x of ["who:write","who:guess","who:reveal","pick:pick","pick:reveal","liar:vote","liar:reveal","kzn:point","kzn:reveal","chain:write2","chain:vote","chain:reveal","duel:write","duel:vote","duel:reveal","best:vote","best:reveal","best:score"])
     assert.ok(seen.has(x), "brak etapu " + x);

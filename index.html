@@ -18756,7 +18756,7 @@ Impreza | drętwa | legendarna`
   // nowe zdanie w bieżącej rundzie
   function gzPrompt(){
     const z = _S.gz, mode = z.R[z.ri];
-    Object.assign(z, {mode, ans:{}, ans2:{}, pass:{}, g:{}, gi:0, order:[], vote:{}, res:null, gain:{}, truth:"", du:null});
+    Object.assign(z, {mode, ans:{}, ans2:{}, pass:{}, g:{}, gi:0, order:[], vote:{}, res:null, gain:{}, truth:"", tr:{}, du:null});
     if (mode === "liar"){ const f = gzDraw("prawda", z.used); z.prompt = f.z; z.truth = f.p; }
     else if (mode === "kzn") z.prompt = gzDraw("ktoZNas", z.used);
     else if (mode === "chain") z.prompt = gzDraw("dwa", z.used);
@@ -18879,6 +18879,11 @@ Impreza | drętwa | legendarna`
     else if (z.phase === "score") gzNextPrompt();
     return false;
   }
+  // Kłamczuch: czy odpowiedź to po prostu prawda (bez względu na pisownię, „około”, „w”, „3” zamiast „trzy”)
+  const GZ_SKIP = ["w", "we", "na", "to", "sa", "jest", "az", "nawet", "okolo", "ok", "ponad", "prawie"],
+    GZ_NUM = {dwa:"2", dwie:"2", dwoma:"2", dwoch:"2", trzy:"3", trzech:"3", cztery:"4", czterech:"4", dwadziescia:"20", czterdziesci:"40", tysiace:"1000", tysiac:"1000"};
+  const gzFold = s => normTxt(s).split(" ").filter(w => w && !GZ_SKIP.includes(w)).map(w => Object.prototype.hasOwnProperty.call(GZ_NUM, w) ? GZ_NUM[w] : w).join(" ");
+  const gzIsTruth = (s, truth) => { const a = gzFold(s); return !!a && a === gzFold(truth); };
   function gzAct(idx, q, v){
     const z = _S.gz; if (!z || q !== gzKey() || !_S.roster[idx]) return;
     let ch = false;
@@ -18886,7 +18891,9 @@ Impreza | drętwa | legendarna`
     if (z.phase === "write"){
       if (z.mode === "duel" && !z.du.includes(idx)) return;
       const s = text(z.mode === "chain" ? GZ_CHAINLEN : GZ_MAXLEN);
-      if (s && z.ans[idx] !== s){ z.ans[idx] = s; ch = true; } else if (!s && z.ans[idx]){ delete z.ans[idx]; ch = true; }
+      if (z.mode === "liar" && s && gzIsTruth(s, z.truth)){   // prawda byłaby na liście dwa razy: prosimy o kłamstwo
+        delete z.ans[idx]; z.tr = z.tr || {}; z.tr[idx] = (z.tr[idx] || 0) + 1; ch = true;
+      } else if (s && z.ans[idx] !== s){ z.ans[idx] = s; ch = true; } else if (!s && z.ans[idx]){ delete z.ans[idx]; ch = true; }
     } else if (z.phase === "write2"){
       if (z.pass[idx] == null) return;
       const s = text(GZ_CHAINLEN); if (s && z.ans2[idx] !== s){ z.ans2[idx] = s; ch = true; }
@@ -18911,6 +18918,7 @@ Impreza | drętwa | legendarna`
       lb:gzBoard().slice(0, 12).map(([i, p]) => [i, p, z.gain[i] || 0])};
     const keys = o => Object.keys(o).map(Number), v = z.res && z.res.v || {};
     if (ph === "write") g.dn = keys(z.ans);
+    if (ph === "write" && z.mode === "liar" && z.tr) g.tr = keys(z.tr).map(i => [i, z.tr[i]]);   // kto ma napisać coś innego, bez samej prawdy
     if (z.mode === "duel") g.du = z.du;
     if (z.mode === "who" && (ph === "guess" || ph === "reveal")){
       g.a = z.ans[z.order[z.gi]] || ""; g.gi = z.gi + 1; g.gn = z.order.length; g.dn = keys(z.g);
@@ -19077,7 +19085,19 @@ Impreza | drętwa | legendarna`
   const gzMine = {}; let gzTapAt = 0, gzForce = false;
   // telefon nie przebudowuje ekranu w trakcie tego samego etapu (pole tekstowe i przyciski zostają pod palcem);
   // przebudowa tylko przy zmianie etapu, menu albo po własnej akcji (gzForce)
+  const gzSlot = g => String(g.k || "").split(":").slice(0, 3).join(":") + "/";
+  // nowe odrzucenie w Kłamczuchu: wracamy do pola z wpisanym tekstem i prośbą o kłamstwo
+  function gzRejected(){
+    const g = PT && PT.g || {}; if (g.ph !== "write" || !Array.isArray(g.tr)) return false;
+    const me = myIdx(), x = g.tr.find(x => Array.isArray(x) && int(x[0], -1) === me), sk = gzSlot(g) + "0", n = x ? int(x[1], 0) : 0;
+    if (me < 0 || n <= (gzMine[sk + "t"] || 0) || (g.dn || []).map(Number).includes(me)) return false;
+    gzMine[sk + "t"] = n; gzMine[sk + "r"] = 1;
+    if (gzMine[sk]) gzMine[sk + "d"] = gzMine[sk];
+    delete gzMine[sk]; delete gzMine[sk + "e"];
+    return true;
+  }
   function gzHold(){
+    if (gzRejected()) return false;
     if (gzForce){ gzForce = false; return false; }
     const g = PT && PT.g || {}, c = document.querySelector((isEngine ? "#hostMain" : "#phoneRoot") + " .gz-pcard");
     return !!(c && c.dataset.k === String(g.k || "") && c.dataset.m === String(pMenuOpen) && GZ_ACT.includes(g.ph) && PH.joined && phoneLive());
@@ -19089,7 +19109,7 @@ Impreza | drętwa | legendarna`
     const lb = Array.isArray(g.lb) ? g.lb : [], pos = lb.findIndex(x => Array.isArray(x) && int(x[0], -1) === me), my = pos >= 0 ? lb[pos] : null;
     const place = my ? lb.findIndex(x => int(x[1], 0) === int(my[1], 0)) + 1 : 0, ptsTxt = my ? `${int(my[1], 0)} pkt · ${place}. miejsce` : "";
     if (ph === "final") return phoneWait(root, place === 1 && int(my[1], 0) > 0 ? "Wygrywasz!" : "Koniec gry", ptsTxt);
-    const k = String(g.k || ""), mk = k.split(":").slice(0, 3).join(":") + "/", mode = g.mode, nm = i => (PT.ros[i] || ["?"])[0];
+    const k = String(g.k || ""), mk = gzSlot(g), mode = g.mode, nm = i => (PT.ros[i] || ["?"])[0];
     const tap = fn => () => { const now = Date.now(); if (now - gzTapAt < 280) return; gzTapAt = now; fn(); };
     const head = () => h("div", {class:"gz-phead"}, h("small", {text:`${g.rt || ""} · ${int(g.pi, 1)}/${int(g.pn, 1)}`}), g.run && GZ_ACT.includes(ph) ? phoneTimer(g) : null);
     const line = fills => { const parts = String(g.p || "").split("___"), f = Array.isArray(fills) ? fills : [fills], el = h("p", {class:"gz-pline"});
@@ -19108,9 +19128,11 @@ Impreza | drętwa | legendarna`
       }
       const ta = h("textarea", {id:"gzIn", maxlength:max, rows:3, placeholder:ph2, "aria-label":"Twoje dokończenie zdania"}); ta.value = gzMine[sk + "d"] || sent || "";
       ta.oninput = () => { gzMine[sk + "d"] = ta.value; };   // szkic przetrwa przejęcie gry
-      const send = () => { const s = ta.value.replace(/\s+/g, " ").trim(); if (!s) return; gzMine[sk] = s; delete gzMine[sk + "e"]; delete gzMine[sk + "d"]; phoneDo("gz", k, s); gzForce = true; renderPhone(true); };
+      const send = () => { const s = ta.value.replace(/\s+/g, " ").trim(); if (!s) return; gzMine[sk] = s; ["e", "d", "r"].forEach(x => delete gzMine[sk + x]); phoneDo("gz", k, s); gzForce = true; renderPhone(true); };
       ta.onkeydown = e => { if (e.key === "Enter"){ e.preventDefault(); send(); } };
-      card.append(line(fills), ta, h("button", {class:"btn primary big", type:"button", text:"Wyślij", onclick:send}));
+      card.append(line(fills));
+      if (gzMine[sk + "r"]) card.append(h("p", {class:"gz-own", role:"alert", text:"To akurat prawda! Wymyśl kłamstwo."}));
+      card.append(ta, h("button", {class:"btn primary big", type:"button", text:"Wyślij", onclick:send}));
     };
     if (ph === "write"){
       if (mode === "duel"){
