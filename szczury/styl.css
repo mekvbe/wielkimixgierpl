@@ -6,6 +6,7 @@ body[data-bg="sz"]::after{background:
   radial-gradient(60% 50% at 50% 110%,rgba(255,212,92,.2),transparent 70%),radial-gradient(55% 45% at 12% -5%,rgba(23,128,124,.4),transparent 70%)}
 .gcard[data-g="sz"] .gc-bg{top:auto;bottom:0;left:0;right:0;height:64%;color:#fff;opacity:1;line-height:0}
 .gc-bg .sz-mini{display:block;width:100%;height:100%}
+.gc-sz .gc-av{display:none}
 .gcard[data-g="sz"] .gc-t b{font-size:calc(var(--cw)*.142)}
 
 .sz-svg{display:block;width:100%;height:100%;overflow:visible}

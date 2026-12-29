@@ -11252,7 +11252,7 @@ Impreza | drętwa | legendarna`
         h("div", {class:"gc-pills"},
           h("span", {class:"gc-badge", text:g.min+"-"+g.max+" graczy"}),
           g.beta ? h("span", {class:"gc-beta",text:"Beta"}) : null))),
-      g.id === "sz" ? null : avEl(g.av, "gc-av"));
+      avEl(g.av, "gc-av"));
   }
   // Szczury mają własną miniaturę zamiast awatara i napisu w tle.
   function cardBg(g) {
@@ -11441,7 +11441,7 @@ Impreza | drętwa | legendarna`
   function gameInfoArt(game) {
     return h("div", {
       class: "gcard info-art gc-" + game.id, "aria-hidden": "true"
-    }, cardBg(game), game.id === "sz" ? null : avEl(game.av, "gc-av"));
+    }, cardBg(game), avEl(game.av, "gc-av"));
   }
   function gameInfoCopy(game) {
     return h("div", {class: "info-copy"},
@@ -23960,11 +23960,12 @@ Impreza | drętwa | legendarna`
     var live = phoneLive();
     // While answering, another player's vote must not replace the controls under a finger.
     let phoneView=PT
+    if(PT?.app==='sz')phoneView={...PT,priv:PP} // własna ręka i rola też odświeżają ekran
     if(PT?.app==='fam'&&PT.g?.need?.includes(myIdx())&&!PT.g.result&&!PT.g.got.includes(myIdx())&&![0,14].includes(PT.g.r)){
       phoneView={...PT,g:{...PT.g,got:[]}}
     }
     if (PT && PT.app === "gz" && PT.g && PT.g.dn) phoneView = Object.assign({}, PT, {g: Object.assign({}, PT.g, {dn: 0})});
-    var sig = JSON.stringify([PH, live, isEngine, lastEng && lastEng.name, PT ? sigOf(phoneView) : null, pChosen, PT && (PT.app === "targ" || PT.app === "sz" || PT.app === "floor" && PT.presenter) ? PP : 0]);
+    var sig = JSON.stringify([PH, live, isEngine, lastEng && lastEng.name, PT ? sigOf(phoneView) : null, pChosen, PT && (PT.app === "targ" || PT.app === "floor" && PT.presenter) ? PP : 0]);
     if (sig === pSig && (!force || (phoneView!==PT && document.querySelector('#hostMain .fmHand')))) return;
     pSig = sig;
     var root = isEngine ? vipPlayView() ? $("#hostMain") : null : $("#phoneRoot");
