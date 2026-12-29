@@ -2573,6 +2573,13 @@ body[data-bg="floor"]::after{background:radial-gradient(ellipse at 50% 6%,#ae713
 .catalog-board>.catalog-tile[data-state="burn"]{color:#dcc4af;border:1px dashed #aa8167;background:#41332c}
 .catalog-tile[data-state="burn"] strong{text-decoration:line-through}.catalog-tile small{font:650 .83em/1.1 system-ui}
 @media(max-width:500px){#stage .category-stage .catalog-board,.category-stage .catalog-board{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.category-stage .duel-seats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9em),1fr));gap:clamp(5px,.8vw,14px)}
+.duel-seats .seat{display:flex;align-items:center;gap:.55em;min-width:0;min-height:44px;padding:.45em .7em;border:1px solid #6b8377;border-radius:8px;background:#293f37;color:#f5efdd;text-align:left;font:650 clamp(14px,min(2.4vw,2.7vh),34px)/1.14 system-ui}
+.seat .av{width:2.2em;height:2.2em;flex:none}.seat span.seat-name{min-width:0;overflow-wrap:anywhere}.seat small{display:block;color:#cad9cc;font:550 .84em/1.2 system-ui;margin-top:.18em}
+.duel-seats .seat[data-role=actor]{border:2px solid #ffc470;background:#59412a}.duel-seats .seat[data-role=actor] small{color:#ffe0a2}.duel-seats button.seat{background:#e8d9b8;color:#2b2920}.duel-seats button.seat small{color:#484136}.duel-seats button:focus-visible{outline:3px solid #ffca69;outline-offset:2px}
+.category-stage .catalog-caption{margin:.12em 0 0;color:#e3ddc9;font:700 clamp(14px,2vh,24px)/1.2 system-ui}
+@media(orientation:portrait) and (max-width:680px){.category-stage .duel-seats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <script src="polyfills.js"></script>
 <script src="touch-feedback.js"></script>
@@ -13007,8 +13014,9 @@ Impreza | drętwa | legendarna`
       estimate:"Dogrywka o rozstawienie",champion:f.early?"Turniej zakończony":"Mistrz gry „Czas parzy!”"};
     const draft=["Odrzuć pierwszą kategorię","Wybierz kategorię pierwszej walki","Wybierz kategorię drugiej walki","Odrzuć kategorię. Pozostała trafi do dogrywki."];
     return {exampleAt:s.exampleAt,finalists:fin?.ids,key:f.roundId+"."+s.key, actor:s.actor, prompt:ph==="draft"?draft[fin.step]:prompts[ph]||"",
-      catalog:(ph==="ban" || ph==="pick") ? arenaCategories().map(c=>{
-        const option=s.choices.indexOf(c.id);
+      seats:ph==="rival"?[s.actor,...s.choices]:ph==="ban" || ph==="pick"?s.pair:null,
+      catalog:(ph==="rival" || ph==="ban" || ph==="pick") ? arenaCategories().map(c=>{
+        const option=ph==="rival"?-1:s.choices.indexOf(c.id);
         const state=option>=0?"available":ph==="pick" && s.drawnTopics?.includes(c.id)?"burn":"idle";
         return {name:c.name,option,state};
       }):null,
@@ -13174,7 +13182,7 @@ Impreza | drętwa | legendarna`
   }
   function arenaPanel(root,t,me,send,host=false) {
     const v=t.arena, name=id=>t.p[id]?.[0]||"";
-    const topics=["ban","pick","draft","draftReveal"].includes(t.ph);
+    const topics=["rival","ban","pick","draft","draftReveal"].includes(t.ph);
     const panel=h("section",{class:topics?"arena-panel category-stage":"arena-panel","data-heat-phase":t.ph});
     root.append(panel);
     if (t.ph==="arenaIntro" || t.ph==="arenaRules") {
@@ -13212,7 +13220,16 @@ Impreza | drętwa | legendarna`
       if (t.ph==="draft") panel.append(h("p",{class:"actor-line"},"Wybiera ",h("strong",{text:name(v.actor)}),h("small",{text:"10 s na decyzję"})));
       panel.append(heatDeck(v,send && (host||me===v.actor) ? i=>send(v.actor,i) : null,t.p));
     } else if (v.catalog) {
-      panel.append(h("p",{class:"actor-line"},t.ph==="ban"?"Odrzuca ":"Wybiera ",h("strong",{text:name(v.actor)}),h("small",{text:"10 s na decyzję"})));
+      const seats=h("div",{class:"duel-seats",role:"group","aria-label":t.ph==="rival"?"Wybór przeciwnika":"Uczestnicy pojedynku"});
+      v.seats.forEach((id,i)=>{
+        const actor=id===v.actor, candidate=t.ph==="rival" && !actor;
+        const enabled=candidate && send && (host||me===v.actor);
+        const role=actor?(t.ph==="rival"?"Wybiera rywala":t.ph==="ban"?"Odrzuca temat":"Wybiera temat"):candidate?"Do pojedynku":"Czeka";
+        seats.append(h(enabled?"button":"div",{class:"seat","data-role":actor?"actor":"rival",type:enabled?"button":null,
+          onclick:enabled?()=>send(v.actor,i-1):null},t.p[id]?.[2]!=null?avEl(t.p[id][2]):null,
+          h("span",{class:"seat-name"},name(id),h("small",{text:role}))));
+      });
+      panel.append(seats,h("p",{class:"catalog-caption",text:t.ph==="rival"?"Kategorie pojedynków":"Kategorie · 10 s na decyzję"}));
       const board=h("div",{class:"category-board catalog-board",role:"group","aria-label":"Plansza wszystkich kategorii"});
       for(const category of v.catalog){
         const enabled=category.option>=0 && send && (host||me===v.actor);
