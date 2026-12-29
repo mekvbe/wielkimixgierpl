@@ -2542,6 +2542,30 @@ body[data-bg="floor"]::after{background:radial-gradient(ellipse at 50% 6%,#ae713
  .intro-content:has(.intro-details[open]){display:flex;flex-direction:column;align-items:stretch}.intro-content:has(.intro-details[open])>:not(.intro-details):not(.intro-actions){display:none}
  .intro-content:has(.intro-details[open]) .intro-details{order:-1}.intro-details[open] ol{margin:0}.intro-details[open] li+li{margin-top:.35em}
 }
+/* The category board fills the spectator stage and also works inside the host panel. */
+.arena-panel.category-stage{display:flex;flex-direction:column;gap:clamp(6px,1.2vh,16px);min-width:0}
+#stage>.arena-panel.category-stage{inset:max(54px,8%) max(12px,3vw) max(10px,2vh);margin:0;padding:clamp(12px,2.4vh,30px) clamp(14px,2.8vw,48px)}
+.category-stage>small,.category-stage>h2,.category-stage>.actor-line,.category-stage>.score-list{margin:0}
+.category-stage>h2{font-size:clamp(23px,min(5vh,4vw),72px);line-height:1.05}
+.category-stage .category-board{box-sizing:border-box;display:grid;align-content:stretch;align-items:stretch;gap:clamp(6px,1vw,18px);margin:0;padding:clamp(8px,1.2vw,20px);border:2px solid #977452;border-radius:12px;background:radial-gradient(circle,#708078 1px,transparent 1.8px) 0 0/14px 14px,#253731;box-shadow:inset 0 0 0 3px #172923,0 3px 0 #382d22}
+.category-stage>.category-board,.category-stage>.category-finals{flex:1 0 auto}
+.category-stage .category-finals{display:flex;flex-direction:column;gap:8px}.category-finals .category-board{flex:1 0 auto}.category-finals .shop-trays{margin:0}
+#stage .category-stage .category-board,.category-stage .category-board{grid-template-columns:repeat(var(--columns),minmax(0,1fr))}
+#stage .category-stage .category-board>.topic-card,.category-stage .category-board>.topic-card,.category-stage .category-board>.heat-card{position:relative;display:grid;align-content:center;justify-items:center;text-align:center;min-width:0;min-height:clamp(76px,15vh,210px);padding:clamp(10px,1.4vw,25px);border:1px solid #bc9969;border-radius:8px;color:#31271c;background:linear-gradient(160deg,#fff1ce,#e7c892);box-shadow:inset 0 2px #fff3d4,0 3px #806044;font:750 clamp(17px,min(2.6vw,4.2vh),54px)/1.13 system-ui;overflow-wrap:anywhere;white-space:normal}
+.category-stage .category-board>.heat-card small{font:650 clamp(13px,1.8vh,22px)/1.2 system-ui}
+.category-stage .category-board>.heat-card[data-state=burn]{background:#47352d;color:#fce6c6}.category-stage .category-board button:focus-visible{outline:3px solid #fff4b8;outline-offset:2px}
+@media(orientation:portrait) and (max-width:680px){
+ #stage>.arena-panel.category-stage{inset:54px 8px max(8px,env(safe-area-inset-bottom));padding:12px;gap:8px}
+ #stage .category-stage .category-board,.category-stage .category-board{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .category-stage .category-board>.topic-card:last-child:nth-child(odd),.category-stage .category-board>.heat-card:last-child:nth-child(odd){grid-column:1/-1}
+ .category-finals .shop-tray{font-size:14px}.category-finals .shop-tray header{flex-direction:column}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #stage>.arena-panel.category-stage{inset:46px max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left));padding:8px 12px;gap:4px}
+ .category-stage>h2{font-size:21px}.category-stage>small,.category-stage>.actor-line{font-size:14px}.category-stage .category-board{padding:6px;gap:6px}
+ .category-stage .category-board>.heat-card,#stage .category-stage .category-board>.topic-card{min-height:54px;padding:8px;font-size:16px}.category-stage .score-list summary{padding:3px 0}
+ .category-finals .shop-tray{font-size:13px;padding:3px}.category-finals .shop-tray header .av{width:1.25em;height:1.25em}
+}
 </style>
 <script src="polyfills.js"></script>
 <script src="touch-feedback.js"></script>
@@ -13117,7 +13141,7 @@ Impreza | drętwa | legendarna`
     return scene;
   }
   function heatDeck(v,select,players) {
-    const deck=h("div",{class:"heat-deck"});
+    const deck=h("div",{class:"heat-deck category-board",style:"--columns:"+Math.max(1,v.cards.filter(c=>c.slot<0 || c.state==="burn").length)});
     const trays=h("div",{class:"shop-trays"});
     const slots=[1,0,-1].map((side,i)=>{
       const p=players?.[v.finalists?.[side]];
@@ -13133,11 +13157,12 @@ Impreza | drętwa | legendarna`
         "data-state":card.state,type:active?"button":null,onclick:active?()=>select(card.option):null},
         h("strong",{text:card.name}),h("small",{text:label})));
     }
-    return h("div",{},deck,trays);
+    return h("div",{class:"category-finals"},deck,trays);
   }
   function arenaPanel(root,t,me,send,host=false) {
     const v=t.arena, name=id=>t.p[id]?.[0]||"";
-    const panel=h("section",{class:"arena-panel","data-heat-phase":t.ph});
+    const topics=["ban","pick","draft","draftReveal"].includes(t.ph);
+    const panel=h("section",{class:topics?"arena-panel category-stage":"arena-panel","data-heat-phase":t.ph});
     root.append(panel);
     if (t.ph==="arenaIntro" || t.ph==="arenaRules") {
       const example=t.ph==="arenaRules";
@@ -13175,7 +13200,7 @@ Impreza | drętwa | legendarna`
       panel.append(heatDeck(v,send && (host||me===v.actor) ? i=>send(v.actor,i) : null,t.p));
     } else if (v.options.length) {
       panel.append(h("p",{class:"actor-line"},"Wybiera ",h("strong",{text:name(v.actor)}),h("small",{text:"10 s na decyzję"})));
-      const cards=h("div",{class:"arena-options topic-grid"});
+      const cards=h("div",{class:"arena-options topic-grid"+(topics?" category-board":""),style:topics?"--columns:"+v.options.length:null});
       v.options.forEach((label,i)=>cards.append(send&&(host||me===v.actor)
         ? h("button",{class:"btn topic-card",type:"button",text:label,onclick:()=>send(v.actor,i)})
         : h("span",{class:"topic-card",text:label})));
