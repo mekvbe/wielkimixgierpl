@@ -60,7 +60,7 @@
     const mapa = {}, tory = sc.t || {}, stany = {};
     root.querySelectorAll("[data-p]").forEach(e => { mapa[e.getAttribute("data-p")] = e; e.style.transform = ""; });
     root.querySelectorAll("[data-m]").forEach(e => { mapa["m:" + e.getAttribute("data-m")] = e; });
-    const daj = id => mapa[id];
+    const daj = id => mapa[id], kres = t => sc.stop ? Math.min(t, sc.stop) : t;
     // id -> przesunięcia "życia": oddech, uszy, ogon, wąsy
     function klatka(t) {
       const w = {};
@@ -108,15 +108,15 @@
       /* start: znacznik performance.now() początku sceny; tempo: przyspieszenie; spokojnie: stop-klatka */
       graj(start, tempo, spokojnie, koniec, oszczednie) {
         api.stop();
-        if (spokojnie) { klatka(sc.foto || sc.dur * .7); return; }
+        if (spokojnie) { klatka(kres(sc.foto || sc.dur * .7)); return; }
         const krok = now => {
           if (!root.isConnected) return api.stop();
           const t = Math.max(0, (now - start) * (tempo || 1));
-          if (!oszczednie || now - ost > 30) { klatka(sc.petla ? t % sc.dur : Math.min(t, sc.dur + 4000)); ost = now; }
+          if (!oszczednie || now - ost > 30) { klatka(sc.petla ? t % sc.dur : kres(Math.min(t, sc.dur + 4000))); ost = now; }
           if (koniec && t >= sc.dur) { const k = koniec; koniec = null; k(); }
           raf = requestAnimationFrame(krok);
         };
-        klatka(Math.max(0, (performance.now() - start) * (tempo || 1)));
+        klatka(kres(Math.max(0, (performance.now() - start) * (tempo || 1))));
         raf = requestAnimationFrame(krok);
       }
     };

@@ -146,7 +146,6 @@ body[data-bg="sz"]::after{background:
 [data-m="1"] .sz-lokata span{font-size:4.4vh}
 @media(prefers-reduced-motion:no-preference){body:not(.lite) .jest[data-m="1"] .sz-postac{animation:szHopla 1.1s calc(.7s + var(--j)*.16s) ease-in-out infinite}}
 @keyframes szHopla{0%,55%,100%{transform:none}25%{transform:translateY(-1.8vh)}}
-.sz-pokaz{position:fixed;right:3vw;bottom:2.6vh;z-index:31;font-size:2.4vh;font-weight:800;color:#fff;background:#07141bcc;padding:.8vh 1.4vw;border-radius:99px}
 
 /* ---------- TELEFON ---------- */
 .sz-tel{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;overflow-y:auto;overscroll-behavior:contain;padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -255,7 +254,6 @@ body[data-bg="sz"]::after{background:
 .sz-okno{max-height:88dvh;overflow-y:auto}
 .sz-zasady{margin:0;padding-left:22px;display:grid;gap:10px;line-height:1.45;text-align:left}
 .sz-podglad-demo{border-radius:14px;overflow:hidden;background:#07161f;aspect-ratio:16/10;display:grid;place-items:center}
-.sz-podglad-demo svg{display:block;width:100%;height:100%}
 .sz-podglad-demo .hint{padding:18px;text-align:center}
 .sz-dema{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .sz-dema .btn{min-height:46px;padding:8px}
@@ -298,4 +296,26 @@ dialog .sz-cele{max-height:52dvh}.sz-okno .sz-cel-b .av{flex:none}
 .sz-kolej b{max-width:31vw}
 .sz-kolej .dl b{font-size:3.9vh}
 @media(max-width:419px){.sz-reka[style*="3"] .sz-karta{gap:3px;padding:4px 3px}.sz-reka[style*="3"] .sz-karta svg{width:32px}.sz-reka[style*="3"] .sz-karta small{font-size:12px}}
-.sz-dema{margin-bottom:12px;flex:none}.sz-dema .btn{min-height:48px}.sz-dema .btn:last-child:nth-child(odd){grid-column:1/-1}
+.sz-dema{margin-bottom:12px;flex:none}.sz-dema .btn{min-height:48px}
+/* Filmik „jak wygląda gra”: plansze tytułowe na TV i mały podgląd w telefonie */
+.sz-czolo{grid-template-columns:42fr 58fr;gap:3.5vw}
+.sz-czolo .sz-kafel svg{display:block;width:100%;border-radius:3vh}
+.sz-czolo small{font-size:var(--fs-m);font-weight:800;color:var(--muted)}
+.sz-czolo h1{margin:.4vh 0 1.6vh;font:900 11.5vh/.98 var(--display);color:var(--g1);text-wrap:balance}
+.sz-czolo p{margin:0;font-size:4.2vh;font-weight:700}
+.sz-podglad-demo{position:relative;margin-bottom:10px}
+.sz-podglad-demo .sz-tv{position:absolute;inset:0;margin:0;height:auto;display:block}
+.sz-podglad-demo .sz-tv>:is(.gm-hud,.sz-gracze){display:none}
+.sz-podglad-demo .sz-srodek{position:absolute;inset:6px 6px 4px;gap:2px}
+.sz-podglad-demo .sz-napis{min-height:20px;font-size:13px}
+.sz-podglad-demo .sz-film{display:block;box-shadow:none}
+.sz-podglad-demo .sz-obraz{position:absolute;inset:0}
+.sz-podglad-demo .sz-obraz svg{width:100%;height:100%;max-height:none;aspect-ratio:auto;border-radius:0}
+.sz-podglad-demo .sz-opis{position:absolute;z-index:1;inset:auto 0 0;display:block;padding:18px 10px 7px;text-align:center;background:linear-gradient(transparent,#07161fe6 55%)}
+.sz-podglad-demo .sz-opis>:not(h1){display:none}
+.sz-podglad-demo .sz-opis :is(h1,h1.dlugi){font-size:23px;line-height:1}
+.sz-podglad-demo .sz-czolo{display:grid;grid-template-columns:44fr 56fr;gap:12px;padding:12px;text-align:left}
+.sz-podglad-demo .sz-czolo .sz-kafel svg{border-radius:10px}
+.sz-podglad-demo .sz-czolo small{font-size:11.5px;line-height:1.2}
+.sz-podglad-demo .sz-czolo h1{margin:3px 0 5px;font-size:25px}
+.sz-podglad-demo .sz-czolo p{font-size:12.5px;line-height:1.3}

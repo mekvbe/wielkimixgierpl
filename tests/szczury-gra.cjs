@@ -133,7 +133,21 @@ const testy = {
   },
   "mecz samych botów z jedną osobą dochodzi do końca": () => { for (const t of ["C", "H"]) { const p = pokoj(1, {tryb: t, bots: 6}); p.G.start(); if (t === "C") p.G.wskazMlodego(2); wyslij(p, 0, p.G.znacznik(), "gotowe"); let n = 0; while (p.stan.sz.phase !== "final" && n++ < 40000) { if (p.stan.sz.phase === "tura" && p.G.tura() === 0) p.G.zastap(); else if (p.stan.sz.phase === "runda") p.G.dalej(); else if (p.stan.sz.phase === "role") { wyslij(p, 0, p.G.znacznik(), "gotowe"); } else p.G.tick(250); } assert.equal(p.stan.sz.phase, "final"); } },
   "zakończenie w trakcie: klasyczny liczy zamknięte rundy, Chaos bez wyniku": () => { const p = pokoj(4, {tryb: "C"}); p.G.start(); p.G.wskazMlodego(0); p.G.ruszaj(); p.G.zakoncz(); assert.deepEqual(kopia(p.G.publiczne().podium), [0, 0, 0, 0]); assert.equal(p.G.publiczne().wy, undefined); const h = pokoj(4, {tryb: "H"}); h.G.start(); h.G.ruszaj(); h.G.zakoncz(); assert.equal(h.G.publiczne().wy, undefined); assert.equal(h.G.publiczne().prz, 1); },
-  "pokaz animacji nie dotyka stanu gry": () => { const p = pokoj(4); p.stan.app = "menu"; const s = JSON.stringify(p.stan); for (const id of Object.keys(p.G.DEMA)) { p.G.pokaz(id); let n = 0; while (p.G.demo.on && n++ < 5000) { assert.ok(p.G.pokazPakiet().f.k.s); p.G.tick(200); } assert.equal(p.G.demo.on, false); } assert.equal(JSON.stringify(p.stan), s); }
+  "filmik: cała partia zgodna z zasadami, bez stanu gry i bez zdradzania wyniku": () => {
+    const p = pokoj(4); p.stan.app = "menu"; const s = JSON.stringify(p.stan), sek = {};
+    for (const id of ["C", "H"]) {
+      p.G.pokaz(id); let ms = 0, ost; const sceny = [];
+      while (p.G.demo.on && ms < 90000) {
+        const u = kopia(p.G.pokazPakiet()), k = u.f.k; ost = k;
+        assert.ok(k.s || k.pl); assert.ok(u.w); assert.equal(k.wp, undefined); if (k.s && sceny[sceny.length - 1] !== k.s) sceny.push(k.s);
+        assert.ok(!["karty", "ogon", "home", "catch", "skarpeta", "wech", "sniff", "mark"].includes(k.s), "zdradza: " + k.s);
+        if (k.s === "ser") assert.ok(k.stop > 0 && k.stop < 760, "widać zawartość lodówki"); assert.doesNotMatch(JSON.stringify(u), /agen/); if (id === "C") assert.deepEqual(u.w.o, []);
+        p.G.tick(100); ms += 100;
+      }
+      assert.equal(p.G.demo.on, false); assert.ok(ost.koniec); sek[id] = ms / 1000; assert.ok(ms > 15000 && ms < 40000, "czas " + ms);
+    }
+    assert.equal(JSON.stringify(p.stan), s); return JSON.stringify(sek);
+  }
 };
 let zle = 0;
 for (const [n, f] of Object.entries(testy)) { const t = Date.now(); try { const w = f(); console.log(`ok ${n}${w ? ": " + w : ""} (${Date.now() - t} ms)`); } catch (e) { zle++; console.error(`BŁĄD ${n}\n${e.stack}`); } }

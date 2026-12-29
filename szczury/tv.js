@@ -116,6 +116,7 @@
       if (!w) return;
       e.info.textContent = H ? `Ruch ${Math.min(w.t + 1, g.u.lim)}` : `Runda ${g.r}`;
       e.sub.textContent = H ? `z ${g.u.lim}` : "z 3";
+      if (g.demo) { e.info.textContent = "Przykład"; e.sub.textContent = window.SZCZURY_TRYBY[g.try].nazwa; }
       e.kolej.textContent = "";
       const kto = g.f ? g.f.k.a : w.tu;
       if (kto != null) e.kolej.append(h("small", {text: g.f ? "Ruch" : "Kolej"}), osoba(kto, N(kto).length > 13 ? "dl" : ""));
@@ -210,13 +211,14 @@
       stopFilm(); U.krok = id; U.v = f.v || 1; U.dur = f.k.dur;
       U.od = Math.max(0, (Number(X.T().g.t) || 0) + (Date.now() - X.recvAt()) * U.v); U.start = performance.now() - U.od / U.v;
       if (f.k.pl) return krokPlanszy(g, f.k);
-      rysuj(g, {}); scenka(U.e.film, f.k, g.try, U);
+      rysuj(g, {}); if (f.k.s === "tytul") tytul(U.e.film, f.k); else scenka(U.e.film, f.k, g.try, U);
     }
-    // Jedna scena na całym ekranie. Używa jej gra i pokaz animacji.
+    // Jedna scena na całym ekranie. Używa jej gra i filmik; k.stop zatrzymuje obraz przed odsłonięciem.
     function scenka(box, k, tryb, u) {
       box.textContent = ""; box.hidden = false;
       const sc = SC.scena(Object.assign({flow: 1, nicki: (U || u).g.pl.map(p => p[0])}, k));
       if (!sc) return;
+      sc.stop = k.stop;
       const svg = F.svg(sc), finalna = !!sc.vb; box.className = "sz-film" + (finalna ? " final" : "");
       let napisy, tyt, pod, blok;
       if (finalna) {
@@ -234,8 +236,8 @@
       (sc.kl = sc.kl || []).push(napisz);
       const spok = !X.ruch(true); u.gracz = F.podlacz(svg, sc);
       u.gracz.graj(u.start, u.v, spok, null, document.body.classList.contains("lite"));
-      if (spok) napisz(1e9);
-      graj(sc.dz, u.od / 1000, k.dur / u.v);
+      if (spok) napisz(k.stop || 1e9);
+      graj(sc.dz, u.od / 1000, (k.stop || k.dur) / u.v);
     }
 
     /* ---------- EKRANY ---------- */
@@ -298,22 +300,21 @@
         const za = at - Date.now(); if (za > 0) setTimeout(pokazStopien, za); else pokazStopien();
       });
     }
-    /* ---------- POKAZ ---------- */
+    /* ---------- FILMIK „JAK WYGLĄDA GRA” ---------- ten sam ekran co w meczu, dane z pokazPakiet() */
     let D = null;
     function pokaz(st) {
-      const T = X.T(), g = T.g, f = g.f;
-      if (!D || !D.root.isConnected) { P.defs(); st.textContent = ""; const film = h("div", {class: "sz-film"}), pasek = h("div", {class: "sz-pokaz"}); D = {root: h("div", {class: "sz-tv"}, film, pasek), film, pasek, id: "", g}; st.append(D.root); U = null; }
-      wczytaj(); D.g = g; U = D;
-      const id = f.id + "/" + f.i;
-      D.pasek.textContent = `Pokaz animacji ${f.i + 1} z ${f.z}`;
-      if (D.id === id) return;
-      D.id = id; if (D.gracz) D.gracz.stop();
-      D.v = 1; D.od = Math.max(0, (Number(g.t) || 0) + Date.now() - X.recvAt()); D.start = performance.now() - D.od;
-      D.e = {}; scenka(D.film, f.k, ["build", "drive", "rush", "valve", "calm", "noise", "wait", "mark", "sniff"].includes(f.k.s) ? "H" : "C", D);
+      if (!odswiez(st)) { koniecPokazu(); st.textContent = ""; tv(st); }
+      D = U;
     }
-    function koniecPokazu() { if (!D) return; if (D.gracz) D.gracz.stop(); D.root.remove(); if (U === D) U = null; D = null; cisza(); }
+    function koniecPokazu() { if (!D) return; if (U === D) { stopFilm(); U = null; } D.root.remove(); D = null; cisza(); }
+    // Plansza tytułowa filmiku i zakończenie bez zdradzania wyniku
+    function tytul(box, k) {
+      const M = window.SZCZURY_TRYBY[k.tryb], il = h("div", {class: "sz-kafel"});
+      box.textContent = ""; box.hidden = false; box.className = "sz-film sz-czolo"; il.innerHTML = ilustracja(k.tryb);
+      box.append(il, h("div", {}, h("small", {text: k.koniec ? M.tytul : "Przykładowa partia"}), h("h1", {text: k.koniec ? "Co było w środku?" : M.tytul}), h("p", {text: k.koniec ? "Zagrajcie i sprawdźcie sami" : M.opis})));
+    }
     // Wyjście z gry do menu: zatrzymaj dźwięk i klatki
-    function wyjdz() { if (U && U !== D) { stopFilm(); U = null; } }
+    function wyjdz() { if (U) { stopFilm(); U = null; } }
     return {tv, odswiez, pokaz, koniecPokazu, wyjdz, scenka};
   };
 
