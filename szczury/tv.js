@@ -111,7 +111,7 @@
       U.root.dataset.faza = g.ph;
       const ekran = g.ph === "role" || g.ph === "runda" || g.ph === "final";
       e.ekran.hidden = !ekran;
-      if (ekran) { stopFilm(); const sig = JSON.stringify([g.ph, g.r, g.got, g.ml, g.wy, g.podium, g.of]); if (U.ekran !== sig) { U.ekran = sig; e.ekran.textContent = ""; ({role: ekranRol, runda: ekranWyniku, final: ekranFinalu})[g.ph](e.ekran, g); } return; }
+      if (ekran) { stopFilm(); const sig = JSON.stringify([g.ph, g.r, g.got, g.st, g.lo, g.wy, g.podium, g.of]); if (U.ekran !== sig) { U.ekran = sig; e.ekran.textContent = ""; ({role: ekranRol, runda: ekranWyniku, final: ekranFinalu})[g.ph](e.ekran, g); } return; }
       U.ekran = "";
       if (!w) return;
       e.info.textContent = H ? `Ruch ${Math.min(w.t + 1, g.u.lim)}` : `Runda ${g.r}`;
@@ -242,11 +242,45 @@
 
     /* ---------- EKRANY ---------- */
     function ekranRol(box, g) {
-      const M = window.SZCZURY_TRYBY[g.try], got = g.got || [];
+      const M = window.SZCZURY_TRYBY[g.try], got = g.got || [], kto = h("p", {class: "sz-uwaga"}), zaczyna = () => { kto.textContent = ""; kto.append("Zaczyna ", h("b", {text: N(g.st)})); };
+      if (g.lo) kto.textContent = "Losujemy, kto zaczyna…"; else zaczyna();
       box.append(h("div", {class: "sz-role"}, h("div", {class: "sz-kafel"}), h("div", {class: "sz-role-t"}, h("small", {text: g.try === "C" ? `Klasyczny • runda ${g.r} z 3` : "Chaos"}), h("h1", {text: M.tytul}), h("p", {text: "Sprawdźcie swoje role na telefonach"}),
-        g.wm && g.ml == null ? h("p", {class: "sz-uwaga", text: "Kto jest najmłodszy? Gospodarz wskazuje pierwszą osobę"}) : g.st != null ? h("p", {class: "sz-uwaga"}, "Zaczyna ", h("b", {text: N(g.st)})) : null)),
+        kto)),
       h("div", {class: "sz-gracze sz-gotowi" + (g.pl.length > 5 ? " dwa" : ""), style: `--kol:${g.pl.length > 5 ? Math.ceil(g.pl.length / 2) : g.pl.length}`}, g.pl.map((p, i) => { const o = osoba(i, got.includes(i) || p[2] ? "gotow" : ""); o.append(h("small", {text: g.of.includes(i) ? "offline" : got.includes(i) || p[2] ? "gotowe" : "sprawdza rolę"})); return o; })));
       box.querySelector(".sz-kafel").innerHTML = ilustracja(g.try);
+      const pola = [...box.querySelectorAll(".sz-gotowi .sz-os")];
+      if (g.lo) losowanie(pola, g, zaczyna); else pola[g.st].classList.add("los");
+    }
+    /* Losowanie: podświetlenie skacze po graczach, zwalnia i staje na osobie wybranej przez gospodarza.
+       Początek pamiętamy na cały mecz, więc odświeżenie ekranu nie zaczyna go od nowa. */
+    function losowanie(pola, g, koniec) {
+      const n = pola.length, ile = n * Math.ceil(18 / n) + g.st, SKOKI = 3300, ZWLOKA = 500;
+      if (U.los == null) U.los = X.recvAt() - (Number(g.t) || 0) + ZWLOKA;
+      if (!X.ruch(true)) return;
+      let byl = -1;
+      const klatka = () => {
+        if (!pola[0].isConnected) return;
+        const u = Math.max(0, Math.min(1, (Date.now() - U.los) / SKOKI)), k = Math.min(ile, Math.floor((ile + 1) * (1 - (1 - u) * (1 - u))));
+        if (k !== byl) {
+          const pierwszy = byl < 0; byl = k;
+          pola.forEach((o, i) => o.classList.toggle("los", i === k % n));
+          if (!pierwszy) stuk(k === ile);
+          if (k === ile) { pola[g.st].classList.add("puls"); return koniec(); }
+        }
+        requestAnimationFrame(klatka);
+      };
+      klatka();
+    }
+    // Krótkie stuknięcie przy każdym skoku, wyższe i dłuższe na koniec
+    function stuk(ost) {
+      const A = X.audio();
+      if (!A || document.hidden) return;
+      try {
+        const t = A.ctx.currentTime, o = A.ctx.createOscillator(), v = A.ctx.createGain(), dl = ost ? .5 : .07;
+        o.type = "triangle"; o.frequency.value = ost ? 880 : 520;
+        v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(ost ? .16 : .07, t + .005); v.gain.exponentialRampToValueAtTime(.0001, t + dl);
+        o.connect(v); v.connect(A.wyj); o.start(t); o.stop(t + dl);
+      } catch (e) {}
     }
     function ekranWyniku(box, g) {
       const y = g.wy, H = g.try === "H", n = g.pl.length;

@@ -12,6 +12,7 @@
   window.SZCZURY_TRYBY = TRYBY;
   const BOTY = ["Bot Gouda", "Bot Edam", "Bot Brie", "Bot Feta", "Bot Parmezan", "Bot Ementaler", "Bot Ricotta", "Bot Cheddar", "Bot Mozzarella", "Bot Oscypek"];
   const TEMPO = {norm: 1, szybko: 1.6};
+  const LOSOWANIE = 4600; // ms animacji „kto zaczyna” na TV
 
   window.SZCZURY_GRA = function (X) {
     const S = () => X.S(), z = () => S().sz, cfg = () => S().cfg.sz;
@@ -31,28 +32,23 @@
       const tryb = c.tryb === "H" ? "H" : "C", poziom = [0, 1, 2].includes(c.poziom) ? c.poziom : 1;
       S().sz = {
         phase: "role", tryb, poziom, tempo: TEMPO[c.tempo] ? c.tempo : "norm", key: klucz(), tk: 1, runda: 1, players, sumy: Array(n).fill(0),
-        gotowi: [], mlody: null, film: null, ost: null, bot: 0,
-        g: tryb === "C" ? Z.nowaKlasyczna({n}) : Z.nowyChaos({n, poziom})
+        gotowi: [], los: LOSOWANIE, film: null, ost: null, bot: 0,
+        // Pierwszą osobę wybiera los; w Chaosie robi to silnik.
+        g: tryb === "C" ? Z.nowaKlasyczna({n, starter: Math.floor(Z.los() * n)}) : Z.nowyChaos({n, poziom})
       };
       X.newBattle(); X.cue("gamestart"); X.changed();
     }
     const ludzieWGrze = () => z().players.map((p, i) => p.bot ? -1 : i).filter(i => i >= 0);
-    const trzebaMlodego = () => z().tryb === "C" && z().runda === 1;
+    const wszyscyGotowi = () => ludzieWGrze().every(j => z().gotowi.includes(j));
     function gotowy(i) {
       const s = z();
       if (s.phase !== "role" || s.gotowi.includes(i)) return;
       s.gotowi.push(i);
-      if (!ludzieWGrze().every(j => s.gotowi.includes(j)) || trzebaMlodego() && s.mlody == null) X.changed(); else ruszaj();
-    }
-    function wskazMlodego(i) {
-      const s = z();
-      if (s.phase !== "role" || !trzebaMlodego() || !s.players[i]) return;
-      s.mlody = i; s.g.starter = s.g.turn = i;
-      if (ludzieWGrze().every(j => s.gotowi.includes(j))) ruszaj(); else X.changed();
+      if (wszyscyGotowi() && !(s.los > 0)) ruszaj(); else X.changed();
     }
     function ruszaj() {
       const s = z();
-      if (s.phase !== "role" || trzebaMlodego() && s.mlody == null) return;
+      if (s.phase !== "role") return;
       s.phase = "tura"; s.tk++; s.bot = 0;
       X.cue("start"); X.changed();
     }
@@ -158,7 +154,13 @@
         if (!s.players[i].bot) return;
         s.bot += dt;
         if (s.bot > 1300) { s.bot = 0; ruchAutomatu(true); }
-      } else if (s.phase === "role" && s.players.every(p => p.bot)) { s.mlody = 0; ruszaj(); }
+      } else if (s.phase === "role") {
+        // Najpierw losowanie na TV, potem start, gdy wszyscy znają swoje role.
+        const trwalo = s.los > 0;
+        if (trwalo) s.los -= Math.min(dt, 1500);
+        if (s.los > 0) return;
+        if (wszyscyGotowi()) ruszaj(); else if (trwalo) X.changed();
+      }
     }
     function pomin() { if (z().phase === "film") koniecFilmu(); }
     const tura = () => z().tryb === "C" ? z().g.turn : Z.kolej(z().g);
@@ -224,7 +226,7 @@
       const g = s.g, k = s.phase === "film" && s.film ? s.film.kroki[s.film.i] : null;
       const o = {ph: s.phase, try: s.tryb, key: s.key, tk: s.tk, r: s.runda, pl: s.players.map(p => [X.clamp(p.name, 20), p.av, p.bot ? 1 : 0]), w: k ? k.w : widok(g), of: poza(), t: 0};
       if (s.tryb === "H") o.u = {D: g.D, B: g.B, lim: g.lim};
-      if (s.phase === "role") { o.got = s.gotowi.slice(); o.ml = s.mlody; o.wm = trzebaMlodego() ? 1 : 0; o.st = trzebaMlodego() ? s.mlody : s.tryb === "C" ? g.starter : g.start; }
+      if (s.phase === "role") { o.got = s.gotowi.slice(); o.st = s.tryb === "C" ? g.starter : g.start; if (s.los > 0) { o.lo = 1; o.t = Math.round(LOSOWANIE - s.los); } }
       if (k) {
         const kr = Object.assign({}, k);
         delete kr.w; if (kr.wp) delete kr.wp;
@@ -295,6 +297,6 @@
       return {demo: 1, ph: "film", try: demo.kind, key: "demo" + demo.id, r: 1, pl: NICKI.map((n, i) => [n, (i * 3 + 1) % 16, 0]), of: [], w: k.w, u: {D: u.D, B: u.B, lim: u.lim}, f: {id: "demo" + demo.id, i: demo.i, k: kr, v: k.v || 1}, t: Math.round(demo.t)};
     }
 
-    return {TRYBY, demo, start, tick, akcja, wskazMlodego, ruszaj, dalej, pomin, zastap, zakoncz, tabela, wynik, trwa, tura, publiczne, prywatne, poza, wgNicku, znacznik, pokaz, pokazStop, pokazPakiet};
+    return {TRYBY, demo, start, tick, akcja, ruszaj, dalej, pomin, zastap, zakoncz, tabela, wynik, trwa, tura, publiczne, prywatne, poza, wgNicku, znacznik, pokaz, pokazStop, pokazPakiet};
   };
 })();

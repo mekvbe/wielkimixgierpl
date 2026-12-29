@@ -102,7 +102,7 @@
       return k;
     }
     function ekranRoli() {
-      const ok = (g.got || []).includes(ja), start = g.st != null && g.st >= 0 ? (g.st === ja ? "Zaczynasz Ty" : "Zaczyna " + N(g.st)) : "";
+      const ok = (g.got || []).includes(ja), start = g.lo ? "Losujemy, kto zaczyna…" : g.st != null && g.st >= 0 ? (g.st === ja ? "Zaczynasz Ty" : "Zaczyna " + N(g.st)) : "";
       const b = btn(ok ? "Czekamy na resztę" : "Gotowe", () => wyslij("gotowe"), "primary big", {disabled: ok || V.widziana !== g.key + g.r});
       kon.append(h("div", {class: "sz-role-tel"}, h("small", {class: "eyebrow", text: g.try === "C" ? `Klasyczny • runda ${g.r} z 3` : "Chaos • Ucieczka z wózkiem"}), kartaRoli(() => { V.widziana = g.key + g.r; if (!ok) b.disabled = false; }), start ? h("p", {class: "sz-kto-start", text: start}) : null, b));
     }
@@ -242,14 +242,8 @@
     function sterowanie() {
       const s = X.S().sz, b = [];
       if (!s || !s.players) return b;
-      const lista = s.players.map((x, i) => i);
       if (s.phase === "role") {
-        if (s.tryb === "C" && s.runda === 1) {
-          b.push(btn(s.mlody == null ? "Kto jest najmłodszy?" : "Zaczyna " + s.players[s.mlody].name + ". Zmień", () => {
-            const d = okno("Kto jest najmłodszy?", h("p", {class: "hint", text: "Ta osoba zaczyna pierwszą rundę."}), h("div", {class: "sz-cele"}, lista.map(i => h("button", {type: "button", class: "sz-cel-b" + (s.mlody === i ? " on" : ""), onclick: () => { d.close(); G.wskazMlodego(i); }}, X.avEl(s.players[i].av), h("span", {text: s.players[i].name})))));
-          }, s.mlody == null ? "primary" : ""));
-        }
-        b.push(btn("Zacznij rundę", G.ruszaj, "", {disabled: s.tryb === "C" && s.runda === 1 && s.mlody == null}));
+        b.push(btn("Zacznij rundę", G.ruszaj, "", {disabled: s.los > 0}));
       } else if (s.phase === "film") b.push(btn("Pomiń animację", G.pomin));
       else if (s.phase === "tura" && G.poza().includes(G.tura())) b.push(btn(`${s.players[G.tura()].name} jest offline. Pomiń ruch`, G.zastap));
       else if (s.phase === "runda") b.push(btn(s.runda < 3 ? `Runda ${s.runda + 1}` : "Pokaż podium", G.dalej, "primary big"));
