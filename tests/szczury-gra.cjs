@@ -72,9 +72,9 @@ function mecz(n, tryb, opcje) {
   const s0 = p.stan.sz; assert.equal(s0.phase, "role"); assert.equal(s0.players.length, n);
   for (let r = 1; ; r++) {
     let s = p.stan.sz;
-    if (tryb === "C" && r === 1) { assert.equal(p.G.ruszaj(), undefined); assert.equal(s.phase, "role", "start bez wskazania najmłodszej osoby"); p.G.wskazMlodego(n - 1); }
-    const starter = tryb === "C" ? s.g.starter : s.g.start; if (tryb === "C" && r === 1) assert.equal(starter, n - 1);
+    const starter = tryb === "C" ? s.g.starter : s.g.start;
     for (let i = 0; i < n; i++) { const q = p.G.znacznik(); wyslij(p, i, q, "gotowe"); wyslij(p, i, q, "gotowe"); }
+    if (r === 1) { assert.equal(p.stan.sz.phase, "role", "mecz ruszył przed końcem losowania"); assert.equal(p.G.publiczne().lo, 1); for (let k = 0; k < 60 && p.stan.sz.phase === "role"; k++) p.G.tick(100); }
     assert.equal(p.stan.sz.phase, "tura"); assert.equal(p.G.tura(), starter);
     const byli = new Set(); let ost = null;
     while (p.stan.sz.phase === "tura") {
@@ -112,7 +112,7 @@ const testy = {
   "pełne mecze 3–10 osób w obu trybach, z prywatnością pakietów": () => { let m = 0, pr = 0, b = 0; for (let n = 3; n <= 10; n++) for (const t of ["C", "H"]) for (let i = 0; i < (t === "C" ? 2 : 8); i++) { const x = mecz(n, t, {prywatnosc: true, film: i % 2 ? "pomin" : "", wznow: i % 2 === 0}); m += x.ruchow; pr += x.prywatnych; b = Math.max(b, x.najw); } assert.ok(b < 8000); return `${m} ruchów, ${pr} sprawdzonych pakietów, największy ${b} B`; },
   "pominięta i pełna animacja kończą się tym samym stanem": () => {
     for (const t of ["C", "H"]) for (let n = 3; n <= 10; n++) {
-      const a = pokoj(n, {tryb: t}); a.G.start(); if (t === "C") a.G.wskazMlodego(0); a.G.ruszaj();
+      const a = pokoj(n, {tryb: t}); a.G.start(); a.G.ruszaj();
       const b = pokoj(n, {tryb: t}); b.stan.sz = kopia(a.stan.sz);
       // Losowe dobieranie nie zależy od animacji, więc obie strony dostają te same ruchy.
       for (let k = 0; k < 40 && a.stan.sz.phase === "tura"; k++) { const i = a.G.tura(), v = ruchTelefonu(a, i); wyslij(a, i, a.G.znacznik(), v); wyslij(b, i, b.G.znacznik(), v); doTury(a, ""); doTury(b, "pomin"); assert.equal(JSON.stringify(a.G.publiczne()), JSON.stringify(b.G.publiczne())); assert.equal(JSON.stringify(a.stan.sz.g), JSON.stringify(b.stan.sz.g)); }
@@ -122,17 +122,24 @@ const testy = {
     for (const [n, bots, ile] of [[1, 0, 0], [2, 0, 0], [2, 1, 3], [1, 9, 10], [10, 5, 10], [11, 0, 0]]) { const p = pokoj(Math.min(n, 10), {bots}); if (n > 10) p.stan.roster.push({name: "Nadmiar", av: 1}); p.G.start(); assert.equal(p.stan.sz.players ? p.stan.sz.players.length : 0, ile); }
   },
   "skład zamrożony, a powrót pod tym samym nickiem oddaje rękę i rolę": () => {
-    const p = pokoj(4, {tryb: "C"}); p.G.start(); p.G.wskazMlodego(1); p.G.ruszaj(); const przed = JSON.stringify(p.G.prywatne(1));
+    const p = pokoj(4, {tryb: "C"}); p.G.start(); p.stan.sz.g.starter = p.stan.sz.g.turn = 1; p.G.ruszaj(); const przed = JSON.stringify(p.G.prywatne(1));
     p.stan.roster.push({name: "Nowy", av: 3}); assert.equal(p.stan.sz.players.length, 4); assert.equal(p.G.wgNicku("Nowy"), -1);
     p.offline.add("bartek"); p.G.tick(1100); assert.deepEqual(kopia(p.G.publiczne().of), [1]);
     p.stan.roster.splice(1, 1); p.stan.roster.push({name: " bartek ", av: 9}); p.offline.clear(); assert.equal(JSON.stringify(p.G.prywatne(p.G.wgNicku("BARTEK"))), przed);
     const q = p.G.znacznik(); p.G.akcja(p.stan.roster.length - 1, q, {k: 0, p: -1}); assert.notEqual(p.G.znacznik(), q);
   },
   "ruch za nieobecną osobę niczego nie zdradza": () => {
-    for (const t of ["C", "H"]) { const p = pokoj(5, {tryb: t}); p.G.start(); if (t === "C") p.G.wskazMlodego(0); p.G.ruszaj(); for (let k = 0; k < 12 && p.stan.sz.phase === "tura"; k++) { p.G.zastap(); assert.ok(["odrzut", "wait", "drive", "build"].includes(p.stan.sz.ost.typ)); doTury(p, "pomin"); } }
+    for (const t of ["C", "H"]) { const p = pokoj(5, {tryb: t}); p.G.start(); p.G.ruszaj(); for (let k = 0; k < 12 && p.stan.sz.phase === "tura"; k++) { p.G.zastap(); assert.ok(["odrzut", "wait", "drive", "build"].includes(p.stan.sz.ost.typ)); doTury(p, "pomin"); } }
   },
-  "mecz samych botów z jedną osobą dochodzi do końca": () => { for (const t of ["C", "H"]) { const p = pokoj(1, {tryb: t, bots: 6}); p.G.start(); if (t === "C") p.G.wskazMlodego(2); wyslij(p, 0, p.G.znacznik(), "gotowe"); let n = 0; while (p.stan.sz.phase !== "final" && n++ < 40000) { if (p.stan.sz.phase === "tura" && p.G.tura() === 0) p.G.zastap(); else if (p.stan.sz.phase === "runda") p.G.dalej(); else if (p.stan.sz.phase === "role") { wyslij(p, 0, p.G.znacznik(), "gotowe"); } else p.G.tick(250); } assert.equal(p.stan.sz.phase, "final"); } },
-  "zakończenie w trakcie: klasyczny liczy zamknięte rundy, Chaos bez wyniku": () => { const p = pokoj(4, {tryb: "C"}); p.G.start(); p.G.wskazMlodego(0); p.G.ruszaj(); p.G.zakoncz(); assert.deepEqual(kopia(p.G.publiczne().podium), [0, 0, 0, 0]); assert.equal(p.G.publiczne().wy, undefined); const h = pokoj(4, {tryb: "H"}); h.G.start(); h.G.ruszaj(); h.G.zakoncz(); assert.equal(h.G.publiczne().wy, undefined); assert.equal(h.G.publiczne().prz, 1); },
+  "mecz samych botów z jedną osobą dochodzi do końca": () => { for (const t of ["C", "H"]) { const p = pokoj(1, {tryb: t, bots: 6}); p.G.start(); wyslij(p, 0, p.G.znacznik(), "gotowe"); let n = 0; while (p.stan.sz.phase !== "final" && n++ < 40000) { if (p.stan.sz.phase === "tura" && p.G.tura() === 0) p.G.zastap(); else if (p.stan.sz.phase === "runda") p.G.dalej(); else if (p.stan.sz.phase === "role") { wyslij(p, 0, p.G.znacznik(), "gotowe"); p.G.tick(250); } else p.G.tick(250); } assert.equal(p.stan.sz.phase, "final"); } },
+  "zakończenie w trakcie: klasyczny liczy zamknięte rundy, Chaos bez wyniku": () => { const p = pokoj(4, {tryb: "C"}); p.G.start(); p.G.ruszaj(); p.G.zakoncz(); assert.deepEqual(kopia(p.G.publiczne().podium), [0, 0, 0, 0]); assert.equal(p.G.publiczne().wy, undefined); const h = pokoj(4, {tryb: "H"}); h.G.start(); h.G.ruszaj(); h.G.zakoncz(); assert.equal(h.G.publiczne().wy, undefined); assert.equal(h.G.publiczne().prz, 1); },
+  "zaczyna losowa osoba: każdy ma równą szansę": () => {
+    for (const t of ["C", "H"]) for (const n of [3, 10]) {
+      const ile = Array(n).fill(0), prob = 400 * n;
+      for (let k = 0; k < prob; k++) { const p = pokoj(n, {tryb: t}); p.G.start(); const st = p.G.publiczne().st; p.G.ruszaj(); assert.equal(p.G.tura(), st); ile[st]++; }
+      ile.forEach(x => assert.ok(x > 280 && x < 520, t + n + ": " + ile));
+    }
+  },
   "filmik: cała partia zgodna z zasadami, bez stanu gry i bez zdradzania wyniku": () => {
     const p = pokoj(4); p.stan.app = "menu"; const s = JSON.stringify(p.stan), sek = {};
     for (const id of ["C", "H"]) {

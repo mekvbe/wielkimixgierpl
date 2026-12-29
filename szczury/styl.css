@@ -111,6 +111,7 @@ body[data-bg="sz"]::after{background:
 .sz-uwaga{color:#ffe9a8}
 .sz-gotowi .gotow{border-color:#36e08c99}
 .sz-gotowi .gotow>small{color:var(--ok)}
+.sz-gotowi .sz-os.los{border-color:var(--g1);background:#4a4420;box-shadow:0 0 2.4vh #ffd45c66}
 .sz-wynik{text-align:center}
 .sz-wynik.zle h1{color:#ff9a86}
 .sz-ujawnione{margin:4vh auto 3vh;max-width:88vw}
