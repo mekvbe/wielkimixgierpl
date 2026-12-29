@@ -2566,6 +2566,13 @@ body[data-bg="floor"]::after{background:radial-gradient(ellipse at 50% 6%,#ae713
  .category-stage .category-board>.heat-card,#stage .category-stage .category-board>.topic-card{min-height:54px;padding:8px;font-size:16px}.category-stage .score-list summary{padding:3px 0}
  .category-finals .shop-tray{font-size:13px;padding:3px}.category-finals .shop-tray header .av{width:1.25em;height:1.25em}
 }
+
+#stage .category-stage .catalog-board,.category-stage .catalog-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,clamp(110px,13vw,240px)),1fr));grid-auto-rows:minmax(44px,1fr);align-content:stretch;gap:clamp(4px,.75vw,12px);padding:clamp(6px,1vw,14px)}
+.catalog-board>.catalog-tile{box-sizing:border-box;min-width:0;display:grid;align-content:center;justify-items:center;gap:.22em;padding:.35em .45em;text-align:center;border-radius:6px;border:1px solid #53675e;background:#273a34;color:#c2d0c6;font:650 clamp(14px,min(2.15vh,1.65vw),27px)/1.16 system-ui;overflow-wrap:anywhere;white-space:normal}
+.catalog-board>.catalog-tile[data-state="available"]{color:#302317;background:linear-gradient(145deg,#fff1ce,#f3cb7c);border:2px solid #ffd78b;box-shadow:0 0 0 1px #8e6034;font-weight:800}
+.catalog-board>.catalog-tile[data-state="burn"]{color:#dcc4af;border:1px dashed #aa8167;background:#41332c}
+.catalog-tile[data-state="burn"] strong{text-decoration:line-through}.catalog-tile small{font:650 .83em/1.1 system-ui}
+@media(max-width:500px){#stage .category-stage .catalog-board,.category-stage .catalog-board{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 <script src="polyfills.js"></script>
 <script src="touch-feedback.js"></script>
@@ -12897,7 +12904,8 @@ Impreza | drętwa | legendarna`
       const a=s.actor;
       s.pair=[a,choice];
       s.edges=s.edges.filter(pair=>!(pair.includes(a)&&pair.includes(choice)));
-      arenaTurn(f,"ban",a,shuffle(arenaCategories().map(c=>c.id)).slice(0,3));
+      s.drawnTopics=shuffle(arenaCategories().map(c=>c.id)).slice(0,3);
+      arenaTurn(f,"ban",a,s.drawnTopics.slice());
     } else {
       const left=s.choices.filter(x=>x!==choice);
       if (f.phase==="ban") arenaTurn(f,"pick",s.pair[1],left);
@@ -12999,6 +13007,11 @@ Impreza | drętwa | legendarna`
       estimate:"Dogrywka o rozstawienie",champion:f.early?"Turniej zakończony":"Mistrz gry „Czas parzy!”"};
     const draft=["Odrzuć pierwszą kategorię","Wybierz kategorię pierwszej walki","Wybierz kategorię drugiej walki","Odrzuć kategorię. Pozostała trafi do dogrywki."];
     return {exampleAt:s.exampleAt,finalists:fin?.ids,key:f.roundId+"."+s.key, actor:s.actor, prompt:ph==="draft"?draft[fin.step]:prompts[ph]||"",
+      catalog:(ph==="ban" || ph==="pick") ? arenaCategories().map(c=>{
+        const option=s.choices.indexOf(c.id);
+        const state=option>=0?"available":ph==="pick" && s.drawnTopics?.includes(c.id)?"burn":"idle";
+        return {name:c.name,option,state};
+      }):null,
       options:(s.choices||[]).map(x=>ph==="rival"?f.players[x].name:catById(x).name),
       standings:arenaStats(f).map(x=>[x.id,x.wins,x.played,x.time]),quota:s.quota,
       final:fin?fin.ids.map((id,i)=>f.players[id].name+" "+fin.score[i]).join(" · "):"",
@@ -13198,6 +13211,16 @@ Impreza | drętwa | legendarna`
     } else if (v.cards) {
       if (t.ph==="draft") panel.append(h("p",{class:"actor-line"},"Wybiera ",h("strong",{text:name(v.actor)}),h("small",{text:"10 s na decyzję"})));
       panel.append(heatDeck(v,send && (host||me===v.actor) ? i=>send(v.actor,i) : null,t.p));
+    } else if (v.catalog) {
+      panel.append(h("p",{class:"actor-line"},t.ph==="ban"?"Odrzuca ":"Wybiera ",h("strong",{text:name(v.actor)}),h("small",{text:"10 s na decyzję"})));
+      const board=h("div",{class:"category-board catalog-board",role:"group","aria-label":"Plansza wszystkich kategorii"});
+      for(const category of v.catalog){
+        const enabled=category.option>=0 && send && (host||me===v.actor);
+        const label=category.state==="burn"?"Odrzucona":category.option>=0?(t.ph==="ban"?"Wylosowana":"Do wyboru"):null;
+        board.append(h(enabled?"button":"div",{class:"catalog-tile","data-state":category.state,type:enabled?"button":null,
+          onclick:enabled?()=>send(v.actor,category.option):null},h("strong",{text:category.name}),label?h("small",{text:label}):null));
+      }
+      panel.append(board);
     } else if (v.options.length) {
       panel.append(h("p",{class:"actor-line"},"Wybiera ",h("strong",{text:name(v.actor)}),h("small",{text:"10 s na decyzję"})));
       const cards=h("div",{class:"arena-options topic-grid"+(topics?" category-board":""),style:topics?"--columns:"+v.options.length:null});
