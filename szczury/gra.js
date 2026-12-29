@@ -6,7 +6,7 @@
   "use strict";
   const Z = window.SZCZURY, SC = window.SZCZURY_SCENY;
   const TRYBY = {
-    C: {nazwa: "Klasyczny", tytul: "Serowe skrytki", opis: "Budujcie sieć rur kartami i dotrzyjcie do lodówki z serem.", cechy: "3 rundy, karty, sprzęt i sabotaż"},
+    C: {nazwa: "Klasyczny", tytul: "Serowe skrytki", opis: "Budujcie sieć rur kartami i dotrzyjcie do lodówki z serem.", cechy: "3 rundy, karty, sprzęt i psoty"},
     H: {nazwa: "Chaos", tytul: "Ucieczka z wózkiem", opis: "Jedźcie razem po ser i wróćcie do bazy, zanim obudzi się kot.", cechy: "Jeden kurs, czujny kot, szybkie decyzje"}
   };
   window.SZCZURY_TRYBY = TRYBY;
