@@ -373,6 +373,7 @@ body.lite *,body.lite *::before,body.lite *::after{animation-duration:1ms!import
 .tclock.low .tt{color:var(--bad)}
 .vs{font-family:var(--display);font-weight:900;font-size:6vh;color:var(--muted)}
 .overlay{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;text-align:center;z-index:3;background:rgba(6,8,15,.86)}
+.overlay .starter-label{display:block;color:#fff;font:750 clamp(20px,4vh,58px)/1.2 system-ui;overflow-wrap:anywhere;padding:0 4vw}
 .overlay .cd{font-family:var(--display);font-weight:900;font-size:40vh;line-height:1;color:var(--amber);text-shadow:0 0 60px rgba(255,181,71,.5)}
 .overlay .win{display:grid;grid-gap:2vh;gap:2vh;justify-items:center;max-width:90vw}
 .overlay .win small{font-size:3.4vh;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);font-weight:800}
@@ -12958,11 +12959,7 @@ Impreza | drętwa | legendarna`
     } else {
       const left=s.choices.filter(x=>x!==choice);
       if (f.phase==="ban") arenaTurn(f,"pick",s.pair[1],left);
-      else if (f.phase==="pick") {
-        const starts=s.pair.map(id=>s.fights.filter(match=>match.starter===id).length);
-        const first=starts[0]===starts[1]?Math.floor(Math.random()*2):Number(starts[1]<starts[0]);
-        arenaDuel(f,choice,first);
-      }
+      else if (f.phase==="pick") arenaDuel(f,choice);
       else if (f.phase==="draft") {
         const fin=s.final, step=fin.step++;
         if (!fin.cards) fin.cards=[...s.choices];
@@ -12976,7 +12973,8 @@ Impreza | drętwa | legendarna`
       }
     }
   }
-  function arenaDuel(f, cat, starter) {
+  function arenaDuel(f, cat) {
+    const starter=Math.floor(Math.random()*2);
     f.arena.choices=[];
     fStartDuel(...f.arena.pair,cat,starter);
     fToggle();
@@ -13075,7 +13073,7 @@ Impreza | drętwa | legendarna`
         f.phase="champion"; f.champ=win; cue("champion");
       } else {
         const next=fin.score[0]+fin.score[1];
-        arenaDuel(f,fin.order[next],next===1?1:Math.floor(Math.random()*2));
+        arenaDuel(f,fin.order[next]);
       }
     } else {
       s.fights.push({a:d.a,b:d.b,win,starter:d.starter});
@@ -13275,7 +13273,7 @@ Impreza | drętwa | legendarna`
           h("button",{type:"button",class:"btn"+(example?" primary":""),text:"Zaczynamy",onclick:()=>{arenaNextPair(_S.floor);changed()}}));
       }else actions.append(h("p",{text:"Prowadzący rozpocznie grę."}));
       content.append(actions,h("details",{class:"intro-details"},h("summary",{text:"Jak wygląda turniej?"}),
-        h("ol",{},h("li",{text:"Wybierasz rywala i odrzucasz jedną z trzech kategorii. Rywal wybiera kategorię pojedynku."}),
+        h("ol",{},h("li",{text:"Wybierasz rywala i odrzucasz jedną z trzech kategorii. Rywal wybiera kategorię pojedynku. Przed każdą walką losujemy, kto odpowiada pierwszy. Każdy ma 50% szans."}),
           h("li",{text:"Każdy rozgrywa "+v.quota+" pojedynki. Wygrana to 1 punkt. Do finału awansują dwie osoby. Remis dwóch graczy o ostatnie miejsce rozstrzyga ich bezpośrednia walka, jeśli się odbyła. Pozostałe remisy o awans rozstrzygają trzy wspólne pytania liczbowe. Najbliższa odpowiedź daje punkt, także ex aequo. Przy dalszym remisie gracie kolejne pytanie."}),
           h("li",{text:"W finale macie pięć kart. Dwie odrzucacie, po jednej wybieracie dla siebie, a ostatnia zostaje na dogrywkę. Wygrywa osoba, która zwycięży w dwóch pojedynkach."}))));
       panel.append(content);
@@ -13563,7 +13561,7 @@ Impreza | drętwa | legendarna`
         }
       }
       if (Date.now()<s.until) return false;
-      if (board.phase==="draftReveal") arenaDuel(board,s.final.order[0],0);
+      if (board.phase==="draftReveal") arenaDuel(board,s.final.order[0]);
       else if (board.phase==="estimate") arenaResolveTie(board);
       else if (s.choices.length) arenaSelect(board,s.choices[Math.floor(Math.random()*s.choices.length)]);
       return true;
@@ -13965,7 +13963,7 @@ Impreza | drętwa | legendarna`
       })));
     } else if (f.phase === "countdown") {
       r.append(h("h3", {
-        text: "Odliczanie…"
+        text: f.arena?"Losowanie · zaczyna "+f.players[d.act===0?d.a:d.b].name:"Odliczanie…"
       }));
     } else if (f.phase === "duel") {
       r.append(h("div", {
@@ -23156,7 +23154,7 @@ Impreza | drętwa | legendarna`
       class: "pausedtag",
       text: "PAUZA"
     }));
-    if (ph === "countdown") addCountdown(st, () => T.d ? T.d.cd : 0);
+    if (ph === "countdown") addCountdown(st, () => T.d ? T.d.cd : 0,T.arena?(d.act===0?pa:pb)[0]:"");
     if (ph === "result" && d.w != null) {
       var wi = d.w === 0 ? d.a : d.b,
         wp = T.p[wi] || ["?", "", 0];
@@ -23193,7 +23191,7 @@ Impreza | drętwa | legendarna`
     }
     return out;
   }
-  function addCountdown(st, getMs) {
+  function addCountdown(st, getMs, firstName="") {
     tvCd = {
       el: h("div", {
         class: "cd num",
@@ -23203,7 +23201,7 @@ Impreza | drętwa | legendarna`
     };
     st.append(h("div", {
       class: "overlay"
-    }, tvCd.el));
+    }, firstName?h("div",{},h("strong",{class:"starter-label",text:"Losowanie · zaczyna "+firstName}),tvCd.el):tvCd.el));
   }
   function tvKal(st) {
     var g = T.g,
@@ -24440,7 +24438,7 @@ Impreza | drętwa | legendarna`
       return card.append(h("p",{class:"hint",text:d.cn+" · Wybór rozpoczyna pojedynek."}),
         button(name(d.a),0,"primary"),button(name(d.b),1,"primary"));
     }
-    if (t.ph === "countdown") return title("Odliczanie…");
+    if (t.ph === "countdown") return title(t.arena?"Losowanie · zaczyna "+name(d.act===0?d.a:d.b):"Odliczanie…");
     if (t.ph !== "duel") return;
     const timer = h("span",{class:"ptimer num",text:fmt(d.k[d.act])});
     pTimers.push({el:timer,get:()=>PT.d ? Math.max(0,PT.d.k[PT.d.act]-(PT.d.run?Date.now()-pRecv:0)):0,fmt});
