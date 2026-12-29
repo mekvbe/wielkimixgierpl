@@ -1,6 +1,6 @@
 # WIELKIMIXGIERPL – gry imprezowe przed telewizorem
 
-Telewizor pokazuje grę, a telefony dołączają kodem. W zestawie: Plansza, Czytanie w myślach, Ankieta, Quiz i Państwa-Miasta Party (Kalambury, Kto z nas? i Targ są jeszcze zablokowane). Nie trzeba się logować ani być w jednej sieci Wi-Fi.
+Telewizor pokazuje grę, a telefony dołączają kodem. W zestawie: Plansza, Czytanie w myślach, Ankieta, Quiz, Państwa-Miasta Party, Głupie zdania i No przecież to Ty! (Kalambury, Kto z nas? i Targ są jeszcze zablokowane). Nie trzeba się logować ani być w jednej sieci Wi-Fi.
 Strona działa na GitHub Pages, a telefony łączą się przez darmową bazę Firebase Realtime Database.
 
 ## Jak grać
@@ -24,10 +24,11 @@ Przetestuj reguły na emulatorze i najpierw sprawdź wdrożenie na projekcie tes
 
 ### Testy
 
-Test logiki, symulowanej sieci i przejęcia quizu działa w Node.js 22+ bez zależności.
+Testy logiki, symulowanej sieci, przejęcia quizu i pełnej gry w Głupie zdania działają w Node.js 22+ bez zależności.
 
 ```sh
 node tests/rooms.cjs
+node tests/glupie-zdania.cjs
 ```
 
 Test reguł wymaga Javy, Node.js i lokalnego emulatora. Używa wyłącznie projektu demonstracyjnego.
@@ -74,6 +75,7 @@ Zużycie transferu dla v2 sprawdź w konsoli Firebase podczas rzeczywistej rozgr
 - `database.rules.json`: reguły bezpieczeństwa bazy, do wklejenia w konsoli Firebase.
 - `firebase/`: biblioteka Firebase JS SDK 8.10.1 (Apache-2.0).
 - `audio/`, `sfx/`, `pm/`, `mx/`: dźwięki, hasła i grafiki.
+- `gz/glupie-zdania.json`: treści Głupich zdań. Luka to `___`, talia 18+ ma klucze z końcówką `18`. Zakończenia w `prawda` muszą być prawdziwe.
 
 ## Zdjęcia do Planszy
 - `mx/kategorie.js` i `mx/<kategoria>/`: kategorie obrazkowe.
