@@ -1,6 +1,6 @@
 # WIELKIMIXGIERPL – gry imprezowe przed telewizorem
 
-Telewizor pokazuje grę, a telefony dołączają kodem. W zestawie: Plansza, Czytanie w myślach, Ankieta, Quiz, Państwa-Miasta Party, Głupie zdania i No przecież to Ty! (Kalambury, Kto z nas? i Targ są jeszcze zablokowane). Nie trzeba się logować ani być w jednej sieci Wi-Fi.
+Telewizor pokazuje grę, a telefony dołączają kodem. W zestawie: Plansza, Czytanie w myślach, Ankieta, Quiz, Państwa-Miasta Party, Głupie zdania, No przecież to Ty! i Szczury w kanale (Kalambury, Kto z nas? i Targ są jeszcze zablokowane). Nie trzeba się logować ani być w jednej sieci Wi-Fi.
 Strona działa na GitHub Pages, a telefony łączą się przez darmową bazę Firebase Realtime Database.
 
 ## Jak grać
@@ -29,7 +29,11 @@ Testy logiki, symulowanej sieci, przejęcia quizu i pełnej gry w Głupie zdania
 ```sh
 node tests/rooms.cjs
 node tests/glupie-zdania.cjs
+node tests/szczury-silnik.cjs
+node tests/szczury-gra.cjs
 ```
+
+Balans Szczurów w kanale: `node tools/szczury/Balans.cjs all` uruchamia symulator odniesienia, a `node tools/szczury/porownaj.cjs C 3000` (albo `H`, z dopiskiem `alt` drugi profil botów) liczy to samo silnikiem gry.
 
 Test reguł wymaga Javy, Node.js i lokalnego emulatora. Używa wyłącznie projektu demonstracyjnego.
 
