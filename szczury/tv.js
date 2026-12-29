@@ -257,8 +257,46 @@
     function ekranFinalu(box, g) {
       if (g.try === "H") return ekranWyniku(box, g);
       if (!g.podium.some(p => p > 0)) return void box.append(h("div", {class: "sz-wynik zle"}, h("small", {text: "Koniec meczu"}), h("h1", {text: "Nikt nie zdobył sera"}), h("p", {text: "Kot dziękuje za wspólną grę"})));
-      const p = h("div", {class: "sz-podium"}); box.append(p);
-      X.podium(p, g, i => X.avEl((g.pl[i] || [0, 0])[1], "fmFace"), i => g.pl[i][0]); const t = p.querySelector("h1"); if (t) t.textContent = "Królowie sera";
+      podium(box, g);
+    }
+    /* Podium: każdy stoi jako własny szczur. Przy remisie stopień się poszerza, a osoby stoją obok siebie.
+       Miejsca odsłaniają się od trzeciego do pierwszego w tym samym rytmie co na podium platformy. */
+    const KORONA = `<g transform="translate(0 -160) scale(1.5)"><g ${P.L} stroke-width="5"><path d="M-48 14L-54 -34L-24 -10L0 -48L24 -10L54 -34L48 14Z" fill="#ffd23f"/><circle cy="-2" r="7" fill="#ff4d5e"/><circle cx="-28" cy="3" r="5" fill="#7fe9ff"/><circle cx="28" cy="3" r="5" fill="#7fe9ff"/></g></g>`;
+    let odsloniete = null;
+    function podium(box, g) {
+      const M = X.podium.miejsca(g.podium), czas = X.podium.czas(M.length), start = X.recvAt() + (g.t == null ? czas : g.t) - czas;
+      // Szerokość na osobę w vw. Samotna osoba na stopniu ma zawsze miejsce na punkty.
+      const waga = r => r === 1 ? 1.3 : 1, suma = l => l.reduce((s, m) => s + m.ids.length * waga(m.rank), 0), grupy = M.filter(m => m.ids.length > 1), solo = M.length - grupy.length;
+      let u = Math.min(18, 84 / suma(M)); const ciasno = u < 13; if (ciasno && grupy.length) u = Math.min(18, (84 - 14.5 * solo) / suma(grupy));
+      const nick = (t, w, stos, r) => `min(${r === 1 ? t.length > 11 ? 4.4 : 5.4 : t.length > 11 ? 3.4 : 4.2}vh,${((w - (stos ? .6 : 5)) / (.5 * Math.max(...t.split(/[\s-]+/).map(x => x.length + 1)))).toFixed(2)}vw)`;
+      const stopnie = h("div", {class: "sz-stopnie"});
+      box.append(h("div", {class: "sz-podium"}, h("h1", {text: "Królowie sera"}), stopnie));
+      M.forEach(({rank, ids}, k) => {
+        const w = ciasno && ids.length === 1 ? 14.5 : u * waga(rank), stos = w < 12, n = g.podium[ids[0]];
+        const st = h("div", {class: "sz-stopien" + (stos ? " stos" : ""), "data-m": rank, style: `--w:${w.toFixed(2)}vw`},
+          h("div", {class: "sz-osoby"}, ids.map((i, j) => {
+            const o = h("div", {class: "sz-stoi", style: `--j:${j}`}, h("div", {class: "sz-postac"}));
+            // Koronę noszą tylko zwycięzcy, więc trzeci gracz na niższym stopniu odkłada swoją.
+            const strojenie = rank === 1 ? {usta: "u", rL: [62, 84], rP: [-62, -84], naGlowie: KORONA} : Object.assign({usta: "u"}, i % 10 === 2 ? {naGlowie: " "} : {});
+            o.firstChild.innerHTML = `<svg viewBox="-175 -440 350 450" aria-hidden="true">${P.gracz("pod" + i, i, strojenie)}</svg>`;
+            return o;
+          })),
+          h("div", {class: "sz-blok"},
+            h("div", {class: "sz-tablice"}, ids.map(i => h("div", {class: "sz-tabl"}, X.avEl(g.pl[i][1]), h("b", {style: `font-size:${nick(g.pl[i][0], w, stos, rank)}`, text: g.pl[i][0]})))),
+            h("div", {class: "sz-lokata"}, h("b", {text: String(rank)}), h("span", {text: `${ids.length > 1 ? "po " : ""}${n} ${X.plural(n, ids.length > 1 ? "porcji" : "porcja", "porcje", "porcji")}`}))));
+        stopnie.append(st);
+        const at = start + 420 + k * X.podium.odstep;
+        const pokazStopien = () => {
+          if (!st.isConnected) return;
+          st.classList.add("jest");
+          // Odświeżenie ekranu w trakcie nie powtarza wejścia, dźwięku ani konfetti.
+          if (Date.now() - at > 320 || odsloniete && odsloniete.rank === rank && Math.abs(odsloniete.at - at) < 900) return;
+          odsloniete = {rank, at};
+          if (X.ruch(true) && st.animate) st.animate([{opacity: 0, transform: "translateY(14vh)"}, {opacity: 1, transform: "translateY(-1.2vh)", offset: .74}, {opacity: 1, transform: "none"}], {duration: 640, easing: "ease-out"});
+          X.podium.medal(rank); if (rank === 1) X.podium.konfetti(box);
+        };
+        const za = at - Date.now(); if (za > 0) setTimeout(pokazStopien, za); else pokazStopien();
+      });
     }
     /* ---------- POKAZ ---------- */
     let D = null;

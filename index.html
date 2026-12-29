@@ -5096,7 +5096,7 @@ function fmDrawPhone(root,g,i){
     ruch: pelny => !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) && (pelny || !document.body.classList.contains("lite")),
     audio: () => { var A = AUc(); return started && audio && sfxGain && A.s && A.sv ? {ctx: audio, wyj: sfxGain} : null; },
     scisz: ms => { duckUntil = performance.now() + ms; },
-    podium: (box, g, A, N) => showGamePodium(box, g, A, N),
+    podium: {miejsca: p => fmPlaces(p), czas: n => fmPodiumDuration(n), odstep: fmMedalGap, medal: r => fmMedalSound(r), konfetti: box => fmConfetti(box)},
     czasPodium: p => fmPodiumDuration(fmPlaces(p).length)
   };
   var szGra = window.SZCZURY_GRA ? window.SZCZURY_GRA(szX) : null,
