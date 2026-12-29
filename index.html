@@ -2580,6 +2580,52 @@ body[data-bg="floor"]::after{background:radial-gradient(ellipse at 50% 6%,#ae713
 .duel-seats .seat[data-role=actor]{border:2px solid #ffc470;background:#59412a}.duel-seats .seat[data-role=actor] small{color:#ffe0a2}.duel-seats button.seat{background:#e8d9b8;color:#2b2920}.duel-seats button.seat small{color:#484136}.duel-seats button:focus-visible{outline:3px solid #ffca69;outline-offset:2px}
 .category-stage .catalog-caption{margin:.12em 0 0;color:#e3ddc9;font:700 clamp(14px,2vh,24px)/1.2 system-ui}
 @media(orientation:portrait) and (max-width:680px){.category-stage .duel-seats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Painted enamel, copper and letterpress stock from Pan Błysk's studio. */
+body[data-bg="floor"]::after{
+ background:radial-gradient(ellipse at 18% 0%,#ffb96838,transparent 42%),radial-gradient(ellipse at 92% 64%,#258a8e30,transparent 52%),repeating-linear-gradient(120deg,transparent 0 11px,#20252a38 12px 13px),#151c25
+}
+.arena-panel,.heat-duel{--enamel:#19333b;--copper:#b67e50;--lamp:#ffce80;--paper:#fae3b8}
+.arena-panel{position:relative;isolation:isolate;border:1px solid #977655;background:radial-gradient(ellipse at 12% -18%,#634633 0,transparent 48%),linear-gradient(125deg,#24343b,#16232b 72%);box-shadow:inset 0 3px #d4a976,inset 0 5px #312f30,0 8px 26px #0e141b66}
+.arena-panel.category-stage>small,.shop-title small{align-self:flex-start;border-radius:20px;padding:.26em .75em;background:#43362d;color:#ffdb9d;font:800 clamp(12px,1.8vh,22px)/1.15 var(--body);letter-spacing:.025em}
+.category-stage>h2,.arena-panel[data-heat-phase="champion"] h2,.shop-title h1{font-family:var(--display);font-weight:900;letter-spacing:.005em;text-transform:uppercase;text-shadow:0 .06em #111a20}
+.intro-content .shop-opening{position:relative;isolation:isolate}
+.shop-sign .shop-mascot{border-radius:50%;background:radial-gradient(ellipse at 50% 68%,#ffc56877,transparent 70%)}
+.catalog-caption{display:flex;align-items:center;gap:8px}.catalog-caption::before{content:"";width:.65em;height:.65em;border-radius:50%;background:#ffcb78;box-shadow:0 0 .55em #e78d43}
+.category-stage .category-board{border-color:#a17951;background:radial-gradient(circle at 5px 5px,#9c896a 1.4px,transparent 2.2px) 0 0/100% 100%,repeating-linear-gradient(135deg,#182830 0 8px,#1c3038 9px 10px);box-shadow:inset 0 0 0 3px #101e26,inset 0 5px 12px #080f1666}
+.catalog-board>.catalog-tile{background:linear-gradient(140deg,#273e48,#22313b);color:#d8e2de;border-color:#51626a;border-radius:8px;position:relative;isolation:isolate}
+.catalog-board>.catalog-tile[data-state="available"]{background:radial-gradient(ellipse at 16% 0%,#fff5ce,transparent 64%),linear-gradient(150deg,#ffdfa0,#f8ba6b);color:#35261c;border:2px solid #ffdc93;box-shadow:0 0 0 1px #a66334,0 0 12px #ed9c4233}
+.catalog-board>.catalog-tile[data-state="available"]::after{content:"";position:absolute;inset:3px 4px auto;height:3px;border-radius:9px;background:linear-gradient(90deg,transparent,#fff8db,transparent);pointer-events:none}
+.catalog-board>.catalog-tile[data-state="burn"]{background:radial-gradient(ellipse at 0 0,#171719 9%,#53372a 44%,#423933 70%);border-color:#9c7461;color:#e3c9b3}
+.duel-seats .seat{border-radius:12px;background:linear-gradient(135deg,#324650,#1e3038);box-shadow:inset 0 1px #ffffff18}.duel-seats .seat .av{padding:.12em;border-radius:30%;background:#d6e7dc19}
+.duel-seats .seat[data-role=actor]{background:radial-gradient(ellipse at 4% 0%,#956036,transparent 64%),#45342e;border-color:#ffd191;box-shadow:inset 3px 0 #ffc77d,0 0 15px #e5914122}
+.duel-seats button.seat{color:#fff3dc;background:linear-gradient(140deg,#3b555a,#27414b);border-color:#83a19c}.duel-seats button.seat small{color:#e1e9db}
+.shop-tray{border-color:#667e7d;background:#22333c}.heat-duel .cat{color:#ffe0a2}.heat-duel .tclock{background:linear-gradient(145deg,#293b45,#1b2b35)}
+.heat-duel .tclock.act{background:radial-gradient(ellipse at 8% 0%,#754c2f,transparent 78%),#352e2b}
+.cluecard.fuse-result .win-face,.heat-winner-mark{position:relative;isolation:isolate}
+.cluecard.fuse-result .win-face::before,.heat-winner-mark::before{content:"";position:absolute;inset:-40% -55%;z-index:-1;background:radial-gradient(ellipse,#ffbd5877,transparent 69%);pointer-events:none}
+#stage:has(.category-stage,.heat-duel,.intro-content,.heat-winner-mark){isolation:isolate}
+#stage:has(.category-stage,.heat-duel,.intro-content,.heat-winner-mark)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:conic-gradient(from 147deg at 18% -8%,transparent 0deg,#ffbf7030 10deg,#ffd69426 20deg,transparent 35deg),conic-gradient(from 181deg at 84% -8%,transparent 0deg,#71cfc620 14deg,transparent 31deg)}
+@media(prefers-reduced-motion:no-preference){
+ .arena-panel[data-heat-phase="ban"] .catalog-tile[data-state="available"]::after{animation:bench-lamp .65s ease-out both}
+ @keyframes bench-lamp{from{transform:scaleX(.12);opacity:.2}to{transform:scaleX(1);opacity:1}}
+ .catalog-board>.catalog-tile[data-state="burn"]{animation:bench-scorch .48s ease-out}
+ @keyframes bench-scorch{from{box-shadow:inset 0 0 18px #ee9946}to{box-shadow:inset 0 0 0 transparent}}
+ #stage:has(.intro-content)::before{animation:studio-light 8s ease-in-out infinite alternate}
+ @keyframes studio-light{from{transform:scaleX(1);opacity:.68}to{transform:scaleX(1.055);opacity:1}}
+ .fuse-result .win-face::before,.heat-winner-mark::before{animation:studio-spot .65s ease-out both}
+ @keyframes studio-spot{from{transform:scale(.45);opacity:.2}to{transform:scale(1);opacity:1}}
+}
+@media(hover:hover){.duel-seats button.seat:hover,.catalog-board button.catalog-tile:hover{border-color:#ffdf9a;box-shadow:inset 0 0 0 1px #ffc984}}
+
+.shop-sign{position:relative;isolation:isolate}
+.shop-sign::after{content:"";position:absolute;right:3%;top:-.35em;width:clamp(24px,5vh,60px);height:clamp(10px,2vh,24px);border-bottom:3px solid #ffdf97;border-radius:60% 60% 15% 15%;transform:rotate(12deg);background:linear-gradient(120deg,#9d7752,#4a4140 55%,#263138);box-shadow:0 6px 12px -4px #ffcd72aa;pointer-events:none}
+.shop-sign::before{content:"";position:absolute;z-index:-1;right:0;top:.15em;width:24%;height:100%;background:conic-gradient(from 184deg at 88% 0%,transparent,#ffda8a2e 23deg,transparent 58deg);pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ .shop-sign::after{transform-origin:70% 0;animation:bench-shade 5s ease-in-out infinite alternate}
+ @keyframes bench-shade{from{transform:rotate(9deg)}to{transform:rotate(15deg)}}
+ .shop-sign::before{transform-origin:88% 0;animation:bench-beam 5s ease-in-out infinite alternate}
+ @keyframes bench-beam{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+}
 </style>
 <script src="polyfills.js"></script>
 <script src="touch-feedback.js"></script>
