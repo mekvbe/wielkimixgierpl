@@ -96,6 +96,8 @@ Odbiornik Google Cast `14F39425` otwiera `https://www.wielkimixgier.pl/?cast=1` 
 
 Przy ręcznym przesyłaniu karty lub AirPlay wybierz **Ekran TV**, a potem **Przesyłam przez Google Cast / AirPlay**.
 
+Instrukcja dla graczy jest na stronie startowej pod przyciskiem **Jak wyświetlić grę?**. Jej treść to lista `WAYS` w `openScreensGuide()` w `index.html`.
+
 ## Limity darmowego planu Firebase
 - Jednocześnie może być połączonych do 100 urządzeń.
 - Miesięcznie można pobrać do 10 GB danych.

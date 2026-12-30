@@ -109,20 +109,30 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .gov-item .gov-beta{margin-left:7px;display:inline-block;vertical-align:middle;font:800 10px/1.5 var(--body);letter-spacing:.06em;color:#ffda8b;background:#493821;border-radius:5px;padding:1px 5px}
 .gov-tag{display:block;color:#ffca76;font-weight:700;font-size:14px;margin-top:3px}
 .gov-item p{grid-column:1/-1;align-self:start;margin:0;color:#d0d7e9;font-size:15px;line-height:1.5}
+.gov-intro{margin:0;padding:18px 20px 0;max-width:75ch;color:#d0d7e9;font-size:15px;line-height:1.5}
+.gov-item .scr-ico{display:grid;place-items:center;color:var(--amber)}
+.scr-ico svg{width:36px;height:36px}
+.gov-steps{grid-column:1/-1;align-self:start;margin:0;padding-left:22px;color:#d0d7e9;font-size:15px;line-height:1.5}
+.gov-steps li{padding-left:4px}
+.gov-steps li+li{margin-top:6px}
+.gov-steps li::marker{font-weight:800;color:var(--amber)}
+.gov-steps b{color:#fff}
+.gov-item .gov-tip{font-size:14px;color:#aeb8d2}
 .gov-meta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
 .gov-meta span{font-size:13px;font-weight:700;color:#d8e3ff;background:#26314c;border-radius:8px;padding:4px 9px}
 @media(max-width:839px){
  .gov-list{grid-template-columns:minmax(0,1fr);padding:12px;gap:10px}
  .gov-item{padding:14px;gap:7px 14px}
  .gov-item .av{grid-row:1/4;align-self:start}
- .gov-item p,.gov-meta{grid-column:2}
+ .gov-item p,.gov-meta,.gov-steps{grid-column:2}
+ .gov-intro{padding:14px 14px 0}
  .gov>header{padding:10px 14px}
 }
 @media(max-width:539px){
  .gov-list{padding:8px}
  .gov-item{grid-template-columns:50px minmax(0,1fr);gap:10px;padding:13px}
  .gov-item .av{grid-row:auto;width:50px;height:50px;border-radius:12px}
- .gov-item p,.gov-meta{grid-column:1/-1}
+ .gov-item p,.gov-meta,.gov-steps{grid-column:1/-1}
  .gov-item h4{font-size:17px}
  .gov #govClose{padding:8px 10px}
 }
@@ -2694,6 +2704,10 @@ body[data-bg]::after{z-index:-2}
     <button class="castbtn" id="goAirPlay" type="button" aria-haspopup="dialog" aria-controls="airGuide" hidden>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 17H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-2"/><path d="M12 13l7 8H5z" fill="currentColor" stroke="none"/></svg>
       <b>AirPlay</b>
+    </button>
+    <button class="castbtn" id="goScreens" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.2 9.2a2.9 2.9 0 1 1 4.3 2.5c-1 .6-1.5 1.1-1.5 2.1M12 17v.1"/></svg>
+      <b>Jak wyświetlić grę?</b>
     </button>
     <dialog id="airGuide" aria-labelledby="airTitle">
       <button class="info-close" type="button" aria-label="Zamknij">×</button>
@@ -9489,14 +9503,14 @@ Impreza | drętwa | legendarna`
     } catch (e) {}
     location.reload();
   }
-  function openGamesOverview() {
+  // Duże okno z kartami na stronie startowej. opener: przycisk, który dostaje fokus po zamknięciu.
+  function openOverview(title, opener, ...content) {
     var old = document.querySelector(".picker.govp");
     if (old) old.remove();
-    var ready = GAMES;
     var close = () => {
       box.remove();
       document.removeEventListener("keydown", esc);
-      var b = $("#goGames");
+      var b = $(opener);
       if (b) b.focus();
     };
     var esc = e => {
@@ -9510,18 +9524,26 @@ Impreza | drętwa | legendarna`
     }, h("div", {
       class: "picker-box gov",
       role: "dialog",
-      "aria-label": "Dostępne gry"
+      "aria-modal": "true",
+      "aria-label": title
     }, h("header", {}, h("h3", {
-      text: `Dostępne gry (${ready.length})`
+      text: title
     }), h("button", {
       class: "btn",
       type: "button",
       id: "govClose",
       onclick: close,
       text: "Zamknij"
-    })), h("div", {
+    })), content));
+    document.body.append(box);
+    document.addEventListener("keydown", esc);
+    var cb = $("#govClose");
+    if (cb) cb.focus();
+  }
+  function openGamesOverview() {
+    openOverview(`Dostępne gry (${GAMES.length})`, "#goGames", h("div", {
       class: "gov-list"
-    }, ready.map(g => {
+    }, GAMES.map(g => {
       var details = g.meta.split(" · ");
       if (g.id === "ank" || g.id === "quiz") details.unshift(g.min + "-" + g.max + " graczy");
       return h("article", {class: "gov-item"},
@@ -9531,11 +9553,43 @@ Impreza | drętwa | legendarna`
           h("span", {class: "gov-tag", text: g.tag})),
         h("p", {text: g.desc}),
         h("div", {class: "gov-meta"}, details.map(label => h("span", {text: label}))));
-    }))));
-    document.body.append(box);
-    document.addEventListener("keydown", esc);
-    var cb = $("#govClose");
-    if (cb) cb.focus();
+    })));
+  }
+  // Sposoby wyświetlania gry: ikona, nazwa, podtytuł, kroki, wskazówka. *Tekst* w gwiazdkach jest pogrubiony.
+  function openScreensGuide() {
+    var addr = SITE_ADDR(), full = "Wybierz *Ekran TV*, a potem *Włącz pełny ekran i dźwięk*.",
+      mirror = "Wybierz *Ekran TV*, a potem *Przesyłam przez Google Cast / AirPlay*.";
+    var WAYS = [
+      ['<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8"/>', "Przeglądarka w telewizorze", "Telewizor z internetem, bez kabli",
+        [`Otwórz przeglądarkę w telewizorze i wpisz *${addr}*.`, full],
+        "Możesz też spróbować przeglądarki na konsoli Xbox (Edge) lub Fire TV (Silk). Na starszym telewizorze gra może się nie uruchomić. Wtedy podłącz laptop."],
+      ['<rect x="4" y="4" width="16" height="11" rx="2"/><path d="M2 19h20"/>', "Laptop i kabel HDMI", "Do telewizora, monitora lub projektora",
+        ["Połącz laptop z ekranem kablem HDMI.", "Pilotem wybierz w telewizorze wejście *HDMI*.", `Na laptopie otwórz *${addr}*. ` + full],
+        "Dźwięk słychać z laptopa? Wybierz telewizor w ustawieniach dźwięku komputera."],
+      ['<path d="M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6M2 12a8 8 0 0 1 8 8M2 16a4 4 0 0 1 4 4M2 20v.1"/>', "Chromecast lub Google TV", "Z przeglądarki Chrome na komputerze",
+        ["Połącz komputer i telewizor z tą samą siecią Wi-Fi.", `Na komputerze otwórz w Chrome *${addr}*.`, "Kliknij *Połącz z TV* i wybierz telewizor z listy."],
+        "Nie ma go na liście? Zamknij ją i kliknij link „Prześlij kartę Chrome” pod przyciskiem."],
+      ['<path d="M6 17H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2M12 14l5 6H7z"/>', "AirPlay", "Z iPhone’a, iPada lub Maca",
+        ["Połącz urządzenie i telewizor z tą samą siecią Wi-Fi.", `Otwórz *${addr}* w Safari i wybierz *AirPlay*.`, "Zrób to, co pokaże instrukcja na ekranie."],
+        "Telewizor musi obsługiwać AirPlay albo mieć podłączone Apple TV."],
+      ['<rect x="2" y="3" width="15" height="11" rx="2"/><rect x="14" y="9" width="8" height="12" rx="2" fill="#1c2439"/><path d="M6 18h5"/>', "Klonowanie ekranu", "Z telefonu z Androidem lub komputera z Windows",
+        ["Android: rozwiń szybkie ustawienia i włącz przesyłanie ekranu (w Samsungu *Smart View*). Windows: naciśnij *Win + K*.", "Wybierz telewizor z listy.", `Otwórz *${addr}*. ` + mirror],
+        "Telefon obróć poziomo. Telewizor pokaże cały jego ekran, więc do gry dołącz z innego telefonu."],
+      ['<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M8 21h8"/>', "Monitor, laptop lub tablet", "Bez telewizora",
+        [`Otwórz *${addr}* na urządzeniu, które widzą wszyscy.`, full],
+        "Wystarczy w małym gronie. Im większy ekran, tym łatwiej czytać z daleka."]
+    ];
+    var rich = s => s.split("*").map((t, i) => i % 2 ? h("b", {text: t}) : t);
+    openOverview("Jak wyświetlić grę?", "#goScreens",
+      h("p", {class: "gov-intro", text: "Jeden ekran pokazuje grę wszystkim, a każdy gra na swoim telefonie. Wybierz sposób, który pasuje do Twojego sprzętu. Gdy na ekranie pojawi się kod QR, zeskanujcie go telefonami."}),
+      h("div", {class: "gov-list"}, WAYS.map(w => {
+        var ico = h("div", {class: "av scr-ico", "aria-hidden": "true"});
+        ico.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${w[0]}</svg>`;
+        return h("article", {class: "gov-item"}, ico,
+          h("div", {}, h("h4", {text: w[1]}), h("span", {class: "gov-tag", text: w[2]})),
+          h("ol", {class: "gov-steps"}, w[3].map(s => h("li", {}, rich(s)))),
+          h("p", {class: "gov-tip", text: w[4]}));
+      })));
   }
   // Ankieta: zgłoszenia idą na maila przez web3forms.com. Klucz jest publiczny (zastępuje adres e-mail).
   // Bez klucza przycisk ankiety się nie pokazuje.
@@ -9672,6 +9726,7 @@ Impreza | drętwa | legendarna`
   function initStart() {
     setupAirPlay();
     $("#goGames").onclick = openGamesOverview;
+    $("#goScreens").onclick = openScreensGuide;
     $("#goFeedback").hidden = !FEEDBACK_KEY;
     $("#goFeedback").onclick = openFeedback;
     var p = $("#parade");
