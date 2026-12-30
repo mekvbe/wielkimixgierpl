@@ -4876,7 +4876,11 @@ function fmDrawPhone(root,g,i){
  return b
  }))
  const field=(max,placeholder)=>{
- const input=h('input',{type:'number',inputmode:'numeric',min:0,max,value:s.num,placeholder,oninput:()=>s.num=input.value})
+ // „1.000” i „1 000” to tysiąc. Pole typu number zrobiłoby z tego 1 zł.
+ const input=h('input',{type:'text',inputmode:'numeric',autocomplete:'off',maxlength:String(max).length+4,value:s.num,placeholder,oninput:()=>{
+ const t=input.value.replace(/\s/g,'')
+ s.num=/^[1-9]\d{0,2}(\.\d{3})+$/.test(t)?t.replace(/\./g,''):t
+ }})
  return input
  }
  const amount=()=>{
@@ -11344,6 +11348,7 @@ Impreza | drętwa | legendarna`
   }
   function hostBanner(root) {
     var old = root.querySelector("#handBanner");
+    if (old && hostWaiting && vipMode()) return;
     if (old) old.remove();
     if (hostWaiting && vipMode()) root.prepend(h("div", {
       id: "handBanner",
@@ -19398,6 +19403,15 @@ Impreza | drętwa | legendarna`
     delete gzMine[sk]; delete gzMine[sk + "e"];
     return true;
   }
+  // Koniec czasu: wyślij rozpoczęte zdanie, jeśli gracz nic jeszcze nie wysłał. Poprawek w toku nie ruszamy.
+  function gzAutoSend(g, me){
+    const has = (a, f) => (Array.isArray(a) ? a : []).some(f);
+    const on = g.ph === "write" ? g.mode !== "duel" || has(g.du, x => Number(x) === me) : g.ph === "write2" && has(g.f1, x => Array.isArray(x) && int(x[0], -1) === me);
+    const sk = gzSlot(g) + (g.ph === "write2" ? 1 : 0), s = String(gzMine[sk + "d"] || "").replace(/\s+/g, " ").trim();
+    if (!on || !s || gzMine[sk]) return;
+    gzMine[sk] = s; ["e", "d", "r"].forEach(x => delete gzMine[sk + x]);
+    phoneDo("gz", String(g.k || ""), s); gzForce = true; renderPhone(true);
+  }
   function gzHold(){
     if (gzRejected()) return false;
     if (gzForce){ gzForce = false; return false; }
@@ -23992,7 +24006,7 @@ Impreza | drętwa | legendarna`
       electionTick();
       if (!isEngine) renderPhone();
     }, 1000);
-    setInterval(quizAutoSend, 200);
+    setInterval(autoSend, 200);
     requestAnimationFrame(phoneFrame);
     renderPhone(true);
   }
@@ -24143,6 +24157,34 @@ Impreza | drętwa | legendarna`
     return PT.ros.findIndex(p => p[0].trim().toLowerCase() === n);
   }
   var myTeam = me => me < 0 || !PT ? -1 : PT.tm.findIndex(t => t[1].includes(me));
+  // Dopóki palec jest na przycisku albo suwaku, nie przerysowuj ekranu: dotknięcie by przepadło.
+  var tapHold = false,
+    tapPend = false,
+    tapTmr = 0;
+  function tapEnd() {
+    clearTimeout(tapTmr);
+    if (!tapHold) return;
+    tapHold = false;
+    if (tapPend) setTimeout(() => {
+      if (tapHold || !tapPend) return;
+      tapPend = false;
+      renderPhone(true);
+    }, 0);
+  }
+  document.addEventListener("pointerdown", e => {
+    var b = e.target.closest && e.target.closest("button,input[type=range],.sz-svg");
+    if (!b || !b.closest("#phoneRoot,#hostMain")) return;
+    tapHold = true;
+    clearTimeout(tapTmr);
+    tapTmr = setTimeout(tapEnd, 10000);
+  }, true);
+  document.addEventListener("pointerup", () => {
+    if (!tapHold) return;
+    clearTimeout(tapTmr);
+    tapTmr = setTimeout(tapEnd, 350); // zwykle wcześniej kończy to „click”
+  }, true);
+  document.addEventListener("pointercancel", tapEnd, true);
+  document.addEventListener("click", tapEnd, true);
   function renderPhone(force) {
     if(PT?.app==="fam"&&phoneLive()&&PT.g?.r===14&&!PT.g.result&&PT.g.need.includes(myIdx())&&!(PT.g.play&&PT.g.got.includes(myIdx()))){
       const frame=document.querySelector(".fmHand iframe[data-fm-key]")
@@ -24161,6 +24203,11 @@ Impreza | drętwa | legendarna`
     if (PT && PT.app === "pm" && (pmHold() || pmReviewHold())) return;
     if (PT && PT.app === "gz" && gzHold()) return;
     if (PT && PT.app === "quiz" && quizHold()) return;
+    if (tapHold) {
+      tapPend = true;
+      return;
+    }
+    if (PT && PT.app === "ank" && ankKeep()) return;
     var live = phoneLive();
     // While answering, another player's vote must not replace the controls under a finger.
     let phoneView=PT
@@ -24651,6 +24698,28 @@ Impreza | drętwa | legendarna`
     }
     root.append(card);
   }
+  var ankDraft = {k: "", v: ""},
+    ankSeen = "";
+  // Gdy piszesz, wymień wszystko dookoła formularza, a samo pole zostaw: inaczej telefon chowa klawiaturę.
+  function ankKeep() {
+    var form = document.querySelector((isEngine ? "#hostMain" : "#phoneRoot") + " .ank-phone form"),
+      sig = sigOf(PT) + pMenuOpen + PH.name + PH.av;
+    if (!form || !form.contains(document.activeElement) || form.dataset.m !== String(pMenuOpen) || !PH.joined || !phoneLive()) return false;
+    if ((PT.dd || []).includes(DEV.slice(0, 12))) return false;
+    if (sig === ankSeen) return true;
+    var tmp = h("div");
+    pTimers = [];
+    phoneAnk(tmp, PT.g || {}, myIdx());
+    var next = tmp.querySelector(".ank-phone form");
+    if (!next || next.dataset.k !== form.dataset.k) return false;
+    ankSeen = sig;
+    pSig = "";
+    while (form.previousSibling) form.previousSibling.remove();
+    while (form.nextSibling) form.nextSibling.remove();
+    while (next.previousSibling) form.parentNode.insertBefore(next.parentNode.firstChild, form);
+    while (next.nextSibling) form.parentNode.append(next.nextSibling);
+    return true;
+  }
   function phoneAnk(root, g, me) {
     var ph = g.ph;
     if (ph === "setup") return phoneWait(root, "Za chwilę: Ankieta", "Drużyna przy głosie wpisuje odpowiedzi tutaj.");
@@ -24686,9 +24755,13 @@ Impreza | drętwa | legendarna`
       class: "pstatus",
       text: g.qi === g.qn ? "Za chwilę wyniki" : "Pula przyznana ✓"
     }));else if (t === ctrl) {
+      var dk = String(g.qk || "").replace(/:\d+$/, "");
+      if (ankDraft.k !== dk) ankDraft = {k: dk, v: ""};
       var inp = h("input", {
         type: "text",
         id: "ankIn",
+        value: ankDraft.v,
+        oninput: () => ankDraft = {k: dk, v: inp.value},
         "aria-label":"Odpowiedź drużyny",
         maxlength: 40,
         placeholder: "Wpisz odpowiedź",
@@ -24697,14 +24770,16 @@ Impreza | drętwa | legendarna`
       var send = () => {
         var v = inp.value.trim();
         if (!v) return;
-        phoneDo("ank", String(g.qk), v);
-        inp.value = "";
+        phoneDo("ank", String((PT.g || g).qk), v);
+        inp.value = ankDraft.v = "";
       };
       card.append(h("div", {
         class: "pstatus",
         text: g.steal ? "KRADZIEŻ! Macie jedną szansę" : "Wasza kolej · zgadujcie!"
       }), h("form", {
         class: "addrow",
+        "data-k": dk,
+        "data-m": String(pMenuOpen),
         onsubmit: e => {
           e.preventDefault();
           send();
@@ -25483,10 +25558,31 @@ Impreza | drętwa | legendarna`
     return true;
   }
   // Tuż przed końcem czasu wyślij liczbę, której gracz nie zdążył zatwierdzić. Zapas jest na drogę do gospodarza.
-  function quizAutoSend() {
-    var g = PT && PT.app === "quiz" && PT.g;
-    if (!g || g.ph !== "q" || g.ty !== "num" || !g.run || pChosen[g.qk] != null || !quizHold()) return;
-    if ((Number(g.t) || 0) - (Date.now() - pRecv) <= 1200) quizSendNum(String(g.qk));
+  function quizAutoSend(g) {
+    if (g.ph === "q" && g.ty === "num" && pChosen[g.qk] == null && quizHold()) quizSendNum(String(g.qk));
+  }
+  function mysAutoSend(g, me) {
+    var k = String(g.k || ""),
+      hint = String(mysDraft["h" + k] || "").trim();
+    if (g.ph === "hint" && me === int(g.tp, -1) && pChosen["h" + k] == null && !mysHintErr(hint, int(g.tg, 50))) {
+      pChosen["h" + k] = hint;
+      phoneDo("mysH", k, hint);
+    } else if (g.ph === "guess" && me !== int(g.tp, -1) && pChosen[k] == null && mysDraft[k] != null && !(g.gd || []).includes(me)) {
+      pChosen[k] = mysDraft[k];
+      mysHold = mysPend = false;
+      phoneDo("mysG", k, pChosen[k]);
+    } else return;
+    renderPhone(true);
+  }
+  var autoSent = "";
+  function autoSend() {
+    var g = PT && PT.g,
+      me = myIdx();
+    if (!g || !g.run || me < 0 || !PH.joined || !phoneLive() || (Number(g.t) || 0) - (Date.now() - pRecv) > 1200) return;
+    if (PT.app === "quiz") quizAutoSend(g);else if (PT.app === "mys") mysAutoSend(g, me);else if (PT.app === "gz" && autoSent !== g.k) {
+      autoSent = g.k;
+      gzAutoSend(g, me);
+    }
   }
   function phoneQuiz(root, g, me) {
     var ph = g.ph,
