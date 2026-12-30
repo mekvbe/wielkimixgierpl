@@ -78,6 +78,9 @@ Przy ręcznym przesyłaniu karty lub AirPlay wybierz **Ekran TV**, a potem **Prz
 
 Zużycie transferu dla v2 sprawdź w konsoli Firebase podczas rzeczywistej rozgrywki.
 
+## Ankieta (zgłoszenia na maila)
+Przycisk **Zgłoś błąd lub pomysł** na stronie startowej wysyła zgłoszenia na maila przez https://web3forms.com. Wpisz tam adres, na który mają przychodzić, i wklej otrzymany klucz do `FEEDBACK_KEY` w `index.html`. Klucz jest publiczny. Dopóki jest pusty, przycisk się nie pokazuje.
+
 ## Pliki
 - `index.html`: cała gra.
 - `net-firebase.js`: połączenie telefonów i telewizora przez Firebase.
