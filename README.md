@@ -29,6 +29,7 @@ Testy logiki, symulowanej sieci, przejęcia quizu i pełnej gry w Głupie zdania
 
 ```sh
 node tests/rooms.cjs
+node tests/quiz.cjs
 node tests/glupie-zdania.cjs
 ```
 
