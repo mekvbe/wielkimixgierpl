@@ -128,7 +128,8 @@ ${rad("sz-dym", [[0, "#f4e9dd", .95], [.7, "#b9a8a4", .8], [1, "#8c7f88", .5]], 
         p(id + ".nos", `<path d="M-19 32Q0 24 19 32Q14 52 0 56Q-14 52 -19 32Z" fill="#ff6f86" ${L} stroke-width="5"/><ellipse cx="-5" cy="35" rx="6" ry="3" fill="#fff" opacity=".8"/>`) +
         (o.naGlowie || "")) + (o.przod || "") + "</g>");
   }
-  const lapa = (id, x, y, r, o) => g(x, y, p(id, `<g ${L} stroke-width="7"><path d="M-66 ${o && o.dl ? -o.dl : -190}C-62 -90 -76 -30 -74 6C-72 48 -36 58 0 58C36 58 72 48 74 6C76 -30 62 -90 66 ${o && o.dl ? -o.dl : -190}Z" fill="url(#sz-rudy)"/><path d="M-66 -120Q-30 -104 -34 -92Q-46 -84 -70 -88ZM66 -120Q30 -104 34 -92Q46 -84 70 -88Z" fill="#b9512a" stroke="none"/><path d="M-74 6C-72 48 -36 58 0 58C36 58 72 48 74 6C60 -22 -60 -22 -74 6Z" fill="#fff0d6"/><path d="M-26 18V52M26 18V52" fill="none"/></g>`), r);
+  // Łapa z przodu: zaokrąglona, z palcami; sama zakrywa koniec ramienia
+  const lapa = (id, x, y, r) => g(x, y, p(id, `<path d="M-82 4C-88 -50 -48 -80 0 -80C48 -80 88 -50 82 4C78 46 42 58 0 58C-42 58 -78 46 -82 4Z" fill="#fff0d6" ${L} stroke-width="8"/><path d="M-28 14V54M28 14V54" fill="none" ${L} stroke-width="7"/>`), r);
 
   /* ---------- PRZEDMIOTY ---------- środek w (0,0) */
   const R = {
