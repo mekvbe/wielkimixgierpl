@@ -279,15 +279,16 @@
   }
   S.drive = d => jazda(d, false); S.rush = d => jazda(d, true);
   S.valve = d => {
-    const id = "r", obr = t => tor([[0, 0], [340, -22], [1500, 450, "io"], [1640, 436], [1760, 450]], t);
+    const id = "r", obr = t => tor([[0, 0], [340, -22], [1500, 450, "io"], [1640, 436], [1760, 450]], t), wx = 665, wy = 310, sx = 380, sy = PODLOGA + 34;
+    const przechyl = [[0, 0], [340, -3], [900, 6], [1500, 4], [1760, 0]], krok = [[0, 0], [340, -4], [900, 8], [1760, 0]];
     const strz = k => p(k, Array.from({length: 8}, (_, i) => `<path d="M${i * 150 - 20} -16L${i * 150 + 14} 0L${i * 150 - 20} 16" fill="none" stroke="#eafff8" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>`).join(""));
     return {
       dur: 2300, foto: 1700, dz: 11,
-      svg: tlo(196, 600) + `<clipPath id="sz-vk"><rect x="0" y="466" width="1000" height="68"/></clipPath>` + g(640, 300, `<path d="M0 0V170" ${L} stroke-width="60"/><path d="M0 0V170" stroke="url(#sz-metal)" stroke-width="44"/>`) + g(0, 500, `<rect y="-46" width="1000" height="92" fill="url(#sz-rura)" ${L} stroke-width="8"/><rect y="-28" width="1000" height="56" fill="url(#sz-woda)"/><rect y="-28" width="1000" height="56" fill="none" ${L} stroke-width="5"/>`) + `<g clip-path="url(#sz-vk)"><g transform="translate(0 500)">${strz("st")}</g></g>` +
-        g(640, 286, `<g transform="scale(1.12)">${R.zawor("z")}</g>`) + g(0, 34, sz(id, d.a, 356, {s: 1.1, lapyZTylu: true})),
+      svg: tlo(196, 600) + `<clipPath id="sz-vk"><rect x="0" y="466" width="1000" height="68"/></clipPath>` + g(wx, 300, `<path d="M0 0V170" ${L} stroke-width="60"/><path d="M0 0V170" stroke="url(#sz-metal)" stroke-width="44"/>`) + g(0, 500, `<rect y="-46" width="1000" height="92" fill="url(#sz-rura)" ${L} stroke-width="8"/><rect y="-28" width="1000" height="56" fill="url(#sz-woda)"/><rect y="-28" width="1000" height="56" fill="none" ${L} stroke-width="5"/>`) + `<g clip-path="url(#sz-vk)"><g transform="translate(0 500)">${strz("st")}</g></g>` +
+        g(wx, wy, `<g transform="scale(1.12)">${R.zawor("z")}</g>`) + g(0, 34, sz(id, d.a, sx, {s: 1.1, lapyZTylu: true})),
       zywe: [[id, 11]],
-      rece: {[id + ".P"]: [[0, 90, -40], [2300, 90, -40]], [id + ".L"]: [[0, 90, -10], [2300, 90, -10]]},
-      t: {[id + ".cialo"]: {r: [[0, 0], [340, -7], [900, 12], [1500, 8], [1760, 0]], x: [[0, 0], [340, -14], [900, 18], [1760, 0]]}, [id + ".uchoL"]: {r: [[1500, 0], [1700, 14, "b"]]}, [id + ".uchoP"]: {r: [[1500, 0], [1700, -14, "b"]]}},
+      rece: {[id + ".P"]: [[0, 90, -40], [2300, 90, -40]], [id + ".L"]: [[0, -40, 86], [340, -66, 58], [900, -84, 30], [1500, -70, 50], [1720, -72, -62, "b"]]},
+      t: {[id + ".cialo"]: {r: przechyl, x: krok}, [id + ".uchoL"]: {r: [[1500, 0], [1700, 14, "b"]]}, [id + ".uchoP"]: {r: [[1500, 0], [1700, -14, "b"]]}},
       usta: {[id]: [[0, "s"], [300, "z"], [1650, "u"]]}, wzrok: {[id]: [[0, 8, -5], [1500, 8, -5], [1800, 6, 8]]}, brwi: {[id]: [[0, 0, 0], [340, 6, 16], [1500, 6, 16], [1700, -9, 0]]},
       kl: [(t, daj) => {
         daj("z.kolo").setAttribute("transform", `rotate(${obr(t).toFixed(1)})`);
@@ -295,12 +296,11 @@
         const k = d.flow || 1, x = t < 900 ? -k * (t * .2 - t * t / 9000) : k * ((t - 900) * .1 + (t - 900) * (t - 900) / 8000) - k * 90, f = Math.max(-1, Math.min(1, (t - 900) / 260)) * k;
         daj("st").setAttribute("transform", `translate(${((x % 150) + 150) % 150 - 150 + (f < 0 ? 0 : 0)} 0)`);
         daj("st").querySelectorAll("path").forEach((e, i) => { const c = i * 150; e.setAttribute("transform", `translate(${c} 0) scale(${(Math.abs(f) < .08 ? .08 : f).toFixed(2)} 1) translate(${-c} 0)`); });
-        const u = obr(t) * Math.PI / 180, r = 137;
-        [["P", 3.5], ["L", 2.55]].forEach(([s, f0]) => {
-          // Łapy chodzą po obręczy tam, gdzie sięgają: małym łukiem, z przekładaniem.
-          const q = f0 + .42 * Math.sin(u * 1.6 + (s === "P" ? 0 : 2)), bx = 356 + (s === "P" ? 77 : -77), by = PODLOGA + 34 - 167, a = F.ik((640 + Math.cos(q) * r - bx) / 1.1, (286 + Math.sin(q) * r - by) / 1.1, s === "P" ? 1 : 1);
-          daj(`${id}.bark${s}`).setAttribute("transform", `rotate(${a[0].toFixed(1)})`); daj(`${id}.lok${s}`).setAttribute("transform", `rotate(${a[1].toFixed(1)})`);
-        });
+        // Prawa łapa trzyma obręcz i chodzi po niej małym łukiem. Cel liczymy w układzie pochylonego ciała, żeby się nie odrywała.
+        const q = 2.68 + .26 * Math.sin(obr(t) * Math.PI / 180 * 1.6), n = -tor(przechyl, t) * Math.PI / 180;
+        const x0 = (wx + Math.cos(q) * 137 - sx) / 1.1 - tor(krok, t), y0 = (wy + Math.sin(q) * 137 - sy) / 1.1;
+        const a = F.ik(x0 * Math.cos(n) - y0 * Math.sin(n) - 70, x0 * Math.sin(n) + y0 * Math.cos(n) + 152, 1);
+        daj(id + ".barkP").setAttribute("transform", `rotate(${a[0].toFixed(1)})`); daj(id + ".lokP").setAttribute("transform", `rotate(${a[1].toFixed(1)})`);
       }]
     };
   };
