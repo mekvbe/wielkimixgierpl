@@ -18,3 +18,5 @@ jobs:
         with:
           persist-credentials: false
       - run: node tools/sweep.mjs
+        env:
+          WMG_SWEEP_KEY: ${{ secrets.WMG_SWEEP_KEY }}

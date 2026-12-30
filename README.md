@@ -62,8 +62,31 @@ Przed publikacją otwórz dwa pokoje na różnych urządzeniach, rozegraj quiz i
 Dane z `firebase-config.js` nie są tajne: są widoczne w kodzie każdej strony korzystającej z Firebase. Dostęp do bazy ograniczają reguły.
 
 ### 2. GitHub Pages
-W repo otwórz **Settings → Pages**. W polu **Source** wybierz **Deploy from a branch**, ustaw gałąź **main** i folder **/ (root)**, a potem **Save**.
-Po minucie lub dwóch gra będzie dostępna pod adresem `https://<login>.github.io/<nazwa-repo>/`.
+W repo otwórz **Settings → Pages** i w polu **Source** wybierz **GitHub Actions**. Potem w **Actions → Build and publish site** kliknij **Run workflow**. Od tej pory każda zmiana w `main` publikuje się sama, a na stronę trafia tylko zawartość `dist/`.
+
+Przy ustawieniu **Deploy from a branch** GitHub publikuje całe repozytorium: czytelny kod, testy i narzędzia. To także sposób na szybki powrót do poprzedniego działania.
+
+## Wersja do publikacji
+
+```sh
+npm ci --prefix tools/publikacja
+node tools/publikacja/build.mjs
+node tools/publikacja/sprawdz.mjs
+```
+
+- Pracuj na zwykłych plikach. `dist/` powstaje od nowa przy każdym budowaniu i nie trafia do repozytorium.
+- Kod jest zminifikowany i bez komentarzy. Składnia nie jest nowsza niż w źródle, bo starsze telewizory by jej nie wczytały. Biblioteki innych osób są kopiowane bez zmian.
+- Gra z `dist/` rusza tylko pod adresami z listy `DOMENY` w `tools/publikacja/build.mjs`. Nowy adres dopisz tam i w `tools/publikacja/sprawdz.mjs`. `localhost` jest dozwolony, `127.0.0.1` nie, więc można na nim obejrzeć blokadę.
+- To utrudnia kopiowanie, ale go nie uniemożliwia: przeglądarka zawsze dostaje kod gry.
+- Zasady korzystania i licencje cudzych materiałów są w `LICENSE`. Na stronie to `/licencja.txt`.
+
+### Klucz Firebase tylko dla tej strony
+Kolejność ma znaczenie, bo sprzątanie pokojów korzysta z tego samego klucza co strona.
+
+1. W Google Cloud Console tego projektu otwórz **APIs & Services → Credentials** i utwórz drugi klucz API, ograniczony do **Identity Toolkit API**.
+2. W repo dodaj go w **Settings → Secrets and variables → Actions** jako sekret `WMG_SWEEP_KEY`. Uruchom ręcznie **Clean up expired game rooms** i sprawdź, czy przeszło.
+3. Klucz z `firebase-config.js` ogranicz do stron (**Websites**): `https://www.wielkimixgier.pl/*` i `https://wielkimixgier.pl/*`. Do pracy lokalnej dodaj `http://localhost:*/*`.
+4. Sprawdź grę na telewizorze, przez Chromecast i na telefonie.
 
 ## Chromecast
 W Chrome na komputerze otwórz https://www.wielkimixgier.pl/ i wybierz **Połącz z TV**. Wybierz urządzenie w tej samej sieci. Zeskanuj telefonem kod QR z telewizora. Przycisk **Zakończ Cast** kończy sesję odbiornika.
