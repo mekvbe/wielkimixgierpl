@@ -1304,8 +1304,8 @@ body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;
 /* ===== CZYTANIE W MYŚLACH ===== */
 .gc-mys{background:linear-gradient(165deg,#e45cff,#7b1fd6)}
 body[data-acc="mys"]{--g1:#e45cff;--g2:#7b1fd6}
-.gc-gz{background:linear-gradient(165deg,#ff9a3d,#ff3f8e)}
-body[data-acc="gz"]{--g1:#ff9a3d;--g2:#ff3f8e}
+.gc-gz{background:linear-gradient(165deg,#34343b,#050506)}
+body[data-acc="gz"]{--g1:#ff5364;--g2:#c4142c}
 /* ---- tło dedykowane każdej grze (TV i telefon) ---- */
 body::after{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .8s}
 body[data-bg]::after{opacity:1}
@@ -1358,9 +1358,9 @@ body[data-bg="mys"]::after{background:
   radial-gradient(35% 40% at 18% 25%,rgba(123,31,214,.30),transparent 70%),
   radial-gradient(35% 40% at 85% 75%,rgba(228,92,255,.20),transparent 70%)}
 body[data-bg="gz"]::after{background:
-  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cg opacity='.3'%3E%3Ctext x='40' y='90' font-family='Arial Black,Impact,sans-serif' font-weight='900' font-size='54' fill='%23ff9a3d' opacity='.51' transform='rotate%28-12 40 90%29'%3E___%3C/text%3E%3Ctext x='250' y='70' font-family='Arial Black,Impact,sans-serif' font-weight='900' font-size='74' fill='%23ff3f8e' opacity='.46' transform='rotate%2814 250 70%29'%3E„%3C/text%3E%3Ctext x='300' y='230' font-family='Arial Black,Impact,sans-serif' font-weight='900' font-size='46' fill='%23ff9a3d' opacity='.55' transform='rotate%288 300 230%29'%3E___%3C/text%3E%3Ctext x='90' y='260' font-family='Arial Black,Impact,sans-serif' font-weight='900' font-size='80' fill='%23ff3f8e' opacity='.48' transform='rotate%28-10 90 260%29'%3E”%3C/text%3E%3Ctext x='210' y='380' font-family='Arial Black,Impact,sans-serif' font-weight='900' font-size='50' fill='%23ff9a3d' opacity='.53' transform='rotate%28-6 210 380%29'%3E?!%3C/text%3E%3C/g%3E%3C/svg%3E") 0 0/420px 420px,
-  radial-gradient(60% 55% at 50% 112%,rgba(255,63,142,.28),transparent 70%),
-  radial-gradient(45% 40% at 50% -5%,rgba(255,154,61,.16),transparent 70%)}
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='460' height='460'%3E%3Cg opacity='.16'%3E%3Crect x='50' y='50' width='54' height='76' rx='8' fill='%23ffffff' stroke='%23ffffff' stroke-opacity='.5' stroke-width='2' opacity='.80' transform='rotate%28-14 50 50%29'/%3E%3Crect x='280' y='40' width='54' height='76' rx='8' fill='%23000000' stroke='%23ffffff' stroke-opacity='.5' stroke-width='2' opacity='.95' transform='rotate%2812 280 40%29'/%3E%3Crect x='360' y='230' width='54' height='76' rx='8' fill='%23ffffff' stroke='%23ffffff' stroke-opacity='.5' stroke-width='2' opacity='.75' transform='rotate%2818 360 230%29'/%3E%3Crect x='120' y='250' width='54' height='76' rx='8' fill='%23000000' stroke='%23ffffff' stroke-opacity='.5' stroke-width='2' opacity='.95' transform='rotate%28-9 120 250%29'/%3E%3Crect x='250' y='340' width='54' height='76' rx='8' fill='%23ffffff' stroke='%23ffffff' stroke-opacity='.5' stroke-width='2' opacity='.70' transform='rotate%28-20 250 340%29'/%3E%3C/g%3E%3C/svg%3E") 0 0/460px 460px,
+  radial-gradient(60% 55% at 50% 112%,rgba(196,20,44,.3),transparent 70%),
+  radial-gradient(45% 40% at 50% -5%,rgba(255,255,255,.08),transparent 70%)}
 body[data-bg="targ"]::after{background:
   radial-gradient(circle at 50% 0,rgba(15,111,134,.85) 0,rgba(15,111,134,.85) 2vw,transparent 2.05vw) 0 6vh/8vw 2.2vw repeat-x,
   repeating-linear-gradient(90deg,rgba(15,111,134,.85) 0,rgba(15,111,134,.85) 4vw,rgba(46,230,197,.45) 4vw, rgba(46,230,197,.45) 8vw) left top/100% 6vh no-repeat,
@@ -1844,95 +1844,73 @@ body[data-acc="pm"] .pcard.pm-note.pm-pr2{gap:8px;padding-top:10px}
 .mys-strip .bull{box-shadow:0 0 0 .3vh #fff}
 .mys-strip.anim > div{animation:pop .35s ease-out backwards;animation-delay:calc(var(--d) + var(--t0,0ms))}
 .mys-strip .lbl{background:none;border:0;color:var(--muted);font-size:2.2vh;letter-spacing:.12em;text-transform:uppercase}
-/* ===== GŁUPIE ZDANIA ===== */
-.gz{display:grid;align-content:center;grid-gap:3.2vh;gap:3.2vh;height:100%;min-height:0;padding:0 1vw}
-.gz-line{font-family:var(--body);font-weight:800;font-size:5.6vh;line-height:1.25;text-align:center;text-wrap:balance}
-.gz-line mark{background:none;color:var(--g1);border-bottom:.6vh solid var(--g1);padding:0 .2em}
-.gz-line mark.fill{border:0;color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2));border-radius:1.2vh;padding:.05em .4em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-.gz-round{display:grid;justify-items:center;grid-gap:2vh;gap:2vh;text-align:center}
-.gz-round small{font-size:3vh;font-weight:800;letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
-.gz-round h2{margin:0;font-family:var(--display);font-weight:900;font-size:13vh;line-height:.9;text-transform:uppercase;background:linear-gradient(135deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.gz-round p{margin:0;font-size:3.6vh;font-weight:700;color:#fff;max-width:70vw}
-.gz-q{margin:0;text-align:center;font-size:2.8vh;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--g1)}
-.gz-strip{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:1vh 1.4vw}
-.gz-strip small{font-size:2.4vh;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.gz-strip span{display:flex;align-items:center;gap:.6vw;background:rgba(16,21,38,.85);border-radius:99px;padding:.4vh 1.4vh .4vh .4vh}
-.gz-strip .av{width:4.4vh;height:4.4vh}
-.gz-strip b{font-family:var(--display);font-size:2.8vh;text-transform:uppercase}
-.gz-hs{display:flex;justify-content:center;align-items:center;gap:1.4vw;font-size:3.6vh;font-weight:700}
-.gz-hs .av{width:8vh;height:8vh}
-.gz-hs b{font-family:var(--display);font-size:5vh;text-transform:uppercase}
-.gz-cards{display:grid;grid-template-columns:1fr 1fr;grid-gap:1.6vh 1.4vw;gap:1.6vh 1.4vw}
-.gz-card{position:relative;display:grid;grid-template-columns:auto 1fr;align-items:center;grid-gap:1.2vw;gap:1.2vw;padding:2vh 1.6vw;border-radius:2vh;background:rgba(16,21,38,.88);border:.3vh solid rgba(255,255,255,.1);transition:opacity .4s}
-.gz-card .l,.gz-a .l{display:grid;place-items:center;width:5.6vh;height:5.6vh;border-radius:50%;background:linear-gradient(135deg,var(--g1),var(--g2));font-family:var(--display);font-weight:900;font-size:3.4vh;color:#fff}
-.gz-card b{font-size:3.6vh;line-height:1.15}
-.gz-card.win{border-color:var(--g1);box-shadow:0 0 4vh rgba(255,154,61,.45)}
-.gz-card.dim{opacity:.4}
-.gz-who{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.6vh}
-.gz-who .av{width:4.6vh;height:4.6vh}
-.gz-author{display:flex;justify-content:center;align-items:center;gap:2vw;font-size:4vh;font-weight:700}
-.gz-author .av{width:14vh;height:14vh;animation:winjump .7s ease-in-out infinite alternate}
-.gz-author b{font-family:var(--display);font-size:8vh;text-transform:uppercase}
-.gz-note{margin:0;text-align:center;font-size:3.6vh;font-weight:800;color:var(--amber)}
-.gz-ans{display:grid;grid-gap:1.2vh;gap:1.2vh}
-.gz-ans.two{grid-template-columns:1fr 1fr;column-gap:1.4vw;row-gap:calc(1vh * var(--z,1))}
-.gz-ans.two .gz-a{padding:calc(.8vh * var(--z,1)) 1vw}
-.gz-ans.two .gz-a b{font-size:calc(2.7vh * var(--z,1))}
-.gz-ans.two .gz-a small{font-size:calc(2vh * var(--z,1))}
-.gz-ans.two .l{width:calc(4.4vh * var(--z,1));height:calc(4.4vh * var(--z,1));font-size:calc(2.6vh * var(--z,1))}
-.gz-line.sm{font-size:4.4vh}
-.gz-line mark.fill.b2{background:linear-gradient(135deg,#7c5cff,#2ec5ff)}
-.gz-kzn{font-size:5vh}
-.gz-bars .gz-who{grid-column:auto;flex-wrap:nowrap;overflow:hidden}
-.gz-bars{display:grid;grid-gap:1.2vh;gap:1.2vh;width:min(72vw,120vh);margin:0 auto}
-.gz-bars > div{display:grid;grid-template-columns:6vh auto 1fr 7vh;align-items:center;grid-gap:1.2vw;gap:1.2vw;padding:1vh 1.4vw;border-radius:1.6vh;background:rgba(16,21,38,.85);border:.3vh solid transparent}
-.gz-bars > div.win{border-color:var(--g1);box-shadow:0 0 4vh rgba(255,154,61,.4)}
-.gz-bars > div > .av{width:6vh;height:6vh}
-.gz-bars b{font-family:var(--display);font-size:4vh;text-transform:uppercase}
-.gz-bars .gz-who .av{width:4.2vh;height:4.2vh}
-.gz-bars i{font-style:normal;font-family:var(--display);font-weight:900;font-size:5vh;text-align:right;color:var(--g1)}
-.gz-duel{display:flex;justify-content:center;align-items:center;gap:4vw}
-.gz-duel > div{display:grid;justify-items:center;grid-gap:1vh;gap:1vh;opacity:.75}
-.gz-duel > div.on{opacity:1}
-.gz-duel .av{width:16vh;height:16vh}
-.gz-duel b{font-family:var(--display);font-size:6vh;text-transform:uppercase}
-.gz-duel small{font-size:2.6vh;font-weight:800;color:var(--muted)}
-.gz-duel .vs{font-family:var(--display);font-weight:900;font-size:10vh;color:var(--g1)}
-.gz-ans.duel{grid-template-columns:1fr 1fr;column-gap:1.4vw}
-.gz-ans.duel .gz-a b{font-size:4.6vh}
-.gz-a.truth{border-color:#3ddc84;box-shadow:0 0 4vh rgba(61,220,132,.45)}
-.gz-a.truth small{color:#3ddc84}
-.gz-ans.chain .gz-line{font-size:calc(2.9vh * var(--z,1));text-align:left;line-height:1.5}
-.gz-ans.chain.two .gz-line{font-size:calc(2.3vh * var(--z,1))}
-.gz-ans.chain .gz-a{align-items:start}
-.gz-a{display:grid;grid-template-columns:auto 1fr;align-items:center;grid-column-gap:1.2vw;column-gap:1.2vw;padding:1.2vh 1.4vw;border-radius:1.8vh;background:rgba(16,21,38,.88);border:.3vh solid rgba(255,255,255,.08)}
-.gz-a b{font-size:3.2vh;line-height:1.15;overflow-wrap:anywhere}
-.gz-a small{grid-column:2;font-size:2.3vh;font-weight:800;color:var(--muted)}
-.gz-a small em{font-style:normal;color:var(--g1)}
-.gz-a.win{border-color:var(--g1);box-shadow:0 0 4vh rgba(255,154,61,.4)}
-.gz-score{display:grid;grid-gap:1vh;gap:1vh;width:min(70vw,120vh);margin:0 auto}
-.gz-score > div{display:grid;grid-template-columns:5vh 6vh 1fr auto 9vh;align-items:center;grid-gap:1.2vw;gap:1.2vw;padding:.8vh 1.4vw;border-radius:1.6vh;background:rgba(16,21,38,.85);animation:pop .35s ease-out backwards;animation-delay:calc(var(--k) * 80ms)}
-.gz-score .p{font-family:var(--display);font-size:3.6vh;color:var(--muted);text-align:center}
-.gz-score .av{width:5.4vh;height:5.4vh}
-.gz-score b{font-family:var(--display);font-size:3.6vh;text-transform:uppercase}
-.gz-score em{font-style:normal;font-weight:800;font-size:3vh;color:var(--g1)}
-.gz-score i{font-style:normal;font-family:var(--display);font-weight:900;font-size:4.4vh;text-align:right}
-/* telefon */
-.gz-pcard{display:grid;grid-gap:12px;gap:12px;align-content:start}
+/* ===== KARTY BEZ CENZURY ===== */
+.gz{display:grid;align-content:center;grid-gap:3vh;gap:3vh;height:100%;min-height:0;padding:0 1vw}
+.gz-row{display:flex;justify-content:center;align-items:center;gap:2.4vw}
+.gz-bk,.gz-wh{box-sizing:border-box;border-radius:2.4vh;font-family:var(--body);font-weight:800;line-height:1.22;overflow-wrap:anywhere}
+.gz-bk{flex:none;display:flex;flex-direction:column;justify-content:space-between;width:44vh;min-height:52vh;padding:3.4vh 3vh 2.4vh;background:#050506;color:#fff;border:.35vh solid #ffffff38;box-shadow:0 2vh 5vh #000a}
+.gz-bk p{margin:0;font-size:3.9vh}
+.gz-bk small{margin-top:2vh;font-size:1.9vh;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#ffffff8c}
+.gz-bk mark{background:none;color:inherit;border-bottom:.45vh solid #fff;padding:0 2.6em 0 0}
+.gz-bk mark.fill{padding:0 .1em;color:var(--g1);border-color:var(--g1)}
+.gz-wh{position:relative;background:#fdfdfb;color:#0b0b0d;box-shadow:0 1.4vh 3.6vh #0009}
+.gz-wh p{margin:0}
+.gz-row.big > *{max-width:28vw}
+.gz-row.big .gz-wh{flex:none;width:44vh;min-height:52vh;padding:3.4vh 3vh;font-size:4.4vh}
+.gz .pop{animation:pop .35s ease-out backwards}
+.gz-grid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-gap:calc(1.8vh * var(--z,1));gap:calc(1.8vh * var(--z,1))}
+.gz-grid.many{grid-template-columns:repeat(4,1fr)}
+.gz-grid .gz-wh{min-height:calc(20vh * var(--z,1));padding:calc(2vh * var(--z,1)) calc(2vh * var(--z,1)) calc(5vh * var(--z,1));border-radius:1.6vh;font-size:calc(2.9vh * var(--z,1))}
+.gz-grid .gz-wh p + p{margin-top:.5em;padding-top:.5em;border-top:.25vh solid #0b0b0d2e}
+.gz-wh .l{position:absolute;right:calc(1.6vh * var(--z,1));bottom:calc(1.2vh * var(--z,1));font-family:var(--display);font-weight:900;font-size:calc(3vh * var(--z,1));color:var(--g2)}
+.gz-seats{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-gap:2vh 1.6vw;gap:2vh 1.6vw}
+.gz-seats > div{display:flex;align-items:center;gap:1.2vw;min-width:0;opacity:.55}
+.gz-seats > div.on{opacity:1}
+.gz-seats > div > div{display:grid;grid-template-columns:auto 1fr;align-items:center;grid-column-gap:.7vw;column-gap:.7vw;min-width:0}
+.gz-seats .av{width:5vh;height:5vh}
+.gz-seats b{font-family:var(--display);font-size:2.9vh;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gz-seats small{grid-column:1/-1;font-size:2vh;font-weight:700;color:var(--muted)}
+.gz-back{flex:none;width:8.4vh;height:11.4vh;border-radius:1.1vh;border:.3vh dashed #ffffff59}
+.gz-seats .on .gz-back{border:0;background:#fdfdfb;box-shadow:inset 0 0 0 .8vh #fdfdfb,inset 0 0 0 1.1vh #0b0b0d2e;animation:pop .35s ease-out backwards}
+.gz-pile{display:flex;justify-content:center;align-items:center;gap:.8vw}
+.gz-pile i{width:3vh;height:4.2vh;border-radius:.5vh;background:#ffffff33}
+.gz-pile i.on{background:#fdfdfb}
+.gz-pile small{margin-left:1vw;font-size:2.6vh;font-weight:800;color:var(--muted)}
+.gz-note{margin:0;text-align:center;font-size:3.2vh;font-weight:800;color:var(--amber)}
+.gz-judge{display:grid;justify-items:center;grid-gap:1.4vh;gap:1.4vh;text-align:center}
+.gz-judge .av{width:26vh;height:26vh}
+.gz-judge small{font-size:3vh;font-weight:800;letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
+.gz-judge h2{margin:0;font-family:var(--display);font-weight:900;font-size:11vh;line-height:1;text-transform:uppercase;color:#fff}
+.gz-winner{display:grid;justify-items:center;grid-gap:2.4vh;gap:2.4vh}
+.gz-winner .gz-bk{width:calc(56vh * var(--z,1));min-height:calc(48vh * var(--z,1))}
+.gz-winner .gz-bk p{font-size:calc(4.6vh * var(--z,1))}
+.gz-row.multi .gz-bk{width:calc(40vh * var(--z,1))}
+.gz-row.multi .gz-bk p{font-size:calc(3.4vh * var(--z,1))}
+.gz-who{display:flex;align-items:center;gap:1.2vw}
+.gz-who .av{width:11vh;height:11vh}
+.gz-who b{font-family:var(--display);font-size:6vh;text-transform:uppercase;color:#fff}
+#phoneRoot>.gz-pcard,.gz-pcard{display:flex;flex-direction:column;gap:12px}
+.gz-pcard>*{flex:none}
+.gz-pcard .hint{margin:0}
 .gz-phead{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .gz-phead small{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--g1)}
-.gz-pline{margin:0;font-size:21px;font-weight:800;line-height:1.3}
-.gz-pline mark{background:none;color:var(--g1);border-bottom:3px solid var(--g1);padding:0 .15em}
-.gz-pcard textarea{width:100%;box-sizing:border-box;resize:none;font:inherit;font-size:18px;font-weight:700;padding:12px 14px;border-radius:14px;border:2px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:inherit}
-.gz-pcard textarea:focus{outline:none;border-color:var(--g1)}
-.gz-own{margin:0;font-weight:800;color:var(--g1)}
-.gz-btns{display:grid;grid-template-columns:1fr 1fr;grid-gap:8px;gap:8px}
-.gz-btns.one{grid-template-columns:1fr}
-.gz-b{display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 12px;border-radius:14px;border:2px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:inherit;font:inherit;font-size:16px;font-weight:700;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.gz-b .av{width:34px;height:34px}
-.gz-b .l{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--g1),var(--g2));font-weight:900;color:#fff}
-.gz-b.on{border-color:var(--g1);background:rgba(255,154,61,.16);box-shadow:0 0 0 3px rgba(255,154,61,.22)}
-.gz-b:disabled{opacity:.45;cursor:default}
+.gz-pcard .gz-bk{width:100%;min-height:0;padding:16px;border-width:2px;border-radius:14px;box-shadow:none}
+.gz-pcard .gz-bk p{font-size:20px}
+.gz-pcard .gz-bk small{margin-top:12px;font-size:11px}
+.gz-pcard .gz-bk mark{border-bottom-width:3px}
+.gz-hand{display:grid;grid-template-columns:1fr 1fr;grid-gap:8px;gap:8px}
+.gz-hand.one{grid-template-columns:1fr}
+.gz-c{position:relative;display:flex;align-items:flex-start;gap:10px;min-height:92px;min-width:0;padding:12px 12px 36px;border:0;border-radius:12px;background:#fdfdfb;color:#0b0b0d;font:inherit;font-size:15px;font-weight:800;line-height:1.25;text-align:left;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.gz-c.wide{align-items:center;min-height:56px;padding:12px 44px 12px 12px}
+.gz-c .l{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#0b0b0d;color:#fff;font-weight:900}
+.gz-c i{position:absolute;right:8px;bottom:8px;display:none;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--g2);color:#fff;font-style:normal;font-weight:900}
+.gz-c.wide i{top:50%;bottom:auto;margin-top:-13px}
+.gz-c.on{box-shadow:0 0 0 4px var(--g1)}
+.gz-c.on i{display:grid}
+.gz-c:disabled{opacity:.45;cursor:default}
+#phoneRoot>.gz-pcard>.btn.gz-go:last-child,#hostMain .gz-pcard>.btn.gz-go{position:-webkit-sticky;position:sticky;bottom:8px;z-index:2}
+.gz-pcard>.btn.gz-go:disabled{opacity:1;background:#34343c;color:#d6d6de;box-shadow:0 0 0 1px #ffffff2e}
+.gz-sw{font-size:14px}
 /* telefon */
 .pdial{user-select:none;-webkit-user-select:none;position:relative;width:100%;max-width:min(100%,calc(30dvh * 1000 / 540));margin:0 auto;aspect-ratio:1000/540;touch-action:none}
 .pdial > svg{width:100%;height:100%;display:block;overflow:visible}
@@ -5005,11 +4983,12 @@ function fmDrawPhone(root,g,i){
     modes: ["Każdy na siebie"]
   }, {
     id: "gz",
-    name: "Głupie zdania",
+    name: "Karty bez cenzury",
     av: 15,
-    desc: "Dokańczacie na telefonach zdania z luką. Potem zgadujecie, kto co napisał, szukacie prawdy wśród kłamstw i głosujecie na najlepsze odpowiedzi.",
-    meta: "3-12 graczy · każdy na siebie",
-    tag: "Dokończ zdanie",
+    desc: "Sędzia odkrywa czarną kartę, a reszta zagrywa z telefonu najgorszą białą, jaką ma na ręce. Najlepsza zgarnia punkt. Wulgarnie i tylko dla dorosłych.",
+    meta: "3-12 graczy · każdy na siebie · 18+",
+    adult: true,
+    tag: "Tylko dla dorosłych",
     badge: "3-12",
     bg: "___",
     min: 3,
@@ -5116,7 +5095,7 @@ function fmDrawPhone(root,g,i){
     quizSolo: ["Każdy gra na siebie, odpowiada w telefonie", "Co 3 pytania głosujecie na kategorię", "Im szybciej, tym więcej punktów", "Przy liczbach wygrywa najbliższy"],
     kzn: ["Czytamy pytanie", "Odliczanie 3, 2, 1", "Wszyscy naraz wskazują palcem", "Zbieramy tytuły"],
     mys: ["Telepata widzi ukrytą liczbę", "Daje przykład pasujący do skali", "Reszta celuje na tarczy 0-100", "Odległość = punkty, najmniej wygrywa"],
-    gz: ["Na TV zdanie z luką, dokańczasz je w telefonie", "Zgadujesz autorów, cudze wybory i prawdę", "Piszesz w parach i w pojedynkach", "Punkty za trafienia, oszukanych i głosy"],
+    gz: ["Każdy trzyma w telefonie 10 białych kart", "Do czarnej karty na TV zagrywasz najśmieszniejszą białą", "Sędzia czyta je na głos i wybiera najlepszą", "Sędzia zmienia się co rundę"],
     pm: ["Litera i kategorie losowane razem", "Wpisujesz hasła w telefonie", "Gra sprawdza, Wy rozstrzygacie", "Unikat 10 · powtórka 5 · jedyny 15"],
     cu: ["Obrazek odsłania się z każdą sekundą", "Znasz? Wciśnij ZNAM! w telefonie", "Prowadzący zalicza i daje punkty", "Co rundę może wpaść plot twist"],
     sz: ["Wszyscy szukacie sera, ale jest wśród Was koci agent", "Role i karty widać tylko na telefonach", "Klasyczny: budujcie rury kartami", "Chaos: jedźcie razem po ser"],
@@ -9506,7 +9485,7 @@ Impreza | drętwa | legendarna`
       return h("article", {class: "gov-item"},
         gameIcon(g),
         h("div", {},
-          h("h4", {}, g.name, g.beta ? h("span", {class: "gov-beta", text: "BETA"}) : null),
+          h("h4", {}, g.name, g.beta || g.adult ? h("span", {class: "gov-beta", text: g.adult ? "18+" : "BETA"}) : null),
           h("span", {class: "gov-tag", text: g.tag})),
         h("p", {text: g.desc}),
         h("div", {class: "gov-meta"}, details.map(label => h("span", {text: label}))));
@@ -9586,16 +9565,11 @@ Impreza | drętwa | legendarna`
       gt: 30
     },
     gz: {
-      who: true,
-      pick: true,
-      liar: true,
-      kzn: true,
-      chain: true,
-      duel: true,
-      best: true,
-      per: 1,
+      goal: 5,
       rt: 60,
-      adult: false
+      all: false,
+      rando: false,
+      swap: true
     },
     pm: {
       mix: "roz",
@@ -9736,7 +9710,11 @@ Impreza | drętwa | legendarna`
     lastT = Date.now();
 
     _S.cfg = withDefaults(_S.cfg, DEF_CFG);
-    if (!_S.gz) _S.gz = {phase: "setup"};
+    // zapis z „Głupich zdań” (poprzednia gra pod tym id) nie pasuje do kart
+    if (!_S.gz || _S.gz.phase !== "setup" && !_S.gz.hands) {
+      if (_S.gz && _S.app === "gz") _S.app = "menu";
+      _S.gz = {phase: "setup"};
+    }
     if (_S.app !== "menu" && gameLocked(_S.app)) {
       _S.app = "menu";
       _S.cfgOpen = false;
@@ -9999,7 +9977,7 @@ Impreza | drętwa | legendarna`
     if (app === "gz") {
       var gzPh = _S.gz.phase;
       if (GZ_ACT.includes(gzPh)) return [B, .55];
-      if (gzPh === "reveal" || gzPh === "score") return [B, .35];
+      if (gzPh === "win") return [B, .35];
       return ["theme", gzPh === "final" ? .45 : 1];
     }
     if (app === "mys") {
@@ -10022,7 +10000,7 @@ Impreza | drętwa | legendarna`
     if (_S.app === "quiz" && _S.quiz.phase === "vote") return [Math.round(Math.max(0, _S.quiz.vt)), true, "v" + _S.quiz.rd];
     if (_S.app === "cu" && _S.cu.phase === "run") return [Math.round(_S.cu.t), !!_S.cu.run, "c" + _S.cu.ri];
     if (_S.app === "pm" && (_S.pm.phase === "write" && _S.pm.run || _S.pm.phase === "review" && _S.pm.vt && _S.pm.run)) return [Math.round(_S.pm.t), true, "p" + _S.pm.r + _S.pm.phase + (_S.pm.c || 0)];
-    if (_S.app === "gz" && _S.gz.run && GZ_ACT.includes(_S.gz.phase)) return [Math.round(_S.gz.t), true, "z" + _S.gz.rid];
+    if (_S.app === "gz" && _S.gz.run && GZ_CLOCK.includes(_S.gz.phase)) return [Math.round(_S.gz.t), true, "z" + _S.gz.rid];
     if (_S.app === "mys" && (_S.mys.phase === "hint" || _S.mys.phase === "guess") && _S.mys.run) return [Math.round(_S.mys.t), true, "m" + _S.mys.r + _S.mys.phase];
     return null;
   }
@@ -11253,7 +11231,7 @@ Impreza | drętwa | legendarna`
         h("b", {text:g.name}),
         h("div", {class:"gc-pills"},
           h("span", {class:"gc-badge", text:g.min+"-"+g.max+" graczy"}),
-          g.beta ? h("span", {class:"gc-beta",text:"Beta"}) : null))),
+          g.beta || g.adult ? h("span", {class:"gc-beta",text:g.adult ? "18+" : "Beta"}) : null))),
       avEl(g.av, "gc-av"));
   }
   // Ikona na liście gier. Szczury mają własną zamiast awatara gracza.
@@ -11397,8 +11375,7 @@ Impreza | drętwa | legendarna`
     if (id === "kzn") return [`pakiet: ${packName(C.kzn, c.pack)}`, `${c.count} ${plural(c.count, "pytanie", "pytania", "pytań")}`];
     if (id === "mys") return [`karty: ${c.pack === "all" ? "mieszane" : packName(C.mys, c.pack).split(" (")[0].toLowerCase()}`, `każdy telepatą ${c.mult}×`, `podpowiedź: ${c.ht ? c.ht + " s" : "bez limitu"}`, `odpowiedź: ${c.gt ? c.gt + " s" : "bez limitu"}`];
     if (id === "gz") {
-      var gzn = GZ_ORDER.filter(m => c[m]).length;
-      return [`${gzn} ${plural(gzn, "runda", "rundy", "rund")}`, `${c.per} ${plural(c.per, "zdanie", "zdania", "zdań")} na rundę`, `${c.rt} s na pisanie`, c.adult ? "talia 18+" : "bez treści 18+"];
+      return [`gra do ${c.goal} pkt`, `${c.rt} s na zagranie`, c.all ? "głosują wszyscy" : "wybiera sędzia", "18+"];
     }
     if (id === "pm") {
       var pmn = pmMode() === "wl" && c.fix ? ((c.sel || []).length || c.n) : c.n;
@@ -12061,17 +12038,15 @@ Impreza | drętwa | legendarna`
           changed();
         }
       })));
-      notes.push("Rundy lecą po kolei. Każdy etap ma limit czasu i kończy się wcześniej, gdy wszyscy odpowiedzą.",
-        "Trafienie autora, wyboru lub większości to 1 pkt. Znaleziona prawda to 2 pkt, a każda oszukana osoba daje 1 pkt autorowi kłamstwa. Głos to 1 pkt, a najlepsza odpowiedź dostaje jeszcze 2 pkt.");
-      groups.push(sgroup("Rundy", null, ...GZ_ORDER.map(m => srow(GZ_ROUNDS[m], toggleSw("gz_" + m, cfg[m], v => {
-        cfg[m] = v;
-        changed();
-      }), GZ_SUB[m]))), sgroup("Rozgrywka", null, h("div", {class: "sgroup-pad"},
-        h("small", {class: "hint", text: "Zdania w każdej rundzie"}), segG("per", [[1, "1"], [2, "2"], [3, "3"], [4, "4"]]),
-        h("small", {class: "hint", text: "Czas na pisanie"}), segG("rt", [[45, "45 s"], [60, "60 s"], [90, "90 s"]])),
-        srow("Talia 18+", toggleSw("gzAdult", cfg.adult, v => cfg.adult = v), "zdania i odpowiedzi bez cenzury")));
+      notes.push("Każdy ma 10 białych kart. Do niektórych czarnych zagrywa się dwie, w kolejności zaznaczenia. Po rundzie ręka uzupełnia się do 10.",
+        "Gdy sędzia nie wybierze na czas albo straci telefon, decyduje głosowanie wszystkich.");
+      groups.push(sgroup("Rozgrywka", null, h("div", {class: "sgroup-pad"},
+        h("small", {class: "hint", text: "Gra do ilu czarnych kart"}), segG("goal", [[3, "3"], [5, "5"], [7, "7"], [10, "10"]]),
+        h("small", {class: "hint", text: "Czas na zagranie"}), segG("rt", [[45, "45 s"], [60, "60 s"], [90, "90 s"]]),
+        h("small", {class: "hint", text: "Kto wybiera najlepszą kartę"}), segG("all", [[false, "Sędzia"], [true, "Wszyscy"]]))),
+      sgroup("Zasady domowe", null, srow("Ślepy los", toggleSw("gzRando", cfg.rando, v => cfg.rando = v), "co rundę gra też losowa karta ze stosu"),
+        srow("Wymiana ręki", toggleSw("gzSwap", cfg.swap, v => cfg.swap = v), "raz na rundę 10 nowych kart za 1 punkt")));
       if (n < 3) err = "Potrzeba co najmniej 3 graczy.";
-      else if (!GZ_ORDER.some(m => cfg[m])) err = "Włącz co najmniej jedną rundę.";
     } else if (id === "pm") {
       var segP = (key, opts) => h("div", {
         class: "seg wide",
@@ -18805,494 +18780,329 @@ Impreza | drętwa | legendarna`
   pmLoadConf();
 
   /* =====================================================================
-     GŁUPIE ZDANIA - zdania z luką, 7 rodzajów rund (każdą można wyłączyć):
-     • who   „Kto to napisał?”      - każdy dokańcza, potem zgadujemy autora każdej odpowiedzi,
-     • pick  „Co wybrał(a)?”        - osoba na gorącym krześle wybiera po cichu kartę, reszta zgaduje,
-     • liar  „Kłamczuch”            - zdanie z prawdziwym zakończeniem; każdy zmyśla, wszyscy szukają prawdy,
-     • kzn   „Na kogo pasuje?”      - pytanie „Kto z nas…?”, każdy wskazuje osobę,
-     • chain „Dwa w jednym”         - zdanie z 2 lukami: każdy pisze początek, ktoś inny dokańcza drugą lukę,
-     • duel  „Pojedynek”            - dwie osoby dokańczają to samo zdanie, reszta głosuje,
-     • best  „Najlepsze dokończenie” - każdy pisze, wszyscy głosują (nie na swoje).
-     Treści: gz/glupie-zdania.json (talia 18+ w kluczach z końcówką 18).
+     KARTY BEZ CENZURY (18+) - czarna karta z pytaniem, białe karty z ręki
+     Rundę prowadzi sędzia (rola przechodzi po kolei): odkrywa karty i wybiera
+     najlepszą. Ręce idą do telefonów prywatnie, nigdy we wspólnym stanie gry.
+     Treści: gz/karty.json. Id gry to nadal „gz”.
      ===================================================================== */
-  const GZ_DEF = {zdania:["Na mojej stypie ma lecieć ___.", "Najlepszy sposób na kaca to ___.", "Moja tajna supermoc to ___.", "Nie ma imprezy bez ___."],
-    odpowiedzi:["disco polo w wersji symfonicznej", "teściowa w kapciach", "kiszony ogórek w kieszeni", "kebab o czwartej rano", "foliowa czapka", "kot sąsiada"],
-    prawda:[{z:"Ośmiornica ma aż ___.", p:"trzy serca"}, {z:"Narodowym zwierzęciem Szkocji jest ___.", p:"jednorożec"}],
-    ktoZNas:["Kto z nas pierwszy zaśnie na weselu?", "Kto z nas najczęściej się spóźnia?"],
-    dwa:["Mój plan na weekend: najpierw ___, a potem ___.", "W lodówce znalazłem ___ obok ___."],
-    zdania18:[], odpowiedzi18:[], prawda18:[], ktoZNas18:[], dwa18:[]};
+  const GZ_DEF = {czarne:["Co rozjebało mi weekend?", "Sekret udanego związku? ___.", "Na moim nagrobku będzie napisane: „___”.", "Oczekiwania: ___. Rzeczywistość: ___."],
+    biale:["goły dziadek w sandałach", "wściekły bóbr z zasadami", "wielkie nic", "komornik z poczuciem humoru", "zimna deska", "kac moralny do środy", "teściowa w kapciach", "jebany gołąb"]};
   let GZC = GZ_DEF;
   function gzLoadConf(){
     try {
-      fetch("gz/glupie-zdania.json", {cache:"no-store"}).then(r => r.ok ? r.json() : null).then(j => {
+      fetch("gz/karty.json", {cache:"no-store"}).then(r => r.ok ? r.json() : null).then(j => {
         if (!j || typeof j !== "object") return;
-        const txt = x => String(x == null ? "" : x).replace(/\s+/g, " ").trim().slice(0, 140);
-        const arr = (a, blanks) => Array.isArray(a) ? [...new Set(a.map(txt).filter(x => x && (blanks == null || x.split("___").length === blanks + 1)))] : [];
-        const facts = a => Array.isArray(a) ? a.filter(x => x && typeof x === "object").map(x => ({z:txt(x.z), p:txt(x.p).slice(0, 70)})).filter(x => x.p && x.z.split("___").length === 2) : [];
-        const or = (a, d, min) => a.length >= (min || 1) ? a : d;
-        GZC = {zdania:or(arr(j.zdania, 1), GZ_DEF.zdania), odpowiedzi:or(arr(j.odpowiedzi), GZ_DEF.odpowiedzi, 4), prawda:or(facts(j.prawda), GZ_DEF.prawda),
-          ktoZNas:or(arr(j.ktoZNas, 0), GZ_DEF.ktoZNas), dwa:or(arr(j.dwa, 2), GZ_DEF.dwa),
-          zdania18:arr(j.zdania18, 1), odpowiedzi18:arr(j.odpowiedzi18), prawda18:facts(j.prawda18), ktoZNas18:arr(j.ktoZNas18, 0), dwa18:arr(j.dwa18, 2)};
+        const arr = (a, max) => Array.isArray(a) ? [...new Set(a.map(x => String(x == null ? "" : x).replace(/\s+/g, " ").trim().slice(0, max)).filter(Boolean))] : [];
+        const czarne = arr(j.czarne, 140).filter(x => x.split("___").length <= 3), biale = arr(j.biale, 80).filter(x => !x.includes("___"));
+        if (czarne.length && biale.length >= 200) GZC = {czarne, biale};   // 12 graczy trzyma na rękach 120 kart
       }).catch(() => {});
     } catch(e){}
   }
-  const GZ_ORDER = ["who", "pick", "liar", "kzn", "chain", "duel", "best"];
-  const GZ_ROUNDS = {who:"Kto to napisał?", pick:"Co wybrał(a)?", liar:"Kłamczuch", kzn:"Na kogo pasuje?", chain:"Dwa w jednym", duel:"Pojedynek", best:"Najlepsze dokończenie"};
-  const GZ_HOW = {who:"Każdy dokańcza zdanie. Potem zgadujecie, kto co napisał.", pick:"Jedna osoba po cichu wybiera kartę. Zgadnijcie którą!",
-    liar:"Jedno zakończenie jest prawdziwe. Wymyśl wiarygodne kłamstwo i znajdź prawdę.", kzn:"Pytanie o was. Każdy wskazuje osobę - trafiasz w większość, masz punkt.",
-    chain:"Piszesz początek, ktoś inny dokańcza drugą lukę. Potem głosujemy.", duel:"Dwie osoby, jedno zdanie. Reszta wybiera lepszą wersję.",
-    best:"Każdy dokańcza zdanie. Głosujecie na najlepsze."};
-  const GZ_SUB = {who:"każdy pisze, reszta zgaduje autora", pick:"jedna osoba wybiera kartę, reszta zgaduje", liar:"prawdziwa ciekawostka wśród kłamstw",
-    kzn:"„Kto z nas…?” - wskazujecie osoby", chain:"początek piszesz ty, koniec ktoś inny", duel:"dwie osoby, reszta głosuje", best:"głosowanie na najlepsze"};
-  const GZ_MAXLEN = 70, GZ_CHAINLEN = 50, GZ_ROUND_MS = 4200, GZ_GUESS_MS = 20000, GZ_PICK_MS = 25000, GZ_VOTE_MS = 30000;
-  const GZ_ACT = ["write", "write2", "guess", "pick", "point", "vote"];
-  const gzKey = () => { const z = _S.gz; return z.key + ":" + z.ri + ":" + z.pi + ":" + z.phase + ":" + (z.gi || 0); };
-  const gzDeck = kind => [...GZC[kind], ...(_S.cfg.gz.adult ? GZC[kind + "18"] || [] : [])];
-  function gzDraw(kind, used){
-    const all = gzDeck(kind), id = x => typeof x === "string" ? x : x.z, fresh = all.filter(x => !used.includes(id(x))), pool = fresh.length ? fresh : all;
-    const x = pool[Math.floor(Math.random() * pool.length)]; used.push(id(x)); return x;
+  const GZ_HAND = 10, GZ_ROUND_MS = 4000, GZ_READ_MS = 20000, GZ_AUTO_MS = 5000, GZ_JUDGE_MS = 60000, GZ_VOTE_MS = 40000, GZ_WIN_MS = 9000;
+  const GZ_ACT = ["play", "read", "judge", "vote"], GZ_CLOCK = ["play", "judge", "vote"];
+  const gzKey = () => { const z = _S.gz; return z.key + ":" + z.rn + ":" + z.phase + ":" + z.sh; };
+  const gzGaps = b => Math.max(1, String(b || "").split("___").length - 1);   // pytanie bez luki: jedna biała karta
+  const gzId = s => { let x = 5381; for (let i = 0; i < s.length; i++) x = (x * 33 + s.charCodeAt(i)) >>> 0; return x.toString(36); };
+  // karta ze stosu; gdy stos się skończy, wtasowujemy odrzucone (bez tych, które ktoś trzyma)
+  function gzDraw(kind){
+    const z = _S.gz, all = GZC[kind], u = kind === "czarne" ? "ub" : "uw";
+    let pool = all.filter(x => !z[u].includes(gzId(x)));
+    if (!pool.length){
+      const held = kind === "biale" ? Object.keys(z.hands).reduce((a, i) => a.concat(z.hands[i]), []) : [z.black];
+      z[u] = held.map(gzId); pool = all.filter(x => !z[u].includes(gzId(x))); if (!pool.length) pool = all;
+    }
+    const x = pool[Math.floor(Math.random() * pool.length)]; z[u].push(gzId(x)); return x;
   }
+  function gzDeal(){ const z = _S.gz; _S.roster.forEach((_, i) => { const h = z.hands[i] = z.hands[i] || []; while (h.length < GZ_HAND) h.push(gzDraw("biale")); }); }
   function gzBoard(){ const p = (_S.gz && _S.gz.pts) || {}; return _S.roster.map((_, i) => [i, p[i] || 0]).sort((a, b) => b[1] - a[1] || a[0] - b[0]); }
-  const gzAdd = (i, n) => { const z = _S.gz; if (!_S.roster[i] || !n) return; z.pts[i] = (z.pts[i] || 0) + n; z.gain[i] = (z.gain[i] || 0) + n; };
+  const gzLive = () => [...phoneIdxSet()].filter(i => _S.roster[i]);
   function gzStart(){
     const c = _S.cfg.gz, n = _S.roster.length;
     if (n < 3 || n > SOLO_MAX) return;
-    const R = GZ_ORDER.filter(m => c[m]); if (!R.length) return;
-    _S.gz = {phase:"round", key:Math.random().toString(36).slice(2, 7), R, ri:0, pi:0, per:Math.max(1, Math.min(5, int(c.per, 1))), pts:{}, gain:{}, used:[], usedO:[], dc:{}, rid:0, t:GZ_ROUND_MS, run:true};
-    gzPrompt(); newBattle(); cue("gamestart"); changed();
+    _S.gz = {phase:"round", key:Math.random().toString(36).slice(2, 7), rn:0, jd:-1, sh:0, goal:Math.max(1, Math.min(15, int(c.goal, 5))), all:!!c.all,
+      hands:{}, plays:{}, order:[], vote:{}, sw:{}, pts:{}, gain:{}, ub:[], uw:[], black:"", res:null, rid:0, t:GZ_ROUND_MS, run:true};
+    gzNewRound(); newBattle(); cue("gamestart"); changed();
   }
-  // nowe zdanie w bieżącej rundzie
-  function gzPrompt(){
-    const z = _S.gz, mode = z.R[z.ri];
-    Object.assign(z, {mode, ans:{}, ans2:{}, pass:{}, g:{}, gi:0, order:[], vote:{}, res:null, gain:{}, truth:"", tr:{}, du:null});
-    if (mode === "liar"){ const f = gzDraw("prawda", z.used); z.prompt = f.z; z.truth = f.p; }
-    else if (mode === "kzn") z.prompt = gzDraw("ktoZNas", z.used);
-    else if (mode === "chain") z.prompt = gzDraw("dwa", z.used);
-    else z.prompt = gzDraw("zdania", z.used);
-    if (mode === "pick"){   // gorące krzesło: po kolei każdy gracz
-      z.hsN = z.hsN == null ? Math.floor(Math.random() * _S.roster.length) : z.hsN + 1;
-      z.hs = z.hsN % _S.roster.length; z.cards = []; for (let k = 0; k < 4; k++) z.cards.push(gzDraw("odpowiedzi", z.usedO)); z.choice = -1;
+  function gzNewRound(){
+    const z = _S.gz, n = _S.roster.length;
+    z.rn++; z.sh = 0; z.plays = {}; z.order = []; z.vote = {}; z.sw = {}; z.gain = {}; z.res = null; z.late = false; z.idle = false;
+    if (z.all) z.jd = -1;
+    else {   // następna osoba po kolei; kto stracił telefon, tego pomijamy
+      const live = gzLive(); let j = z.jd < 0 ? Math.floor(Math.random() * n) : (z.jd + 1) % n;
+      for (let k = 0; k < n && live.length && !live.includes(j); k++) j = (j + 1) % n;
+      z.jd = j;
     }
-    if (mode === "duel"){   // pojedynek: najpierw ci, którzy jeszcze nie walczyli
-      const live = [...phoneIdxSet()].filter(i => _S.roster[i]), pool = live.length >= 2 ? live : _S.roster.map((_, i) => i);
-      const c = shuffle(pool).sort((a, b) => (z.dc[a] || 0) - (z.dc[b] || 0)); z.du = [c[0], c[1]]; z.du.forEach(i => z.dc[i] = (z.dc[i] || 0) + 1);
-    }
+    z.black = gzDraw("czarne"); gzDeal();
   }
   function gzPhase(ph, ms){ const z = _S.gz; z.phase = ph; z.t = ms; z.run = true; z.rid++; changed(); }
-  function gzBegin(){
+  // koniec zagrywania: zagrane karty schodzą z rąk i trafiają na stół w losowej kolejności
+  function gzEndPlay(){
+    const z = _S.gz, who = Object.keys(z.plays).map(Number).filter(i => _S.roster[i]);
+    who.forEach(i => { z.hands[i] = z.hands[i].filter(c => !z.plays[i].includes(c)); });
+    if (!who.length){ z.res = {win:[]}; gzPhase("win", 5000); return; }
+    if (_S.cfg.gz.rando){ z.plays[-1] = []; for (let k = 0; k < gzGaps(z.black); k++) z.plays[-1].push(gzDraw("biale")); who.push(-1); }
+    z.order = shuffle(who); z.sh = 1; cue("ok"); gzPhase("read", gzReadMs());
+  }
+  const gzReadMs = () => _S.gz.jd < 0 || _S.gz.idle || !gzLive().includes(_S.gz.jd) ? GZ_AUTO_MS : GZ_READ_MS;
+  function gzNextCard(){
     const z = _S.gz;
-    if (z.mode === "pick") gzPhase("pick", GZ_PICK_MS);
-    else if (z.mode === "kzn") gzPhase("point", GZ_PICK_MS);
-    else { gzPhase("write", _S.cfg.gz.rt * 1000); cue("start"); }
+    if (z.sh < z.order.length){ z.sh++; cue("ok"); gzPhase("read", gzReadMs()); return; }
+    if (z.jd >= 0 && gzLive().includes(z.jd)) gzPhase("judge", GZ_JUDGE_MS); else { z.late = z.jd >= 0; gzPhase("vote", GZ_VOTE_MS); }
   }
-  const gzAuthors = () => Object.keys(_S.gz.ans).map(Number).filter(i => _S.roster[i] && _S.gz.ans[i]);
-  function gzEndWrite(){
-    const z = _S.gz, au = gzAuthors();
-    if (z.mode === "duel"){
-      const [a, b] = z.du, wa = !!z.ans[a], wb = !!z.ans[b];
-      if (!wa && !wb){ gzNextPrompt(); return; }
-      if (!wa || !wb){ z.vote = {}; gzReveal(); return; }   // walkower
-      z.order = [a, b]; z.vote = {}; cue("ok"); gzPhase("vote", GZ_VOTE_MS); return;
-    }
-    if (au.length < 2){ gzNextPrompt(); return; }   // za mało odpowiedzi - następne zdanie
-    z.g = {}; z.vote = {}; cue("ok");
-    if (z.mode === "who"){ z.order = shuffle(au); z.gi = 0; gzPhase("guess", GZ_GUESS_MS); }
-    else if (z.mode === "liar"){ z.order = shuffle([...au, -1]); gzPhase("vote", GZ_VOTE_MS); }
-    else if (z.mode === "chain"){   // każdy początek trafia do następnej osoby w losowym kółku
-      const ring = shuffle(au); z.pass = {}; ring.forEach((g, k) => { z.pass[ring[(k + 1) % ring.length]] = g; });
-      gzPhase("write2", _S.cfg.gz.rt * 1000);
-    }
-    else { z.order = shuffle(au); gzPhase("vote", GZ_VOTE_MS); }
+  function gzWin(win){
+    const z = _S.gz; z.res = {win};
+    win.forEach(j => { const a = z.order[j]; if (a >= 0 && _S.roster[a]){ z.pts[a] = (z.pts[a] || 0) + 1; z.gain[a] = 1; } });
+    cue("duelwin"); gzPhase("win", GZ_WIN_MS);
   }
-  function gzEndWrite2(){
-    const z = _S.gz, rec = Object.keys(z.ans2).map(Number).filter(r => z.pass[r] != null && z.ans2[r]);
-    if (rec.length < 2){ gzNextPrompt(); return; }
-    z.order = shuffle(rec); z.vote = {}; cue("ok"); gzPhase("vote", GZ_VOTE_MS);
+  function gzCountVotes(){
+    const z = _S.gz, v = {}; Object.keys(z.vote).forEach(k => { v[z.vote[k]] = (v[z.vote[k]] || 0) + 1; });
+    const top = Math.max(0, ...Object.keys(v).map(j => v[j]));
+    gzWin(top ? z.order.map((_, j) => j).filter(j => v[j] === top) : []);
   }
-  const gzVotesOn = () => { const z = _S.gz, v = {}; Object.keys(z.vote).forEach(k => { const j = z.vote[k]; v[j] = (v[j] || 0) + 1; }); return v; };
-  function gzReveal(){
-    const z = _S.gz, keys = o => Object.keys(o).map(Number);
-    if (z.mode === "who"){
-      const au = z.order[z.gi], hits = keys(z.g).filter(i => z.g[i] === au);
-      hits.forEach(i => gzAdd(i, 1)); z.res = {au, hits}; gzPhase("reveal", 5500);
-    } else if (z.mode === "pick"){
-      const hits = z.choice >= 0 ? keys(z.g).filter(i => i !== z.hs && z.g[i] === z.choice) : [];
-      hits.forEach(i => gzAdd(i, 1)); gzAdd(z.hs, hits.length); z.res = {hits}; gzPhase("reveal", 7000);
-    } else if (z.mode === "kzn"){
-      const cnt = {}; keys(z.vote).forEach(v => { const t = z.vote[v]; cnt[t] = (cnt[t] || 0) + 1; });
-      const top = Math.max(0, ...Object.values(cnt)), win = top ? keys(cnt).filter(i => cnt[i] === top) : [];
-      const hits = keys(z.vote).filter(v => win.includes(z.vote[v])); hits.forEach(i => gzAdd(i, 1));
-      z.res = {cnt, win, hits}; gzPhase("reveal", 7500);
-    } else if (z.mode === "liar"){
-      const v = gzVotesOn(), ti = z.order.indexOf(-1), hits = keys(z.vote).filter(i => z.vote[i] === ti);
-      hits.forEach(i => gzAdd(i, 2)); z.order.forEach((a, j) => { if (a >= 0 && v[j]) gzAdd(a, v[j]); });
-      z.res = {v, hits}; gzPhase("reveal", 8500);
-    } else if (z.mode === "chain"){
-      const v = gzVotesOn(), top = Math.max(0, ...Object.values(v)), win = top ? z.order.map((_, j) => j).filter(j => v[j] === top) : [];
-      z.order.forEach((r, j) => { const n = (v[j] || 0) + (win.includes(j) ? 2 : 0); gzAdd(r, n); gzAdd(z.pass[r], n); });
-      z.res = {v, win}; gzPhase("reveal", 8500);
-    } else {   // best, duel
-      const v = gzVotesOn(), j0 = z.mode === "duel" && z.order.length < 2 ? (z.ans[z.du[0]] ? 0 : 1) : -1;
-      if (z.mode === "duel" && j0 >= 0) z.order = z.du.slice();
-      const top = Math.max(0, ...Object.values(v)), win = j0 >= 0 ? [j0] : top ? z.order.map((_, j) => j).filter(j => v[j] === top) : [];
-      z.order.forEach((a, j) => gzAdd(a, (v[j] || 0) + (win.includes(j) ? 2 : 0)));
-      z.res = {v, win, wo:j0 >= 0}; gzPhase("reveal", 8500);
-    }
-    cue("duelwin");
-  }
-  function gzAfterReveal(){
+  function gzAfterWin(){
     const z = _S.gz;
-    if (z.mode === "who" && z.gi + 1 < z.order.length){ z.gi++; z.g = {}; z.res = null; gzPhase("guess", GZ_GUESS_MS); return; }
-    gzPhase("score", 6500);
-  }
-  function gzNextPrompt(){
-    const z = _S.gz;
-    z.pi++;
-    if (z.pi >= z.per){ z.pi = 0; z.ri++; if (z.ri >= z.R.length){ z.phase = "final"; z.run = false; z.rid++; cue("champion", 600); changed(); return; } gzPrompt(); gzPhase("round", GZ_ROUND_MS); return; }
-    gzPrompt(); gzBegin();
+    if (gzBoard().some(x => x[1] >= z.goal)){ z.phase = "final"; z.run = false; z.rid++; cue("champion", 600); changed(); return; }
+    gzNewRound(); gzPhase("round", GZ_ROUND_MS);
   }
   // pominięcie bieżącego etapu (prowadzący / menu ☰ / Enter)
   function gzSkip(){ const z = _S.gz; if (z && z.run) z.t = 0; }
   KEYS.gz = {go:gzSkip};
-  // czy gracz i może głosować na pozycję j (nie na swoje)
-  function gzCanVote(i, j){
-    const z = _S.gz, a = z.order[j]; if (a == null) return false;
-    if (z.mode === "chain") return a !== i && z.pass[a] !== i;
-    if (z.mode === "duel") return !z.du.includes(i);
-    return a !== i;
-  }
+  const gzCanVote = (i, j) => { const z = _S.gz; return z.order[j] != null && z.order[j] !== i; };
   // kto jeszcze musi coś zrobić w bieżącym etapie
   function gzWaiting(){
-    const z = _S.gz, live = [...phoneIdxSet()].filter(i => _S.roster[i]);
-    if (z.phase === "write") return live.filter(i => !z.ans[i] && (z.mode !== "duel" || z.du.includes(i)));
-    if (z.phase === "write2") return live.filter(i => z.pass[i] != null && !z.ans2[i]);
-    if (z.phase === "guess"){ const au = z.order[z.gi]; return live.filter(i => i !== au && z.g[i] == null); }
-    if (z.phase === "pick") return live.filter(i => i === z.hs ? z.choice < 0 : z.g[i] == null);
-    if (z.phase === "point") return live.filter(i => z.vote[i] == null);
+    const z = _S.gz, live = gzLive();
+    if (z.phase === "play") return live.filter(i => i !== z.jd && !z.plays[i] && (z.hands[i] || []).length);
     if (z.phase === "vote") return live.filter(i => z.vote[i] == null && z.order.some((_, j) => gzCanVote(i, j)));
-    return [];
+    return live.filter(i => i === z.jd);
   }
   function gzTick(dt){
     const z = _S.gz; if (!z || !z.run || z.phase === "setup" || z.phase === "final") return false;
     z.t -= dt;
     // wszyscy gotowi → krótka chwila i dalej
-    if (GZ_ACT.includes(z.phase) && z.t > 900 && !gzWaiting().length && [...phoneIdxSet()].length) z.t = 900;
+    if ((z.phase === "play" || z.phase === "vote") && z.t > 900 && !gzWaiting().length && gzLive().length) z.t = 900;
     if (z.t > 0) return false;
     z.t = 0;
-    if (z.phase === "round") gzBegin();
-    else if (z.phase === "write") gzEndWrite();
-    else if (z.phase === "write2") gzEndWrite2();
-    else if (["guess", "pick", "point", "vote"].includes(z.phase)) gzReveal();
-    else if (z.phase === "reveal") gzAfterReveal();
-    else if (z.phase === "score") gzNextPrompt();
+    if (z.phase === "round"){ cue("start"); gzPhase("play", _S.cfg.gz.rt * 1000); }
+    else if (z.phase === "play") gzEndPlay();
+    else if (z.phase === "read"){ z.idle = true; gzNextCard(); }   // sędzia nie odkrywa: dalej karty lecą same
+    else if (z.phase === "judge"){ z.late = true; gzPhase("vote", GZ_VOTE_MS); }   // sędzia nie wybrał: decydują wszyscy
+    else if (z.phase === "vote") gzCountVotes();
+    else if (z.phase === "win") gzAfterWin();
     return false;
   }
-  // Kłamczuch: czy odpowiedź to po prostu prawda (bez względu na pisownię, „około”, „w”, „3” zamiast „trzy”)
-  const GZ_SKIP = ["w", "we", "na", "to", "sa", "jest", "az", "nawet", "okolo", "ok", "ponad", "prawie"],
-    GZ_NUM = {dwa:"2", dwie:"2", dwoma:"2", dwoch:"2", trzy:"3", trzech:"3", cztery:"4", czterech:"4", dwadziescia:"20", czterdziesci:"40", tysiace:"1000", tysiac:"1000"};
-  const gzFold = s => normTxt(s).split(" ").filter(w => w && !GZ_SKIP.includes(w)).map(w => Object.prototype.hasOwnProperty.call(GZ_NUM, w) ? GZ_NUM[w] : w).join(" ");
-  const gzIsTruth = (s, truth) => { const a = gzFold(s); return !!a && a === gzFold(truth); };
   function gzAct(idx, q, v){
     const z = _S.gz; if (!z || q !== gzKey() || !_S.roster[idx]) return;
-    let ch = false;
-    const text = max => clamp(String(v == null ? "" : v).replace(/\s+/g, " ").trim(), max);
-    if (z.phase === "write"){
-      if (z.mode === "duel" && !z.du.includes(idx)) return;
-      const s = text(z.mode === "chain" ? GZ_CHAINLEN : GZ_MAXLEN);
-      if (z.mode === "liar" && s && gzIsTruth(s, z.truth)){   // prawda byłaby na liście dwa razy: prosimy o kłamstwo
-        delete z.ans[idx]; z.tr = z.tr || {}; z.tr[idx] = (z.tr[idx] || 0) + 1; ch = true;
-      } else if (s && z.ans[idx] !== s){ z.ans[idx] = s; ch = true; } else if (!s && z.ans[idx]){ delete z.ans[idx]; ch = true; }
-    } else if (z.phase === "write2"){
-      if (z.pass[idx] == null) return;
-      const s = text(GZ_CHAINLEN); if (s && z.ans2[idx] !== s){ z.ans2[idx] = s; ch = true; }
-    } else if (z.phase === "guess"){
-      const t = int(v, -1), au = z.order[z.gi];
-      if (idx !== au && t !== idx && _S.roster[t] && z.g[idx] !== t){ z.g[idx] = t; ch = true; }
-    } else if (z.phase === "pick"){
-      const t = int(v, -1); if (t < 0 || t > 3) return;
-      if (idx === z.hs){ if (z.choice !== t){ z.choice = t; ch = true; } } else if (z.g[idx] !== t){ z.g[idx] = t; ch = true; }
-    } else if (z.phase === "point"){
-      const t = int(v, -1); if (_S.roster[t] && z.vote[idx] !== t){ z.vote[idx] = t; ch = true; }
-    } else if (z.phase === "vote"){
-      const t = int(v, -1); if (gzCanVote(idx, t) && z.vote[idx] !== t){ z.vote[idx] = t; ch = true; }
-    }
-    if (ch) changed();
+    if (z.phase === "play"){
+      if (idx === z.jd) return;
+      const hand = z.hands[idx] || [];
+      if (v === "swap"){   // cała ręka za jeden punkt, raz na rundę, przed zagraniem
+        if (!_S.cfg.gz.swap || z.sw[idx] || z.plays[idx] || !(z.pts[idx] > 0)) return;
+        z.pts[idx]--; z.sw[idx] = 1; z.hands[idx] = []; gzDeal(); changed(); return;
+      }
+      if (!Array.isArray(v) || v.length !== gzGaps(z.black) || new Set(v).size !== v.length || !v.every(c => typeof c === "string" && hand.includes(c))) return;
+      if (JSON.stringify(z.plays[idx]) === JSON.stringify(v)) return;
+      z.plays[idx] = v.slice(); changed();
+    } else if (z.phase === "read"){ if (idx === z.jd && v === "next"){ z.idle = false; gzNextCard(); } }
+    else if (z.phase === "judge"){ const j = int(v, -1); if (idx === z.jd && z.order[j] != null) gzWin([j]); }
+    else if (z.phase === "vote"){ const j = int(v, -1); if (gzCanVote(idx, j) && z.vote[idx] !== j){ z.vote[idx] = j; changed(); } }
   }
+  // wspólny stan: bez rąk, bez zagranych kart przed odkryciem i bez autorów przed wynikiem
   function gzPayload(){
     const z = _S.gz, ph = z && z.phase;
-    if (!ph || ph === "setup" || !z.R) return {ph:"setup"};
+    if (!ph || ph === "setup" || !z.hands) return {ph:"setup"};
     if (ph === "final") return {ph, lb:gzBoard().slice(0, 12)};
-    const g = {ph, mode:z.mode, rt:GZ_ROUNDS[z.mode], ri:z.ri + 1, rn:z.R.length, pi:z.pi + 1, pn:z.per, p:clamp(z.prompt, 140), k:gzKey(), t:Math.round(z.t || 0), run:!!z.run, rid:z.rid,
+    const keys = o => Object.keys(o).map(Number), g = {ph, k:gzKey(), t:Math.round(z.t || 0), run:!!z.run, rid:z.rid, rn:z.rn, goal:z.goal, jd:z.jd, late:z.late ? 1 : 0,
       lb:gzBoard().slice(0, 12).map(([i, p]) => [i, p, z.gain[i] || 0])};
-    const keys = o => Object.keys(o).map(Number), v = z.res && z.res.v || {};
-    if (ph === "write") g.dn = keys(z.ans);
-    if (ph === "write" && z.mode === "liar" && z.tr) g.tr = keys(z.tr).map(i => [i, z.tr[i]]);   // kto ma napisać coś innego, bez samej prawdy
-    if (z.mode === "duel") g.du = z.du;
-    if (z.mode === "who" && (ph === "guess" || ph === "reveal")){
-      g.a = z.ans[z.order[z.gi]] || ""; g.gi = z.gi + 1; g.gn = z.order.length; g.dn = keys(z.g);
-      if (ph === "reveal" && z.res){ g.au = z.res.au; g.hit = z.res.hits; }
-    }
-    if (z.mode === "pick"){
-      g.hs = z.hs; g.cards = z.cards.map(c => clamp(c, 70)); g.dn = [...keys(z.g), ...(z.choice >= 0 ? [z.hs] : [])];
-      if (ph === "reveal"){ g.ch = z.choice; g.gs = keys(z.g).filter(i => i !== z.hs).map(i => [i, z.g[i]]); g.hit = z.res ? z.res.hits : []; }
-    }
-    if (z.mode === "kzn"){
-      if (ph === "point") g.dn = keys(z.vote);
-      if (ph === "reveal" && z.res){ g.vs = keys(z.vote).map(i => [i, z.vote[i]]); g.win = z.res.win; g.hit = z.res.hits; }
-    }
-    if (z.mode === "chain"){
-      if (ph === "write2"){ g.f1 = keys(z.pass).map(r => [r, z.ans[z.pass[r]] || ""]); g.dn = keys(z.ans2); }
-      if (ph === "vote") g.ans = z.order.map(r => [z.ans[z.pass[r]] || "", z.ans2[r] || ""]);   // bez autorów przed wynikiem
-      if (ph === "reveal") g.ans = z.order.map((r, j) => [z.ans[z.pass[r]] || "", z.ans2[r] || "", r, z.pass[r], v[j] || 0, z.res && z.res.win.includes(j) ? 1 : 0]);
-    }
-    if (["best", "duel", "liar"].includes(z.mode) && (ph === "vote" || ph === "reveal")){
-      const tx = a => a === -1 ? z.truth : z.ans[a] || "";
-      if (ph === "vote"){ g.ans = z.order.map(tx); g.dn = keys(z.vote); }   // bez autorów i bez wskazania prawdy przed wynikiem
-      else {
-        g.ans = z.order.map((a, j) => [tx(a), a, v[j] || 0, z.res && z.res.win && z.res.win.includes(j) ? 1 : 0]);
-        if (z.mode === "liar"){ g.hit = z.res ? z.res.hits : []; }
-        if (z.res && z.res.wo) g.wo = 1;
-      }
-    }
+    if (ph !== "round") g.bk = z.black;
+    if (ph === "play") g.dn = keys(z.plays);
+    if (ph === "vote") g.dn = keys(z.vote);
+    if (ph === "read"){ g.n = z.order.length; g.sh = z.sh; g.cur = z.plays[z.order[z.sh - 1]]; }
+    if (ph === "judge" || ph === "vote") g.ans = z.order.map(a => z.plays[a]);
+    if (ph === "win") g.win = z.res ? z.res.win.map(j => [z.order[j], z.plays[z.order[j]]]) : [];
     return g;
+  }
+  // ręka gracza: tylko do jego telefonu
+  const gzPriv = i => { const z = _S.gz; return {gz:{k:z.key + ":" + z.rn, h:z.hands[i] || [], pl:z.plays[i] || [], sw:_S.cfg.gz.swap && !z.sw[i] && z.pts[i] > 0 ? 1 : 0}}; };
+  var gzPrivCache = {}, gzPrivAt = 0;
+  function gzSendPriv(force){
+    const z = _S.gz; if (!z || !z.hands || !z.run) return;
+    const now = Date.now(), all = force || now - gzPrivAt > 4000; if (all) gzPrivAt = now;
+    _S.roster.forEach((p, i) => {
+      if (p.bot) return;
+      const d = gzPriv(i), js = JSON.stringify(d), to = p.name.trim().toLowerCase();
+      if (!all && gzPrivCache[to] === js) return;
+      gzPrivCache[to] = js;
+      if (isEngine && PH.role === "player" && PH.name.trim().toLowerCase() === to){ if (JSON.stringify(PP) !== js){ PP = d; renderPhone(); } return; }
+      const msg = Object.assign({}, privateAddress(to), {e:EPOCH, to, d});
+      if (bc) try { bc.postMessage({priv:msg}); } catch (e) {}
+      if (room) try { if (room.connected()) room.emit("priv", msg).catch(() => {}); } catch (e) {}
+    });
   }
   // boty (wersja testowa)
   function gzBots(bots, plan, act, rnd, pick){
     const z = _S.gz; if (!z || !z.run) return;
-    const k = gzKey(), others = i => _S.roster.map((_, j) => j).filter(j => j !== i), card = () => pick(gzDeck("odpowiedzi"));
-    if (z.phase === "write") bots.forEach(i => { if (z.mode !== "duel" || z.du.includes(i)) plan("zw" + k + i, rnd(2500, 9000), () => act(i, "gz", k, card())); });
-    if (z.phase === "write2") bots.forEach(i => { if (z.pass[i] != null) plan("zx" + k + i, rnd(2500, 9000), () => act(i, "gz", k, card())); });
-    if (z.phase === "guess"){ const au = z.order[z.gi]; bots.forEach(i => { if (i !== au) plan("zg" + k + i, rnd(2000, 9000), () => act(i, "gz", k, pick(others(i)))); }); }
-    if (z.phase === "pick") bots.forEach(i => plan("zp" + k + i, rnd(2000, 9000), () => act(i, "gz", k, Math.floor(Math.random() * 4))));
-    if (z.phase === "point") bots.forEach(i => plan("zq" + k + i, rnd(2000, 9000), () => act(i, "gz", k, Math.floor(Math.random() * _S.roster.length))));
-    if (z.phase === "vote") bots.forEach(i => { const opts = z.order.map((_, j) => gzCanVote(i, j) ? j : -1).filter(j => j >= 0); if (opts.length) plan("zv" + k + i, rnd(2500, 10000), () => act(i, "gz", k, pick(opts))); });
+    const k = gzKey();
+    if (z.phase === "play") bots.forEach(i => { if (i !== z.jd) plan("zw" + k + i, rnd(2500, 11000), () => act(i, "gz", k, shuffle(z.hands[i].slice()).slice(0, gzGaps(z.black)))); });
+    if (z.phase === "read" && bots.includes(z.jd)) plan("zr" + k, rnd(3000, 4500), () => act(z.jd, "gz", k, "next"));
+    if (z.phase === "judge" && bots.includes(z.jd)) plan("zj" + k, rnd(4000, 8000), () => act(z.jd, "gz", k, Math.floor(Math.random() * z.order.length)));
+    if (z.phase === "vote") bots.forEach(i => { const o = z.order.map((_, j) => j).filter(j => gzCanVote(i, j)); if (o.length) plan("zv" + k + i, rnd(2500, 10000), () => act(i, "gz", k, pick(o))); });
   }
   // panel prowadzącego
   function hostGz(root){
     const z = _S.gz, R = _S.roster, nm = i => (R[i] || {}).name || "?";
-    if (!z.R) return;
+    if (!z.hands) return;
     const r = h("div", {class:"rail"}); root.append(r);
-    r.append(h("div", {class:"eyebrow", text:`Runda ${z.ri + 1} z ${z.R.length}: ${GZ_ROUNDS[z.mode]} · zdanie ${z.pi + 1} z ${z.per}`}),
-      h("div", {class:"qbox"}, h("div", {class:"q", style:"font-size:24px", text:z.prompt}), z.mode === "liar" ? h("div", {class:"a", text:`Prawda: ${z.truth}`}) : null));
-    if (z.run && GZ_ACT.includes(z.phase)){
+    r.append(h("div", {class:"eyebrow", text:`Runda ${z.rn}${z.jd >= 0 ? ` · sędziuje ${nm(z.jd)}` : ""} · gra do ${z.goal}`}),
+      h("div", {class:"qbox"}, h("div", {class:"q", style:"font-size:24px", text:z.black})));
+    if (z.run && GZ_CLOCK.includes(z.phase)){
       const clk = h("div", {class:"bigclock num", text:fmtS(z.t)}); liveEls = [{el:clk, box:null, get:() => _S.gz.t, fmt:fmtS}];
       const w = gzWaiting();
       r.append(h("div", {class:"row", style:"align-items:baseline;gap:16px"}, clk, h("span", {class:"hint", text:w.length ? `Czekamy na: ${w.map(nm).join(", ")}` : "Wszyscy gotowi"})));
     }
-    if (z.mode === "pick") r.append(h("p", {class:"hint", text:`Wybiera: ${nm(z.hs)}`}));
-    if (z.mode === "duel" && z.du) r.append(h("p", {class:"hint", text:`Pojedynek: ${nm(z.du[0])} vs ${nm(z.du[1])}`}));
-    r.append(h("ol", {class:"rlist"}, gzBoard().slice(0, 12).map(([i, p]) => h("li", {}, avEl((R[i] || {}).av), h("span", {text:nm(i) + (z.gain[i] ? ` · +${z.gain[i]}` : "")}), h("b", {class:"num", text:p + " pkt"})))),
+    if (z.phase === "read") r.append(h("p", {class:"hint", text:`Karta ${z.sh} z ${z.order.length}`}));
+    r.append(h("ol", {class:"rlist"}, gzBoard().slice(0, 12).map(([i, p]) => h("li", {}, avEl((R[i] || {}).av), h("span", {text:nm(i) + (z.gain[i] ? " · +1" : "")}), h("b", {class:"num", text:p + " pkt"})))),
       h("div", {class:"row"}, h("button", {class:"btn primary big", onclick:gzSkip}, "Dalej", h("kbd", {text:"Enter"}))));
   }
-  /* ---- GŁUPIE ZDANIA: TV ---- */
-  // zdanie z lukami: luka pusta (kreska) albo wypełniona
-  function gzLine(p, fills){
-    const parts = String(p || "").split("___"), f = Array.isArray(fills) ? fills : [fills], el = h("div", {class:"gz-line"});
-    parts.forEach((s, i) => { el.append(s); if (i < parts.length - 1) el.append(h("mark", {class:f[i] ? "fill" + (i ? " b2" : "") : "", text:f[i] || "    "})); });
-    return el;
+  /* ---- KARTY BEZ CENZURY: wspólne dla TV i telefonu ---- */
+  // czarna karta z lukami pustymi albo wypełnionymi; pytanie bez luki dostaje odpowiedź pod spodem
+  const gzBig = s => s.replace(/^„?./, x => x.toUpperCase());
+  function gzBlack(p, fills, cls){
+    const f = Array.isArray(fills) ? fills : [], parts = String(p || "").split("___"), el = h("p", {});
+    const put = (s, before) => {
+      let x = String(s || ""); if (/„$/.test(before)) x = x.replace(/[„”]/g, "");   // bez cudzysłowu w cudzysłowie
+      return !before || /[.?!] $/.test(before) || /„$/.test(before) ? gzBig(x) : x;
+    };
+    if (parts.length === 1){ el.append(parts[0]); if (f[0]) el.append(h("br", {}), h("mark", {class:"fill", text:gzBig(f[0])})); }
+    else parts.forEach((s, i) => { el.append(s); if (i < parts.length - 1) el.append(h("mark", f[i] ? {class:"fill", text:put(f[i], s)} : {text:"\u00a0"})); });
+    return h("div", {class:"gz-bk" + (cls ? " " + cls : "")}, el, h("small", {text:gzGaps(p) > 1 ? "Zagraj 2 karty" : "Bez cenzury"}));
   }
-  function gzStrip(ids, label){
-    return h("div", {class:"gz-strip"}, label ? h("small", {text:label}) : null, ids.filter(i => T.ros[i]).map(i => h("span", {}, avEl(tvAv(i)), h("b", {style:`color:${pcol(i)}`, text:tvName(i)}))));
-  }
-  // Długie odpowiedzi przy 12 osobach: zmniejszamy listę tylko tyle, żeby zmieściła się cała
-  function gzFit(box, ans){
-    const over = () => box.lastElementChild.getBoundingClientRect().bottom - box.firstElementChild.getBoundingClientRect().top > box.clientHeight + 1;
-    for (let z = 95; z >= 50 && over(); z -= 5) ans.style.setProperty("--z", String(z / 100));
+  const gzWhite = (texts, cls) => h("div", {class:"gz-wh" + (cls ? " " + cls : "")}, (Array.isArray(texts) ? texts : []).map(t => h("p", {text:gzBig(String(t))})));
+  /* ---- KARTY BEZ CENZURY: TV ---- */
+  // dużo długich kart: zmniejszamy siatkę tylko tyle, żeby zmieściła się cała
+  function gzFit(box, el){
+    const over = () => box.lastElementChild.getBoundingClientRect().bottom - box.firstElementChild.getBoundingClientRect().top > box.clientHeight + 1
+      || el.lastElementChild.getBoundingClientRect().right > box.getBoundingClientRect().right + 1;   // ekrany 4:3 i 5:4
+    for (let z = 95; z >= 45 && over(); z -= 5) el.style.setProperty("--z", String(z / 100));
   }
   function tvGz(st){
     const g = T.g || {}, ph = g.ph;
     if (ph === "setup"){ st.append(intro("gz")); return; }
     const lb = (Array.isArray(g.lb) ? g.lb : []).filter(x => Array.isArray(x) && T.ros[int(x[0], -1)]);
     if (ph === "final"){
-      if (lb.length && int(lb[0][1], 0) > 0) tvPodium(st, lb, "Król głupich zdań");
+      if (lb.length && int(lb[0][1], 0) > 0) tvPodium(st, lb, "Najgorszy człowiek w pokoju");
       else st.append(h("div", {class:"kzn"}, h("div", {class:"q", style:"font-size:7vh", text:"Nikt nie zdobył punktów"})));
       return;
     }
-    const live = GZ_ACT.includes(ph) && g.run;
-    const rows = lb.slice(0, 10).map(x => [int(x[0], 0), int(x[1], 0), `${int(x[1], 0)} pkt`, "", int(x[2], 0) > 0, ""]);
-    const main = tvGame(st, {info:g.rt || GZ_ROUNDS[g.mode] || "Głupie zdania", sub:`Runda ${int(g.ri, 1)} z ${int(g.rn, 1)} · ${g.mode === "duel" ? "pojedynek" : "zdanie"} ${int(g.pi, 1)} z ${int(g.pn, 1)}`,
-      clock:live ? {get:liveMs, run:true} : null, side:g.mode === "who" && ph === "reveal" ? tvSideTable("Punkty", rows) : null});
+    const jd = int(g.jd, -1), judge = T.ros[jd] ? tvName(jd) : "", dn = (Array.isArray(g.dn) ? g.dn : []).map(Number);
+    const who = i => [avEl(tvAv(i)), h("b", {style:`color:${pcol(i)}`, text:tvName(i)})];
+    const info = {round:"Nowa runda", play:"Zagrywacie karty", read:judge && !g.late ? `Czyta ${judge}` : "Odkrywamy karty", judge:`Wybiera ${judge}`, vote:"Głosujecie", win:"Czarna karta wędruje do…"}[ph] || "";
+    const main = tvGame(st, {info, sub:`Runda ${int(g.rn, 1)} · gra do ${int(g.goal, 5)} ${plural(int(g.goal, 5), "punktu", "punktów", "punktów")}`, clock:GZ_CLOCK.includes(ph) && g.run ? {get:liveMs, run:true} : null,
+      side:ph === "win" && !(Array.isArray(g.win) && g.win.length > 2) ? tvSideTable("Czarne karty", lb.slice(0, 9).map(x => [int(x[0], 0), int(x[1], 0), String(int(x[1], 0)), "", int(x[2], 0) > 0, ""])) : null});
     const box = h("div", {class:"gz"}); main.append(box);
-    const dn = (Array.isArray(g.dn) ? g.dn : []).map(Number), nm = i => T.ros[i] ? tvName(i) : "?";
-    if (ph === "round"){ box.append(h("div", {class:"gz-round"}, h("small", {text:`Runda ${int(g.ri, 1)}`}), h("h2", {text:GZ_ROUNDS[g.mode] || ""}), h("p", {text:GZ_HOW[g.mode] || ""}))); return; }
-    if (ph === "score"){
-      box.append(h("div", {class:"gz-score"}, lb.slice(0, 8).map((x, k) => { const pi = int(x[0], 0), gn = int(x[2], 0);
-        return h("div", {style:`--k:${k}`}, h("span", {class:"p", text:String(k + 1)}), avEl(tvAv(pi)), h("b", {style:`color:${pcol(pi)}`, text:tvName(pi)}), h("em", {text:gn ? `+${gn}` : ""}), h("i", {class:"num", text:`${int(x[1], 0)}`})); })));
+    if (ph === "round"){
+      box.append(h("div", {class:"gz-judge"}, judge ? avEl(tvAv(jd)) : null, h("small", {text:judge ? "Sędziuje" : "Bez sędziego"}), h("h2", {text:judge || "Wybieracie wszyscy"})));
       return;
     }
-    if (g.mode === "pick"){
-      const hs = int(g.hs, -1), cards = Array.isArray(g.cards) ? g.cards : [], ch = int(g.ch, -1), gs = Array.isArray(g.gs) ? g.gs : [];
-      box.append(h("div", {class:"gz-hs"}, avEl(tvAv(hs)), h("span", {}, ph === "reveal" ? "Wybór gracza " : "Po cichu wybiera ", h("b", {style:`color:${pcol(hs)}`, text:nm(hs)}))),
-        gzLine(g.p, ph === "reveal" && ch >= 0 ? cards[ch] : ""),
-        h("div", {class:"gz-cards"}, cards.map((c, i) => h("div", {class:"gz-card" + (ph === "reveal" ? (i === ch ? " win" : " dim") : "")},
-          h("span", {class:"l", text:"ABCD"[i]}), h("b", {text:c}),
-          ph === "reveal" ? h("div", {class:"gz-who"}, gs.filter(x => int(x[1], -1) === i && T.ros[int(x[0], -1)]).map(x => avEl(tvAv(int(x[0], 0))))) : null))),
-        ph === "reveal" ? h("p", {class:"gz-note", text:ch < 0 ? `${nm(hs)} nic nie wybrał(a)` : (g.hit || []).length ? `Zgadli: ${(g.hit || []).map(nm).join(", ")}` : "Nikt nie zgadł!"}) : gzStrip(dn, "Gotowi:"));
+    if (ph === "play"){
+      box.append(h("div", {class:"gz-row"}, gzBlack(g.bk), h("div", {class:"gz-seats"}, T.ros.map((_, i) => i === jd ? null :
+        h("div", {class:dn.includes(i) ? "on" : ""}, h("span", {class:"gz-back"}), h("div", {}, ...who(i), h("small", {text:dn.includes(i) ? "zagrane" : "myśli…"})))))));
       return;
     }
-    if (g.mode === "who" && ph !== "write"){
-      const au = int(g.au, -1);
-      box.append(h("p", {class:"gz-q", text:`Odpowiedź ${int(g.gi, 1)} z ${int(g.gn, 1)} · kto to napisał?`}), gzLine(g.p, g.a || ""));
-      if (ph === "reveal" && T.ros[au]){
-        const hits = (Array.isArray(g.hit) ? g.hit : []).filter(i => T.ros[i]);
-        box.append(h("div", {class:"gz-author"}, avEl(tvAv(au)), h("span", {}, "Napisał(a): ", h("b", {style:`color:${pcol(au)}`, text:nm(au)}))),
-          h("p", {class:"gz-note", text:hits.length ? `Zgadli: ${hits.map(nm).join(", ")}` : "Nikt nie zgadł!"}));
-      } else box.append(gzStrip(dn, "Zgadli już:"));
+    if (ph === "read"){
+      const cur = Array.isArray(g.cur) ? g.cur : [], n = Math.min(13, int(g.n, 1)), sh = int(g.sh, 1);
+      box.append(h("div", {class:"gz-row big"}, gzBlack(g.bk), cur.map(t => gzWhite([t], "pop"))),
+        h("div", {class:"gz-pile"}, Array.from({length:n}, (_, i) => h("i", {class:i < sh ? "on" : ""})), h("small", {text:`${sh} z ${n}`})));
       return;
     }
-    if (g.mode === "kzn"){
-      box.append(h("div", {class:"gz-line gz-kzn", text:g.p || ""}));
-      if (ph === "reveal"){
-        const vs = (Array.isArray(g.vs) ? g.vs : []).filter(x => T.ros[int(x[0], -1)] && T.ros[int(x[1], -1)]), win = (g.win || []).map(Number), cnt = {};
-        vs.forEach(x => { const t = int(x[1], 0); (cnt[t] = cnt[t] || []).push(int(x[0], 0)); });
-        const order = Object.keys(cnt).map(Number).sort((a, b) => cnt[b].length - cnt[a].length).slice(0, 5);
-        box.append(h("div", {class:"gz-bars"}, order.map(t => h("div", {class:win.includes(t) ? "win" : ""}, avEl(tvAv(t)), h("b", {style:`color:${pcol(t)}`, text:nm(t)}),
-          h("span", {class:"gz-who"}, cnt[t].map(i => avEl(tvAv(i)))), h("i", {class:"num", text:String(cnt[t].length)})))),
-          h("p", {class:"gz-note", text:win.length ? `Tytuł zdobywa: ${win.map(nm).join(", ")}` : "Nikt nie głosował"}));
-      } else box.append(gzStrip(dn, "Wskazali:"));
-      return;
+    if (ph === "judge" || ph === "vote"){
+      const ans = Array.isArray(g.ans) ? g.ans : [], grid = h("div", {class:"gz-grid" + (ans.length > 6 ? " many" : "")}, ans.map((a, i) => { const c = gzWhite(a); c.append(h("span", {class:"l", text:String.fromCharCode(65 + i)})); return c; }));
+      box.append(h("div", {class:"gz-row"}, gzBlack(g.bk), grid),
+        h("p", {class:"gz-note", text:ph === "judge" ? `${judge} wybiera najlepszą kartę` : g.late ? "Sędzia nie wybrał, więc głosują wszyscy" : `Głosy: ${dn.length}. Nie można głosować na siebie.`}));
+      gzFit(box, grid); return;
     }
-    if (g.mode === "duel" && ph === "write"){
-      const du = (Array.isArray(g.du) ? g.du : []).map(Number);
-      box.append(h("div", {class:"gz-duel"}, du.reduce((a, i, k) => a.concat(k ? h("span", {class:"vs", text:"VS"}) : [],
-        h("div", {class:dn.includes(i) ? "on" : ""}, avEl(tvAv(i)), h("b", {style:`color:${pcol(i)}`, text:nm(i)}), h("small", {text:dn.includes(i) ? "gotowe ✓" : "pisze…"}))), [])), gzLine(g.p, ""));
-      return;
-    }
-    if (g.mode === "chain" && (ph === "write" || ph === "write2")){
-      box.append(gzLine(g.p, ""), h("p", {class:"gz-q", text:ph === "write" ? "Krok 1: każdy pisze początek" : "Krok 2: dokańczacie cudze zdania"}), gzStrip(dn, "Gotowi:"));
-      return;
-    }
-    if (ph === "write"){ box.append(gzLine(g.p, ""), gzStrip(dn, "Napisali:")); return; }
-    // głosowanie i wyniki: best, duel, liar, chain
-    const ans = Array.isArray(g.ans) ? g.ans : [], many = ans.length > 4;
-    if (g.mode === "chain"){
-      box.append(h("div", {class:"gz-ans chain" + (many ? " two" : "")}, ans.map((x, i) => {
-        const [a1, a2, r, gv, vv, win] = Array.isArray(x) ? x : ["", "", -1, -1, 0, 0];
-        return h("div", {class:"gz-a" + (win ? " win" : "")}, h("span", {class:"l", text:String.fromCharCode(65 + i)}), gzLine(g.p, [a1, a2]),
-          ph === "reveal" ? h("small", {}, `${nm(int(gv, -1))} + ${nm(int(r, -1))}`, h("em", {text:vv ? ` · ${vv} ${plural(vv, "głos", "głosy", "głosów")}${win ? " · +2" : ""}` : ""})) : null);
-      })));
-      if (ph === "vote") box.append(gzStrip(dn, "Zagłosowali:"));
-      gzFit(box, box.querySelector(".gz-ans"));
-      return;
-    }
-    const ln = gzLine(g.p, ""); if (many) ln.classList.add("sm");
-    if (g.mode === "liar" && ph === "vote") box.append(h("p", {class:"gz-q", text:"Które zakończenie jest prawdziwe?"}));
-    box.append(ln, h("div", {class:"gz-ans" + (many ? " two" : "") + (g.mode === "duel" ? " duel" : "")}, ans.map((x, i) => {
-      if (ph === "vote") return h("div", {class:"gz-a"}, h("span", {class:"l", text:String.fromCharCode(65 + i)}), h("b", {text:String(x)}));
-      const [tx, au, v, win] = Array.isArray(x) ? x : ["", -1, 0, 0], truth = g.mode === "liar" && int(au, 0) === -1;
-      const who = truth ? "PRAWDA" : T.ros[au] ? tvName(au) : "";
-      const tail = g.mode === "liar" ? (truth ? (v ? ` · znalazło ${v}` : " · nikt nie znalazł") : (v ? ` · nabrał(a) ${v}` : "")) : (v ? ` · ${v} ${plural(v, "głos", "głosy", "głosów")}${win ? " · +2" : ""}` : (g.wo && win ? " · walkower" : ""));
-      return h("div", {class:"gz-a" + (win || truth ? " win" : "") + (truth ? " truth" : "")}, h("span", {class:"l", text:String.fromCharCode(65 + i)}), h("b", {text:String(tx)}),
-        h("small", {}, who, h("em", {text:tail})));
-    })));
-    if (ph === "vote") box.append(gzStrip(dn, "Zagłosowali:"));
-    if (ph === "reveal" && g.mode === "liar"){ const hits = (g.hit || []).filter(i => T.ros[i]); box.append(h("p", {class:"gz-note", text:hits.length ? `Prawdę znaleźli: ${hits.map(nm).join(", ")}` : "Wszystkich nabrano!"})); }
-    gzFit(box, box.querySelector(".gz-ans"));
+    // wynik rundy
+    const win = (Array.isArray(g.win) ? g.win : []).filter(x => Array.isArray(x) && Array.isArray(x[1])).slice(0, 3);
+    if (!win.length){ box.append(h("div", {class:"gz-row"}, gzBlack(g.bk)), h("p", {class:"gz-note", text:"Nikt nie dostaje tej karty"})); return; }
+    const row = h("div", {class:"gz-row wins" + (win.length > 1 ? " multi" : "")}, win.map(x => { const a = int(x[0], -1);
+      return h("div", {class:"gz-winner"}, gzBlack(g.bk, x[1], "pop"), h("div", {class:"gz-who"}, a >= 0 && T.ros[a] ? who(a) : h("b", {text:"Ślepy los. Wstyd!"}))); }));
+    box.append(row);
+    if (g.win.length > 3) box.append(h("p", {class:"gz-note", text:`Remis! Punkt dostaje też: ${g.win.slice(3).map(x => T.ros[int(x[0], -1)] ? tvName(int(x[0], -1)) : "Ślepy los").join(", ")}`}));
+    gzFit(box, row);
   }
-  /* ---- GŁUPIE ZDANIA: telefon ---- */
-  const gzMine = {}; let gzTapAt = 0, gzForce = false;
-  // telefon nie przebudowuje ekranu w trakcie tego samego etapu (pole tekstowe i przyciski zostają pod palcem);
-  // przebudowa tylko przy zmianie etapu, menu albo po własnej akcji (gzForce)
-  const gzSlot = g => String(g.k || "").split(":").slice(0, 3).join(":") + "/";
-  // nowe odrzucenie w Kłamczuchu: wracamy do pola z wpisanym tekstem i prośbą o kłamstwo
-  function gzRejected(){
-    const g = PT && PT.g || {}; if (g.ph !== "write" || !Array.isArray(g.tr)) return false;
-    const me = myIdx(), x = g.tr.find(x => Array.isArray(x) && int(x[0], -1) === me), sk = gzSlot(g) + "0", n = x ? int(x[1], 0) : 0;
-    if (me < 0 || n <= (gzMine[sk + "t"] || 0) || (g.dn || []).map(Number).includes(me)) return false;
-    gzMine[sk + "t"] = n; gzMine[sk + "r"] = 1;
-    if (gzMine[sk]) gzMine[sk + "d"] = gzMine[sk];
-    delete gzMine[sk]; delete gzMine[sk + "e"];
-    return true;
-  }
+  /* ---- KARTY BEZ CENZURY: telefon ---- */
+  const gzMine = {}; let gzTapAt = 0, gzForce = false, gzShown = "";
+  // zaznaczanie kart zmienia ekran w miejscu; przebudowa tylko przy nowym etapie, nowej ręce, menu albo po własnej akcji (gzForce)
+  const gzViewKey = g => JSON.stringify([g.k, pMenuOpen, isEngine, PP && PP.gz]);
   function gzHold(){
-    if (gzRejected()) return false;
     if (gzForce){ gzForce = false; return false; }
     const g = PT && PT.g || {}, c = document.querySelector((isEngine ? "#hostMain" : "#phoneRoot") + " .gz-pcard");
-    return !!(c && c.dataset.k === String(g.k || "") && c.dataset.m === String(pMenuOpen) && GZ_ACT.includes(g.ph) && PH.joined && phoneLive());
+    return !!(c && gzShown === gzViewKey(g) && GZ_ACT.includes(g.ph) && PH.joined && phoneLive());
   }
   function phoneGz(root, g, me){
     const ph = g.ph;
-    if (ph === "setup") return phoneWait(root, "Za chwilę: Głupie zdania", "Dokańczasz zdania w telefonie.");
-    if (me < 0) return phoneWait(root, "Głupie zdania", "Nie widzę cię w grze - sprawdź imię.");
-    const lb = Array.isArray(g.lb) ? g.lb : [], pos = lb.findIndex(x => Array.isArray(x) && int(x[0], -1) === me), my = pos >= 0 ? lb[pos] : null;
+    if (ph === "setup") return phoneWait(root, "Za chwilę: Karty bez cenzury", "Karty dostaniesz na telefon.");
+    if (me < 0) return phoneWait(root, "Karty bez cenzury", "Nie widzę cię w grze - sprawdź imię.");
+    const lb = Array.isArray(g.lb) ? g.lb : [], my = lb.find(x => Array.isArray(x) && int(x[0], -1) === me);
     const place = my ? lb.findIndex(x => int(x[1], 0) === int(my[1], 0)) + 1 : 0, ptsTxt = my ? `${int(my[1], 0)} pkt · ${place}. miejsce` : "";
     if (ph === "final") return phoneWait(root, place === 1 && int(my[1], 0) > 0 ? "Wygrywasz!" : "Koniec gry", ptsTxt);
-    const k = String(g.k || ""), mk = gzSlot(g), mode = g.mode, nm = i => (PT.ros[i] || ["?"])[0];
-    const tap = fn => () => { const now = Date.now(); if (now - gzTapAt < 280) return; gzTapAt = now; fn(); };
-    const head = () => h("div", {class:"gz-phead"}, h("small", {text:`${g.rt || ""} · ${int(g.pi, 1)}/${int(g.pn, 1)}`}), g.run && GZ_ACT.includes(ph) ? phoneTimer(g) : null);
-    const line = fills => { const parts = String(g.p || "").split("___"), f = Array.isArray(fills) ? fills : [fills], el = h("p", {class:"gz-pline"});
-      parts.forEach((s, i) => { el.append(s); if (i < parts.length - 1) el.append(h("mark", {text:f[i] || "   "})); }); return el; };
-    if (ph === "round") return phoneWait(root, g.rt || "Głupie zdania", GZ_HOW[mode] || "");
-    if (ph === "reveal" || ph === "score"){ const gn = my ? int(my[2], 0) : 0; return phoneWait(root, gn ? `+${gn} pkt` : "Bez punktów", ptsTxt); }
-    const card = h("div", {class:"pcard gz-pcard", "data-k":k, "data-m":String(pMenuOpen)}, head());
-    // pisanie (wspólne): zdanie z luką/lukami, pole tekstowe, „Wyślij”, potem „Popraw”
-    const writer = (fills, slot, max, ph2) => {
-      const sk = mk + slot, sent = gzMine[sk];
-      if (sent && !gzMine[sk + "e"]){
-        const f = fills.slice(); f[slot] = sent;
-        card.append(line(f), h("p", {class:"hint", text:"Wysłane. Czekamy na resztę."}),
-          h("button", {class:"btn", type:"button", text:"Popraw", onclick:() => { gzMine[sk + "e"] = 1; gzForce = true; renderPhone(true); }}));
-        return;
+    const k = String(g.k || ""), jd = int(g.jd, -1), judging = jd === me, jn = (PT.ros[jd] || [""])[0];
+    if (ph === "round") return phoneWait(root, judging ? "Sędziujesz!" : `Runda ${int(g.rn, 1)}`, judging ? "Reszta zagrywa, a ty odkrywasz i wybierasz." : jn ? `Sędziuje ${jn}` : "Najlepszą kartę wybiorą wszyscy.");
+    if (ph === "win"){
+      const w = (Array.isArray(g.win) ? g.win : []).filter(Array.isArray), mineWon = w.some(x => int(x[0], -1) === me), a = w.length ? int(w[0][0], -1) : -2;
+      return phoneWait(root, mineWon ? "Czarna karta dla ciebie!" : a === -2 ? "Nikt nie wygrywa" : a === -1 ? "Wygrał ślepy los" : `Wygrywa ${w.map(x => (PT.ros[int(x[0], -1)] || ["ślepy los"])[0]).join(" i ")}`, ptsTxt);
+    }
+    const tap = fn => () => { const now = Date.now(); if (now - gzTapAt < 220) return; gzTapAt = now; fn(); };
+    const card = h("div", {class:"pcard gz-pcard"}, h("div", {class:"gz-phead"}, h("small", {text:`Runda ${int(g.rn, 1)} · ${my ? int(my[1], 0) : 0} pkt`}), g.run && GZ_CLOCK.includes(ph) ? phoneTimer(g) : null));
+    const show = () => { gzShown = gzViewKey(g); root.append(card); };
+    const send = (btn, v) => { btn.disabled = true; phoneDo("gz", k, v); setTimeout(() => { btn.disabled = false; }, 3000); };
+    if (ph === "play"){
+      if (judging) return phoneWait(root, "Sędziujesz", "Czekasz, aż wszyscy zagrają. Potem odkrywasz karty.");
+      const p = PP && PP.gz && PP.gz.k === k.split(":").slice(0, 2).join(":") ? PP.gz : null, need = gzGaps(g.bk);
+      if (!p) return phoneWait(root, "Rozdajemy karty", "Chwila…");
+      if (!Array.isArray(p.h) || !p.h.length) return phoneWait(root, "Dołączasz do gry", "Karty dostaniesz w następnej rundzie.");
+    const played = Array.isArray(p.pl) ? p.pl.map(String) : [];
+      if (played.length && !gzMine[k + "e"]){
+        card.append(gzBlack(g.bk, played), h("p", {class:"hint", text:"Zagrane. Czekamy na resztę."}),
+          h("button", {class:"btn", type:"button", text:"Zmień kartę", onclick:() => { gzMine[k + "e"] = 1; gzForce = true; renderPhone(true); }}));
+        return show();
       }
-      const ta = h("textarea", {id:"gzIn", maxlength:max, rows:3, placeholder:ph2, "aria-label":"Twoje dokończenie zdania"}); ta.value = gzMine[sk + "d"] || sent || "";
-      ta.oninput = () => { gzMine[sk + "d"] = ta.value; };   // szkic przetrwa przejęcie gry
-      const send = () => { const s = ta.value.replace(/\s+/g, " ").trim(); if (!s) return; gzMine[sk] = s; ["e", "d", "r"].forEach(x => delete gzMine[sk + x]); phoneDo("gz", k, s); gzForce = true; renderPhone(true); };
-      ta.onkeydown = e => { if (e.key === "Enter"){ e.preventDefault(); send(); } };
-      card.append(line(fills));
-      if (gzMine[sk + "r"]) card.append(h("p", {class:"gz-own", role:"alert", text:"To akurat prawda! Wymyśl kłamstwo."}));
-      card.append(ta, h("button", {class:"btn primary big", type:"button", text:"Wyślij", onclick:send}));
-    };
-    if (ph === "write"){
-      if (mode === "duel"){
-        const du = (Array.isArray(g.du) ? g.du : []).map(Number);
-        if (!du.includes(me)) return phoneWait(root, `Pojedynek: ${nm(du[0])} vs ${nm(du[1])}`, "Piszą. Za chwilę zagłosujesz na lepszą wersję.");
+      const hand = p.h.map(String); let sel = (gzMine[k] || []).filter(c => hand.includes(c));
+      const top = h("div", {}), go = h("button", {class:"btn primary big gz-go", type:"button"});
+      const btns = hand.map(c => h("button", {type:"button", class:"gz-c", onclick:() => {
+        sel = sel.includes(c) ? sel.filter(x => x !== c) : need === 1 ? [c] : sel.length < need ? sel.concat(c) : sel.slice(0, need - 1).concat(c);
+        gzMine[k] = sel; paint();
+      }}, h("span", {text:gzBig(c)}), h("i", {})));
+      const paint = () => {
+        btns.forEach((b, i) => { const n = sel.indexOf(hand[i]); b.classList.toggle("on", n >= 0); b.setAttribute("aria-pressed", n >= 0 ? "true" : "false"); b.lastChild.textContent = n >= 0 ? (need > 1 ? String(n + 1) : "✓") : ""; });
+        top.textContent = ""; top.append(gzBlack(g.bk, sel));
+        go.disabled = sel.length !== need; go.textContent = sel.length === need ? "Zagraj" : need > 1 ? `Wybierz 2 karty (${sel.length}/2)` : "Wybierz kartę";
+      };
+      go.onclick = tap(() => { if (sel.length !== need) return; delete gzMine[k + "e"]; if (JSON.stringify(sel) === JSON.stringify(played)){ gzForce = true; renderPhone(true); return; } send(go, sel); });
+      card.append(top, h("div", {class:"gz-hand"}, btns));
+      if (p.sw && !played.length){
+        let sure = false; const sw = h("button", {class:"btn gz-sw", type:"button", text:"Wymień całą rękę za 1 punkt"});
+        sw.onclick = tap(() => { if (!sure){ sure = true; sw.textContent = "Na pewno? Stracisz 1 punkt"; return; } send(sw, "swap"); });
+        card.append(sw);
       }
-      writer(["", ""], 0, mode === "chain" ? GZ_CHAINLEN : GZ_MAXLEN, mode === "liar" ? "Wymyśl wiarygodne kłamstwo…" : mode === "chain" ? "Dokończ pierwszą lukę…" : "Dokończ zdanie…");
-      root.append(card); return;
+      card.append(go); paint(); return show();
     }
-    if (ph === "write2"){
-      const f1 = (Array.isArray(g.f1) ? g.f1 : []).find(x => Array.isArray(x) && int(x[0], -1) === me);
-      if (!f1) return phoneWait(root, "Dwa w jednym", "Tym razem nie dokańczasz - czekaj na głosowanie.");
-      card.append(h("p", {class:"hint", text:"Ktoś zaczął - ty dokończ drugą lukę:"}));
-      writer([String(f1[1] || ""), ""], 1, GZ_CHAINLEN, "Dokończ drugą lukę…");
-      root.append(card); return;
+    if (ph === "read"){
+      if (!judging) return phoneWait(root, jn && !g.late ? `Czyta ${jn}` : "Odkrywamy karty", "Patrz na telewizor.");
+      const n = int(g.n, 1), sh = int(g.sh, 1), b = h("button", {class:"btn primary big gz-go", type:"button", text:sh < n ? "Odkryj następną" : "Wybierz najlepszą"});
+      b.onclick = tap(() => send(b, "next"));
+      card.append(h("p", {class:"hint", text:`Przeczytaj na głos · ${sh} z ${n}`}), gzBlack(g.bk, g.cur), b); return show();
     }
-    const choose = v => tap(() => { gzMine[k] = v; phoneDo("gz", k, v); gzForce = true; renderPhone(true); });
-    const picked = gzMine[k];
-    if (ph === "guess"){
-      card.append(line(g.a));
-      if (g.a && g.a === gzMine[mk + "0"]) card.append(h("p", {class:"gz-own", text:"To twoja odpowiedź - patrz, kto zgadnie!"}));
-      else card.append(h("p", {class:"hint", text:"Kto to napisał?"}), h("div", {class:"gz-btns"}, (PT.ros || []).map((p, i) => i === me ? null :
-        h("button", {type:"button", class:"gz-b" + (picked === i ? " on" : ""), onclick:choose(i)}, avEl(p[1]), h("span", {text:p[0]})))));
-      root.append(card); return;
-    }
-    if (ph === "point"){
-      card.append(h("p", {class:"gz-pline", text:g.p || ""}), h("div", {class:"gz-btns"}, (PT.ros || []).map((p, i) =>
-        h("button", {type:"button", class:"gz-b" + (picked === i ? " on" : ""), onclick:choose(i)}, avEl(p[1]), h("span", {text:i === me ? `${p[0]} (ty)` : p[0]})))));
-      root.append(card); return;
-    }
-    if (ph === "pick"){
-      const hs = int(g.hs, -1), cards = Array.isArray(g.cards) ? g.cards : [];
-      card.append(line(""), h("p", {class:"hint", text:hs === me ? "Wybierz po cichu - reszta zgaduje!" : `Co wybrał(a) ${nm(hs)}?`}),
-        h("div", {class:"gz-btns one"}, cards.map((c, i) => h("button", {type:"button", class:"gz-b" + (picked === i ? " on" : ""), onclick:choose(i)}, h("span", {class:"l", text:"ABCD"[i]}), h("span", {text:c})))));
-      root.append(card); return;
-    }
-    if (ph === "vote"){
-      const ans = Array.isArray(g.ans) ? g.ans : [];
-      if (mode === "duel" && (Array.isArray(g.du) ? g.du : []).map(Number).includes(me)) return phoneWait(root, "Reszta głosuje", "Trzymaj kciuki za swoją wersję!");
-      if (mode === "chain"){
-        card.append(h("p", {class:"hint", text:"Głosuj na najlepsze (nie na swoje)"}), h("div", {class:"gz-btns one"}, ans.map((x, i) => {
-          const [a1, a2] = Array.isArray(x) ? x : ["", ""], own = (!!a1 && a1 === gzMine[mk + "0"]) || (!!a2 && a2 === gzMine[mk + "1"]);
-          return h("button", {type:"button", class:"gz-b" + (picked === i ? " on" : ""), disabled:own, onclick:choose(i)}, h("span", {class:"l", text:String.fromCharCode(65 + i)}), h("span", {text:`${a1} … ${a2}${own ? " (twoje)" : ""}`}));
-        })));
-      } else {
-        card.append(line(""), h("p", {class:"hint", text:mode === "liar" ? "Które zakończenie jest prawdziwe?" : mode === "duel" ? "Która wersja lepsza?" : "Głosuj na najlepsze (nie na swoje)"}),
-          h("div", {class:"gz-btns one"}, ans.map((a, i) => { const mine = !!a && a === gzMine[mk + "0"];
-            return h("button", {type:"button", class:"gz-b" + (picked === i ? " on" : ""), disabled:mine, onclick:choose(i)}, h("span", {class:"l", text:String.fromCharCode(65 + i)}), h("span", {text:mine ? `${a} (twoje)` : a})); })));
-      }
-      root.append(card); return;
-    }
-    phoneWait(root, "Głupie zdania", "");
+    if (ph === "judge" && !judging) return phoneWait(root, `Wybiera ${jn}`, "Patrz na telewizor i trzymaj kciuki.");
+    const ans = (Array.isArray(g.ans) ? g.ans : []).filter(Array.isArray), own = PP && PP.gz && Array.isArray(PP.gz.pl) ? JSON.stringify(PP.gz.pl) : "", vote = ph === "vote"; let cur = gzMine[k] == null ? -1 : gzMine[k];
+    const go = h("button", {class:"btn primary big gz-go", type:"button", text:"Ta wygrywa!"});
+    const btns = ans.map((a, i) => { const mine = vote && own === JSON.stringify(a);
+      return h("button", {type:"button", class:"gz-c wide", disabled:mine, onclick:() => { gzMine[k] = cur = i; if (vote) phoneDo("gz", k, i); paint(); }},
+        h("span", {class:"l", text:String.fromCharCode(65 + i)}), h("span", {text:a.map(t => gzBig(String(t))).join(" / ") + (mine ? " (twoja)" : "")}), h("i", {})); });
+    const paint = () => { btns.forEach((b, i) => { b.classList.toggle("on", i === cur); b.setAttribute("aria-pressed", i === cur ? "true" : "false"); b.lastChild.textContent = i === cur ? "✓" : ""; }); go.disabled = cur < 0; };
+    go.onclick = tap(() => { if (cur >= 0) send(go, cur); });
+    card.append(gzBlack(g.bk), h("p", {class:"hint", text:vote ? (g.late ? "Sędzia nie wybrał. Zagłosuj na najlepszą kartę." : "Zagłosuj na najlepszą kartę.") : "Która jest najlepsza?"}), h("div", {class:"gz-hand one"}, btns));
+    if (!vote) card.append(go);
+    paint(); show();
   }
   gzLoadConf();
   var FRUITS = [["🍉", "Arbuzy"], ["🍓", "Truskawki"], ["🍊", "Pomarańcze"], ["🫐", "Borówki"], ["🍌", "Banany"], ["🍐", "Gruszki"]];
@@ -19914,6 +19724,7 @@ Impreza | drętwa | legendarna`
   var privAt = 0;
   function targSendPriv(force) {
     if (_S && _S.app === "floor") return sendJudgeAnswer();
+    if (_S && _S.app === "gz") return gzSendPriv(force);
     if (_S && _S.app === "cu") {
       cuSendPriv(force);
       return;
@@ -21309,7 +21120,7 @@ Impreza | drętwa | legendarna`
     if (app === "quiz" && (ph === "q" || ph === "reveal")) return ["q" + g.qi, `Pytanie ${int(g.qi, 1)}`, `z ${int(g.qn, 1)}`];
     if (app === "kzn" && ph && ph !== "setup" && ph !== "final") return ["k" + g.qi, `Pytanie ${int(g.qi, 1)}`, `z ${int(g.qn, 1)}`];
     if (app === "mys" && ph && ph !== "setup" && ph !== "final") return ["m" + g.r, `Runda ${int(g.r, 1)}`, int(g.tp, -1) >= 0 ? `telepata: ${tvName(int(g.tp, 0))}` : ""];
-    if (app === "gz" && ph === "round") return ["z" + g.ri, String(g.rt || "Runda"), `Runda ${int(g.ri, 1)} z ${int(g.rn, 1)}`];
+    if (app === "gz" && ph === "round") return ["z" + g.rn, `Runda ${int(g.rn, 1)}`, T.ros[int(g.jd, -1)] ? `Sędziuje ${tvName(int(g.jd, -1))}` : "Głosują wszyscy"];
     if (app === "pm" && ph === "draw") return ["p" + g.r, `Wydanie nr ${int(g.r, 1)}`, `z ${int(g.rn, 1)}`];
     if (app === "ank" && ph === "q") return ["a" + g.qi, `Pytanie ${int(g.qi, 1)}`, `z ${int(g.qn, 1)}`];
     if (app === "kal" && ph && ph !== "setup" && ph !== "final") return ["t" + g.tn, `Tura ${int(g.tn, 1)}`, (T.tm[int(g.team, 0) ? 1 : 0] || [""])[0]];
@@ -23974,7 +23785,7 @@ Impreza | drętwa | legendarna`
       phoneView={...PT,g:{...PT.g,got:[]}}
     }
     if (PT && PT.app === "gz" && PT.g && PT.g.dn) phoneView = Object.assign({}, PT, {g: Object.assign({}, PT.g, {dn: 0})});
-    var sig = JSON.stringify([PH, live, isEngine, lastEng && lastEng.name, PT ? sigOf(phoneView) : null, pChosen, PT && (PT.app === "targ" || PT.app === "floor" && PT.presenter) ? PP : 0]);
+    var sig = JSON.stringify([PH, live, isEngine, lastEng && lastEng.name, PT ? sigOf(phoneView) : null, pChosen, PT && (PT.app === "targ" || PT.app === "gz" || PT.app === "floor" && PT.presenter) ? PP : 0]);
     if (sig === pSig && (!force || (phoneView!==PT && document.querySelector('#hostMain .fmHand')))) return;
     pSig = sig;
     var root = isEngine ? vipPlayView() ? $("#hostMain") : null : $("#phoneRoot");
