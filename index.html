@@ -11156,6 +11156,8 @@ Impreza | drętwa | legendarna`
     renderChips();
   }
   function hostBanner(root) {
+    var old = root.querySelector("#handBanner");
+    if (old) old.remove();
     if (hostWaiting && vipMode()) root.prepend(h("div", {
       id: "handBanner",
       class: "rail",
@@ -23963,6 +23965,7 @@ Impreza | drętwa | legendarna`
     }
     if (PT && PT.app === "pm" && (pmHold() || pmReviewHold())) return;
     if (PT && PT.app === "gz" && gzHold()) return;
+    if (PT && PT.app === "quiz" && quizHold()) return;
     var live = phoneLive();
     // While answering, another player's vote must not replace the controls under a finger.
     let phoneView=PT
@@ -23989,7 +23992,7 @@ Impreza | drętwa | legendarna`
       if(refreshed&&restoreScroll)refreshed.scrollTop=restoreScroll
     } finally {
       if (keepId) {
-        var el = document.getElementById(keepId);
+        var el = root.querySelector("#" + keepId);
         if (el) {
           el.value = keepVal;
           el.focus();
@@ -25261,7 +25264,20 @@ Impreza | drętwa | legendarna`
   }, h("b", {
     text: top + " ✓"
   }), sub ? h("span",{text:sub}) : null);
-  var pOrd = {};
+  var pOrd = {},
+    pNum = {};
+  // Wszystko, od czego zależy ekran odpowiadania. Cudze odpowiedzi i nowi gracze tu nie wchodzą.
+  function quizSig(g, me) {
+    var qk = String(g.qk || ""),
+      t = myTeam(me);
+    return JSON.stringify([g.ph, qk, g.mode, !!g.run, me, t, PH.name, PH.av, pMenuOpen, pChosen[qk], pOrd[qk] || [],
+      (g.an || []).includes(me), (g.lock || []).includes(me), t >= 0 && Array.isArray(g.pk) && !!g.pk[t], (PT.dd || []).includes(DEV.slice(0, 12))]);
+  }
+  // Nie przerysowuj pytania w trakcie odpowiadania: znika wpisana liczba, klawiatura i przycisk spod palca.
+  function quizHold() {
+    var c = document.querySelector((isEngine ? "#hostMain" : "#phoneRoot") + " .pcard[data-qs]");
+    return !!(c && PH.joined && phoneLive() && c.dataset.qs === quizSig(PT.g || {}, myIdx()));
+  }
   function phoneQuiz(root, g, me) {
     var ph = g.ph,
       solo = g.mode === "solo";
@@ -25354,11 +25370,12 @@ Impreza | drętwa | legendarna`
         sent = true;
       }
     }
+    if (can) card.dataset.qs = quizSig(g, me);
     if (sent) {
       card.append(sentBox(!solo && chosen == null ? "Drużyna odpowiedziała" : "Odpowiedź wysłana",
         chosen != null ? showMine(chosen) : ""));
     } else if (ty === "num") {
-      var inp = h("input", {type: "text", inputmode: "decimal", autocomplete: "off", placeholder: g.u ? "liczba (" + g.u + ")" : "wpisz liczbę", disabled: !can, "aria-label": "Twoja liczba"});
+      var inp = h("input", {type: "text", id: "qn-" + qk.replace(/\W/g, "-"), inputmode: "decimal", autocomplete: "off", value: pNum[qk] || "", oninput: () => pNum[qk] = inp.value, placeholder: g.u ? "liczba (" + g.u + ")" : "wpisz liczbę", disabled: !can, "aria-label": "Twoja liczba"});
       var send = () => {
         var v = Number(String(inp.value).replace(/\s/g, "").replace(",", "."));
         if (!can || String(inp.value).trim() === "" || !isFinite(v)) {
