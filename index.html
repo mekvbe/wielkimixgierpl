@@ -14882,13 +14882,20 @@ Impreza | drętwa | legendarna`
     changed();
   }
   var quizKey = () => _S.quiz.key + ":" + _S.quiz.qi;
+  // „8.849” to 8849. Gdy odpowiedź ma część ułamkową (maraton: 42,195), pojedyncza kropka jest przecinkiem.
+  function qzNum(v, n) {
+    var s = String(v == null ? "" : v).replace(/\s/g, "");
+    if (typeof v === "string" && /^-?[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/.test(s) && !(n != null && !Number.isInteger(n) && /^[^.]*\.\d+$/.test(s))) s = s.replace(/\./g, "");
+    s = s.replace(",", ".");
+    return /^-?(\d+\.?\d*|\.\d+)$/.test(s) ? Number(s) : NaN;
+  }
   // jedna funkcja przyjmuje odpowiedzi wszystkich typów: v = numer odpowiedzi, liczba albo kolejność
   function quizTake(idx, qk, v) {
     var z = _S.quiz;
     if (z.phase !== "q" || qk !== quizKey() || !_S.roster[idx]) return;
     var q = quizQ();
     if (q.ty === "num") {
-      v = Number(v);
+      v = qzNum(typeof v === "string" ? v.slice(0, 40) : v, q.n);
       if (!isFinite(v)) return;
     } else if (q.ty === "ord") {
       if (!Array.isArray(v) || v.length !== q.a.length) return;
@@ -23930,6 +23937,7 @@ Impreza | drętwa | legendarna`
       electionTick();
       if (!isEngine) renderPhone();
     }, 1000);
+    setInterval(quizAutoSend, 200);
     requestAnimationFrame(phoneFrame);
     renderPhone(true);
   }
@@ -25410,6 +25418,21 @@ Impreza | drętwa | legendarna`
     var c = document.querySelector((isEngine ? "#hostMain" : "#phoneRoot") + " .pcard[data-qs]");
     return !!(c && PH.joined && phoneLive() && c.dataset.qs === quizSig(PT.g || {}, myIdx()));
   }
+  // Tekst idzie do gospodarza bez zmian, bo tylko on wie, czy kropka oznacza tysiące czy ułamek.
+  function quizSendNum(qk) {
+    var s = String(pNum[qk] || "").trim().slice(0, 40);
+    if (!isFinite(qzNum(s))) return false;
+    pChosen[qk] = s;
+    phoneDo("ans", qk, s);
+    renderPhone(true);
+    return true;
+  }
+  // Tuż przed końcem czasu wyślij liczbę, której gracz nie zdążył zatwierdzić. Zapas jest na drogę do gospodarza.
+  function quizAutoSend() {
+    var g = PT && PT.app === "quiz" && PT.g;
+    if (!g || g.ph !== "q" || g.ty !== "num" || !g.run || pChosen[g.qk] != null || !quizHold()) return;
+    if ((Number(g.t) || 0) - (Date.now() - pRecv) <= 1200) quizSendNum(String(g.qk));
+  }
   function phoneQuiz(root, g, me) {
     var ph = g.ph,
       solo = g.mode === "solo";
@@ -25446,7 +25469,7 @@ Impreza | drętwa | legendarna`
       img ? cuIsImg(img) ? h("div", {class: "pimg"}, h("img", {src: img, alt: ""})) : h("div", {class: "pimg", text: img}) : null,
       h("div", {class: "pbig", text: String(g.q || "")}));
     var ans = Array.isArray(g.a) ? g.a : [];
-    var showMine = v => ty === "num" ? String(v).replace(".", ",") + (g.u ? " " + g.u : "") : ty === "ord" ? (Array.isArray(v) ? v.map(i => ans[int(i, 0)]).join(" → ") : "") : ans[v] != null ? `${"ABCD"[v]}. ${ans[v]}` : "";
+    var showMine = v => ty === "num" ? (typeof v === "string" ? v : String(v).replace(".", ",")) + (g.u ? " " + g.u : "") : ty === "ord" ? (Array.isArray(v) ? v.map(i => ans[int(i, 0)]).join(" → ") : "") : ans[v] != null ? `${"ABCD"[v]}. ${ans[v]}` : "";
     if (ph === "reveal") {
       var ok = int(g.ok, -1);
       var st = ["", ""],
@@ -25509,14 +25532,8 @@ Impreza | drętwa | legendarna`
     } else if (ty === "num") {
       var inp = h("input", {type: "text", id: "qn-" + qk.replace(/\W/g, "-"), inputmode: "decimal", autocomplete: "off", value: pNum[qk] || "", oninput: () => pNum[qk] = inp.value, placeholder: g.u ? "liczba (" + g.u + ")" : "wpisz liczbę", disabled: !can, "aria-label": "Twoja liczba"});
       var send = () => {
-        var v = Number(String(inp.value).replace(/\s/g, "").replace(",", "."));
-        if (!can || String(inp.value).trim() === "" || !isFinite(v)) {
-          inp.focus();
-          return;
-        }
-        pChosen[qk] = v;
-        phoneDo("ans", qk, v);
-        renderPhone(true);
+        pNum[qk] = inp.value;
+        if (!can || !quizSendNum(qk)) inp.focus();
       };
       inp.onkeydown = e => {
         if (e.key === "Enter") send();
