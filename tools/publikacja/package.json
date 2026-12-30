@@ -1,0 +1,11 @@
+{
+  "name": "wielkimixgierpl-publikacja",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=22"},
+  "scripts": {"build": "node build.mjs"},
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "terser": "5.51.4"
+  }
+}

@@ -3,7 +3,9 @@ import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
 const context = {window:{}};
 runInNewContext(readFileSync(new URL("../firebase-config.js",import.meta.url),"utf8"),context);
-const {apiKey,databaseURL} = context.window.WMG_FIREBASE;
+const {databaseURL} = context.window.WMG_FIREBASE;
+// Klucz strony może być ograniczony do jej domeny. Wtedy zadanie potrzebuje własnego (sekret WMG_SWEEP_KEY).
+const apiKey = process.env.WMG_SWEEP_KEY || context.window.WMG_FIREBASE.apiKey;
 const auth = (action,body) => fetch("https://identitytoolkit.googleapis.com/v1/accounts:"+action+"?key="+apiKey,
   {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
 const login = await auth("signUp",{returnSecureToken:true});
