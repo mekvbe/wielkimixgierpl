@@ -168,7 +168,7 @@
     }
     function krokPlanszy(g, k) {
       const e = U.e, r = X.ruch(true), co = {rura: `${N(k.a)} dokłada rurę`, wybuch: "Rura zniszczona", sprzet: `${N(k.c)}: ${g.w.br && g.w.br[k.c] ? "awaria" : "sprzęt działa"}`, odrzut: `${N(k.a)} odrzuca kartę`}[k.pl];
-      e.napis.textContent = k.pl === "jazda" ? opisRuchu({i: k.a, typ: k.id, dl: k.dl}, N) : co + (k.dl ? ` (kot +${k.dl}%)` : ""); e.napis.className = "sz-napis jest";
+      e.napis.textContent = k.pl === "jazda" ? opisRuchu({i: k.a, typ: k.id, dl: k.dl}, N) : co + (k.dl ? ` (kot ${k.dl > 0 ? "+" : "−"}${Math.abs(k.dl)}%)` : ""); e.napis.className = "sz-napis jest";
       if (k.pl === "rura") {
         rysuj(g, {nowa: k.p});
         const [x, y] = B.xy(k.p), n = e.pl.querySelector('[data-p="nowawT"]'); graj(8, U.od / 1000, k.dur);

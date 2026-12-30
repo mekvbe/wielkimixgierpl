@@ -28,7 +28,7 @@
       "W swojej turze zagraj jedną kartę albo odrzuć ją zakrytą. Potem dobierasz nową, dopóki są w talii.",
       "Ekipa buduje rury od bazy do trzech lodówek. Ser jest tylko w jednej. Rury odcięte od bazy szarzeją i nie działają.",
       "Zepsuty klucz, latarka lub kask blokują budowanie. Naprawa usuwa jedną awarię. Petarda usuwa rurę, a węch w sekrecie sprawdza lodówkę.",
-      "Awarie i petardy budzą kota. Telefon pokazuje, o ile, zanim zatwierdzisz. Przy 100% kot się budzi i runda się kończy.",
+      "Awarie i petardy budzą kota, a każda naprawa uspokaja go o 5%. Telefon pokazuje zmianę, zanim zatwierdzisz. Przy 100% kot się budzi i runda się kończy.",
       "Ekipa wygrywa rundę, gdy dotrze do sera. Jeśli obudzi się kot albo wszystkim skończą się karty, wygrywają agenci.",
       "Za ser każda osoba z ekipy dostaje 3 porcje. Zamknięcie trasy i własna czynna rura na złotym polu dają po 1 porcji. Za porażkę ekipy agent dostaje od 3 do 5 porcji."],
     H: ["Wszyscy prowadzicie jeden wózek. Dojedźcie do lodówki z serem i wróćcie z nim do bazy, zanim kot się obudzi albo skończą się ruchy.",
@@ -167,7 +167,7 @@
       };
       const zep = [1, 2, 4].filter(v => w.br[ja] & v), wech = Object.keys(p.wech || {});
       kon.append(gora(`Runda ${g.r} z 3 • Twoje porcje: ${p.suma}`), plansza(r, stuk, id != null && (s.precz || !naPlanszy) ? 120 : 220));
-      const huk = id != null && !s.precz && w.cat != null ? Z.halas(g.pl.length, id) : 0, po = Math.min(100, w.cat + huk);
+      const huk = id != null && !s.precz && w.cat != null ? Math.max(-w.cat, Z.halas(id)) : 0, po = Math.min(100, w.cat + huk);
       if (w.cat != null) kon.append(pasekKota(w.cat, huk, huk, po));
       const stany = h("div", {class: "sz-stany"});
       zep.forEach(v => { const e = h("span", {class: "zly"}); e.innerHTML = O.ikona(v); e.append(O.IKONA[v] + ": awaria"); stany.append(e); });
@@ -179,7 +179,7 @@
       }));
       const dol = h("div", {class: "sz-dol"}, reka); kon.append(dol);
       if (!s) { dol.append(h("p", {class: "hint sz-podp", text: !p.reka.length ? "Nie masz już kart. Czekaj na koniec rundy." : m ? "Wybierz kartę" : g.os ? O.opisRuchu(g.os, N) : "Możesz obejrzeć swoje karty"})); return; }
-      const K = karta(id); dol.append(h("div", {class: "sz-op"}, h("b", {text: K.n}), huk && po >= 100 ? h("p", {class: "why", text: "Ten ruch obudzi kota i skończy rundę!"}) : null, h("span", {text: s.precz ? "Karta trafi na stos zakryta. Nikt jej nie zobaczy." : K.o + (huk && po < 100 ? ` Budzi kota o ${huk}%.` : "")})));
+      const K = karta(id); dol.append(h("div", {class: "sz-op"}, h("b", {text: K.n}), huk > 0 && po >= 100 ? h("p", {class: "why", text: "Ten ruch obudzi kota i skończy rundę!"}) : null, h("span", {text: s.precz ? "Karta trafi na stos zakryta. Nikt jej nie zobaczy." : K.o + (huk < 0 ? ` Uspokaja kota o ${-huk}%.` : huk && po < 100 ? ` Budzi kota o ${huk}%.` : "")})));
       if (!m) return;
       if (!s.precz && !naPlanszy) {
         const cel = a => { const on = s.p === a.p && s.v === a.v; return h("button", {type: "button", class: "sz-cel-b" + (on ? " on" : ""), "aria-pressed": String(on), onclick: () => { s.p = a.p; s.v = a.v; maluj(); }}, id === "nose" ? h("i", {class: "sz-lit", text: "ABC"[a.p]}) : awatar(a.p), h("span", {}, id === "nose" ? "Lodówka " + "ABC"[a.p] : a.p === ja ? "Ty" : N(a.p), a.v ? h("small", {text: O.IKONA[a.v]}) : null)); };

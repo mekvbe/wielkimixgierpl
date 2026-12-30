@@ -190,14 +190,16 @@ test("porażka: nagroda agentów zależy od ich faktycznej liczby", () => {
   }
 });
 
-test("kot w Klasycznym: budzą go tylko awarie i petardy, przy 100% wygrywają agenci", () => {
+test("kot w Klasycznym: budzą go awarie i petardy, naprawa uspokaja, przy 100% wygrywają agenci", () => {
   for (let n = 3; n <= 10; n++) {
-    const huk = S.USTAWIENIA[n].huk, z = pusta(n); z.board[P(1, 2)] = 15; z.board[P(2, 2)] = 15; z.turn = 0;
-    assert.equal(z.cat, 0); assert.deepEqual(["bomb", "b1", "b2", "b4", "f1", "f3", "nose", 10, 17].map(id => S.halas(n, id)), [huk, 10, 10, 10, 0, 0, 0, 0, 0]);
+    const huk = 20, z = pusta(n); z.board[P(1, 2)] = 15; z.board[P(2, 2)] = 15; z.turn = 0;
+    assert.equal(z.cat, 0); assert.deepEqual(["bomb", "b1", "b2", "b4", "f1", "f3", "nose", 10, 17].map(id => S.halas(id)), [huk, 10, 10, 10, -5, -5, 0, 0, 0]);
     const ruch = (karta, v) => { z.turn = 0; z.hands[0][0] = karta; return S.ruchKlasyczny(z, Object.assign({k: 0, m: 0}, v)); };
     assert.equal(ruch("b2", {p: 1}).halas, 10); assert.equal(z.cat, 10);
     assert.equal(ruch("bomb", {p: P(2, 2)}).halas, huk); assert.equal(z.cat, 10 + huk);
-    for (const [k, v] of [["f2", {p: 1, v: 2}], ["nose", {p: 0}], [15, {p: P(2, 2), m: 15}], ["bomb", {p: -1}]]) { assert.equal(ruch(k, v).halas, undefined); assert.equal(z.cat, 10 + huk); }
+    for (const [k, v] of [["nose", {p: 0}], [15, {p: P(2, 2), m: 15}], ["bomb", {p: -1}]]) { assert.equal(ruch(k, v).halas, undefined); assert.equal(z.cat, 10 + huk); }
+    const f = ruch("f2", {p: 1, v: 2}); assert.ok(f.typ === "naprawa" && f.halas === -5); assert.equal(z.cat, 5 + huk);
+    z.cat = 0; z.broken[1] = 2; assert.equal(ruch("f2", {p: 1, v: 2}).halas, 0); assert.equal(z.cat, 0, "czujność nie spada poniżej zera");
     z.cat = 95; const e = ruch("bomb", {p: P(2, 2)});
     assert.ok(e.halas === huk && z.cat === 100 && z.done && !z.win);
     assert.deepEqual(z.award, z.award.map((_, i) => i === 1 ? 5 : 0)); assert.throws(() => S.ruchKlasyczny(z, {k: 0, p: -1}));
@@ -217,7 +219,7 @@ test("kot w Klasycznym: balans botów", () => {
       if (z.win) win++; else if (z.cat >= 100) kot++;
     }
     op.push(`${n}: ${Math.round(100 * win / ile)}/${Math.round(100 * kot / ile)}`);
-    assert.ok(win / ile > .38 && win / ile < .62, `N=${n}: ekipa ${win / ile}`); assert.ok(kot / ile > .04 && kot / ile < .4, `N=${n}: kot ${kot / ile}`);
+    assert.ok(win / ile > .38 && win / ile < .62, `N=${n}: ekipa ${win / ile}`); assert.ok(kot / ile > .02 && kot / ile < .4, `N=${n}: kot ${kot / ile}`);
   }
   console.log("   gracze: wygrane ekipy % / pobudki kota %:", op.join(", "));
 });
