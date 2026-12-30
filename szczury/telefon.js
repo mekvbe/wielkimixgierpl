@@ -28,7 +28,8 @@
       "W swojej turze zagraj jedną kartę albo odrzuć ją zakrytą. Potem dobierasz nową, dopóki są w talii.",
       "Ekipa buduje rury od bazy do trzech lodówek. Ser jest tylko w jednej. Rury odcięte od bazy szarzeją i nie działają.",
       "Zepsuty klucz, latarka lub kask blokują budowanie. Naprawa usuwa jedną awarię. Petarda usuwa rurę, a węch w sekrecie sprawdza lodówkę.",
-      "Ekipa wygrywa rundę, gdy dotrze do sera. Jeśli wszystkim skończą się karty, wygrywają agenci.",
+      "Awarie i petardy budzą kota. Telefon pokazuje, o ile, zanim zatwierdzisz. Przy 100% kot się budzi i runda się kończy.",
+      "Ekipa wygrywa rundę, gdy dotrze do sera. Jeśli obudzi się kot albo wszystkim skończą się karty, wygrywają agenci.",
       "Za ser każda osoba z ekipy dostaje 3 porcje. Zamknięcie trasy i własna czynna rura na złotym polu dają po 1 porcji. Za porażkę ekipy agent dostaje od 3 do 5 porcji."],
     H: ["Wszyscy prowadzicie jeden wózek. Dojedźcie do lodówki z serem i wróćcie z nim do bazy, zanim kot się obudzi albo skończą się ruchy.",
       "W ekipie jest co najmniej jeden koci agent. Każdy zna tylko swoją rolę.",
@@ -142,6 +143,11 @@
       ustaw(); return box;
     }
 
+    // Czujność kota: teraz, a po wybraniu ruchu także to, co się zmieni
+    function pasekKota(cat, a, dl, po) {
+      return h("div", {class: "sz-tkot", "data-stan": (a ? po : cat) >= 75 ? "zle" : (a ? po : cat) >= 45 ? "uwaga" : "ok"}, h("span", {text: "Czujność kota"}), h("div", {class: "sz-pasek"}, h("i", {style: `transform:scaleX(${Math.min(cat, a ? po : 100) / 100})`}), a ? h("u", {style: `left:${Math.min(cat, po)}%;width:${Math.abs(po - cat)}%`, class: dl < 0 ? "mniej" : ""}) : null), h("b", {class: "num", text: a ? `${cat}% → ${po}%` : cat + "%"}));
+    }
+
     /* ---------- KLASYCZNY ---------- */
     const twarz = (id, m) => typeof id === "number" ? svgEl("-56 -56 112 112", B.rura(m || id, 0, 0, true)) :
       id === "bomb" ? svgEl("-90 -150 180 215", P.R.petarda("pk")) : id === "nose" ? svgEl("-190 -420 380 440", `<g>${P.szczur("wn", {f: "hsl(210 34% 66%)", k: "#ffb547", usta: "s"})}</g>`) :
@@ -160,7 +166,9 @@
         s.p = naj; maluj();
       };
       const zep = [1, 2, 4].filter(v => w.br[ja] & v), wech = Object.keys(p.wech || {});
-      kon.append(gora(`Runda ${g.r} z 3 • Twoje porcje: ${p.suma}`), plansza(r, stuk));
+      kon.append(gora(`Runda ${g.r} z 3 • Twoje porcje: ${p.suma}`), plansza(r, stuk, id != null && (s.precz || !naPlanszy) ? 120 : 220));
+      const huk = id != null && !s.precz && w.cat != null ? Z.halas(g.pl.length, id) : 0, po = Math.min(100, w.cat + huk);
+      if (w.cat != null) kon.append(pasekKota(w.cat, huk, huk, po));
       const stany = h("div", {class: "sz-stany"});
       zep.forEach(v => { const e = h("span", {class: "zly"}); e.innerHTML = O.ikona(v); e.append(O.IKONA[v] + ": awaria"); stany.append(e); });
       wech.forEach(n => stany.append(h("span", {class: p.wech[n] ? "ser" : ""}, `Lodówka ${"ABC"[n]}: ${p.wech[n] ? "ser" : "pusta"}`)));
@@ -171,7 +179,7 @@
       }));
       const dol = h("div", {class: "sz-dol"}, reka); kon.append(dol);
       if (!s) { dol.append(h("p", {class: "hint sz-podp", text: !p.reka.length ? "Nie masz już kart. Czekaj na koniec rundy." : m ? "Wybierz kartę" : g.os ? O.opisRuchu(g.os, N) : "Możesz obejrzeć swoje karty"})); return; }
-      const K = karta(id); dol.append(h("div", {class: "sz-op"}, h("b", {text: K.n}), h("span", {text: s.precz ? "Karta trafi na stos zakryta. Nikt jej nie zobaczy." : K.o})));
+      const K = karta(id); dol.append(h("div", {class: "sz-op"}, h("b", {text: K.n}), huk && po >= 100 ? h("p", {class: "why", text: "Ten ruch obudzi kota i skończy rundę!"}) : null, h("span", {text: s.precz ? "Karta trafi na stos zakryta. Nikt jej nie zobaczy." : K.o + (huk && po < 100 ? ` Budzi kota o ${huk}%.` : "")})));
       if (!m) return;
       if (!s.precz && !naPlanszy) {
         const cel = a => { const on = s.p === a.p && s.v === a.v; return h("button", {type: "button", class: "sz-cel-b" + (on ? " on" : ""), "aria-pressed": String(on), onclick: () => { s.p = a.p; s.v = a.v; maluj(); }}, id === "nose" ? h("i", {class: "sz-lit", text: "ABC"[a.p]}) : awatar(a.p), h("span", {}, id === "nose" ? "Lodówka " + "ABC"[a.p] : a.p === ja ? "Ty" : N(a.p), a.v ? h("small", {text: O.IKONA[a.v]}) : null)); };
@@ -195,8 +203,7 @@
       const r = B.chaos({D: u.D, x: w.x, s: w.s, bu: a === "build" && plan ? {"1": d === 1 ? plan.b : w.bu[0], "-1": d === -1 ? plan.b : w.bu[1]} : {"1": w.bu[0], "-1": w.bu[1]}, de: a ? d : w.de, fl: plan ? plan.flow : w.fl, got: !!w.got, wr: w.wr, serW: w.got ? w.de : 0, duch: plan && plan.track.length ? plan.track[plan.track.length - 1] : null}, "P");
       kon.append(gora(`Ruch ${Math.min(w.t + 1, u.lim)} z ${u.lim}` + (p.ser ? ` • ser jest w ${p.ser === 1 ? "A" : "B"}` : "")), plansza(r, null, 130));
       const dl = a ? Z.koszt(G0, a) : 0, po = Math.max(0, Math.min(100, w.cat + dl));
-      const pas = h("div", {class: "sz-tkot", "data-stan": (a ? po : w.cat) >= 75 ? "zle" : (a ? po : w.cat) >= 45 ? "uwaga" : "ok"}, h("span", {text: "Czujność kota"}), h("div", {class: "sz-pasek"}, h("i", {style: `transform:scaleX(${Math.min(w.cat, a ? po : 100) / 100})`}), a ? h("u", {style: `left:${Math.min(w.cat, po)}%;width:${Math.abs(po - w.cat)}%`, class: dl < 0 ? "mniej" : ""}) : null), h("b", {class: "num", text: a ? `${w.cat}% → ${po}%` : w.cat + "%"}));
-      kon.append(pas);
+      kon.append(pasekKota(w.cat, a, dl, po));
       const dol = h("div", {class: "sz-dol"}); kon.append(dol);
       if (pil && g.ph === "tura" && w.tu === ja) dol.append(h("p", {class: "why", text: "Ktoś Cię pilnuje. W tej turze możesz tylko budować albo jechać."}));
       if (!a) {

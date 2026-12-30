@@ -78,7 +78,7 @@ function mecz(n, tryb, opcje) {
     assert.equal(p.stan.sz.phase, "tura"); assert.equal(p.G.tura(), starter);
     const byli = new Set(); let ost = null;
     while (p.stan.sz.phase === "tura") {
-      s = p.stan.sz; const i = p.G.tura(), q = p.G.znacznik(), v = ruchTelefonu(p, i), przed = JSON.stringify(s.g), kot = s.g.cat;
+      s = p.stan.sz; const i = p.G.tura(), q = p.G.znacznik(), v = ruchTelefonu(p, i), przed = JSON.stringify(s.g), kot = s.g.cat, budzi = tryb === "C" && v.p !== -1 ? Z.halas(n, s.g.hands[i][v.k]) : 0;
       byli.add(i); ost = i;
       wyslij(p, (i + 1) % n, q, v); wyslij(p, i, "stary:1", v); wyslij(p, i, q, {k: 99, p: 3}); wyslij(p, i, q, {id: "hack", d: 1});
       if (tryb === "C") wyslij(p, i, q, {k: 0, p: Z.BAZA, m: 15});
@@ -88,6 +88,7 @@ function mecz(n, tryb, opcje) {
       const po = JSON.stringify(p.stan.sz.g); wyslij(p, i, q, v); wyslij(p, (i + 1) % n, p.G.znacznik(), v);
       assert.equal(JSON.stringify(p.stan.sz.g), po, "powtórzona akcja policzona dwa razy");
       if (tryb === "H" && !s.g.done) { assert.equal(s.g.cat, Math.max(0, Math.min(100, kot + v.__koszt)), "telefon pokazał inny koszt"); assert.deepEqual([s.g.x], [v.__plan.x], "telefon pokazał inne pole"); }
+      if (tryb === "C") { assert.equal(s.g.cat, Math.min(100, kot + budzi), "telefon pokazał inny koszt"); if (s.g.cat >= 100) assert.ok(s.g.done && !s.g.win); }
       // Odświeżenie gospodarza w połowie animacji: stan wraca z kopii JSON.
       if (o.wznow && p.stan.sz.phase === "film") { p.G.tick(700); const f = JSON.stringify(p.stan.sz.g); p.stan.sz = kopia(p.stan.sz); assert.equal(JSON.stringify(p.stan.sz.g), f); }
       doTury(p, o.film);
@@ -95,7 +96,7 @@ function mecz(n, tryb, opcje) {
     }
     s = p.stan.sz; assert.equal(byli.size, tryb === "C" ? byli.size : Math.min(n, s.g.t));
     if (tryb === "H") { assert.equal(s.phase, "final"); const w = kopia(p.G.publiczne().wy); assert.deepEqual(w.ag, kopia(s.g.agents)); return {p, ruchow, prywatnych, najw, win: w.win}; }
-    assert.equal(s.phase, "runda"); assert.deepEqual(kopia(s.sumy), kopia(s.g.points));
+    assert.equal(s.phase, "runda"); assert.equal(p.G.publiczne().wy.powod, s.g.win ? "" : s.g.cat >= 100 ? "kot" : "karty"); assert.deepEqual(kopia(s.sumy), kopia(s.g.points));
     const sumy = kopia(s.sumy); p.G.tick(5000); p.G.pomin(); assert.deepEqual(kopia(p.stan.sz.sumy), sumy, "punkty policzone dwa razy");
     const nagrody = p.stan.sz.players.map((_, i) => p.G.prywatne(i).sz.nag); assert.ok(nagrody.every(x => Number.isInteger(x) && x >= 0));
     assert.equal(s.runda, r); p.G.dalej();
@@ -148,7 +149,7 @@ const testy = {
         const u = kopia(p.G.pokazPakiet()), k = u.f.k; ost = k;
         assert.ok(k.s || k.pl); assert.ok(u.w); assert.equal(k.wp, undefined); if (k.s && sceny[sceny.length - 1] !== k.s) sceny.push(k.s);
         assert.ok(!["karty", "ogon", "home", "catch", "skarpeta", "wech", "sniff", "mark"].includes(k.s), "zdradza: " + k.s);
-        if (k.s === "ser") assert.ok(k.stop > 0 && k.stop < 760, "widać zawartość lodówki"); assert.doesNotMatch(JSON.stringify(u), /agen/); if (id === "C") assert.deepEqual(u.w.o, []);
+        if (k.s === "ser") assert.ok(k.stop > 0 && k.stop < 760, "widać zawartość lodówki"); assert.doesNotMatch(JSON.stringify(u), /agen/); if (id === "C") { assert.deepEqual(u.w.o, []); assert.ok([0, 10, 30].includes(u.w.cat)); }
         p.G.tick(100); ms += 100;
       }
       assert.equal(p.G.demo.on, false); assert.ok(ost.koniec); sek[id] = ms / 1000; assert.ok(ms > 15000 && ms < 40000, "czas " + ms);

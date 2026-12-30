@@ -58,7 +58,7 @@
       if (g.m === "C") {
         const b = [];
         for (const p in g.board) b.push([+p, g.board[p]]);
-        return {b, zl: Z.ZLOTE.filter(q => g.owners[q] != null).map(q => [q, g.owners[q]]), o: g.open.slice(), br: g.broken.slice(), rk: g.hands.map(h => h.length), d: g.deck.length, tu: g.turn, t: g.t, ser: g.win ? g.gold : -1};
+        return {b, zl: Z.ZLOTE.filter(q => g.owners[q] != null).map(q => [q, g.owners[q]]), o: g.open.slice(), br: g.broken.slice(), rk: g.hands.map(h => h.length), d: g.deck.length, tu: g.turn, t: g.t, ser: g.win ? g.gold : -1, cat: g.cat};
       }
       return {x: g.x, s: g.side, bu: [g.built[1], g.built[-1]], de: g.dest, fl: g.flow, got: g.got ? 1 : 0, wr: g.wrong, cat: g.cat, t: g.t, tu: Z.kolej(g), wa: g.watched.slice(), st: g.start};
     }
@@ -99,11 +99,12 @@
           if (e.ser) s.ost.ser = 1;
         } else if (e.typ === "awaria" || e.typ === "naprawa") {
           Object.assign(s.ost, {c: e.p, v: e.v});
-          kroki.push({s: e.typ, a: i, c: e.p, v: e.v, zo: e.zostaje || 0, w: v0}, {pl: "sprzet", a: i, c: e.p, w: v1, dur: 900});
-        } else if (e.typ === "petarda") kroki.push({s: "petarda", a: i, w: v0}, {pl: "wybuch", a: i, p: e.p, m: e.m, w: v1, dur: 1200});
+          kroki.push({s: e.typ, a: i, c: e.p, v: e.v, zo: e.zostaje || 0, w: v0}, {pl: "sprzet", a: i, c: e.p, dl: e.halas, w: v1, dur: e.halas ? 1300 : 900});
+        } else if (e.typ === "petarda") kroki.push({s: "petarda", a: i, w: v0}, {pl: "wybuch", a: i, p: e.p, m: e.m, dl: e.halas, w: v1, dur: 1300});
         else if (e.typ === "wech") { s.ost.lit = Z.LITERY[e.p]; kroki.push({s: "wech", a: i, lit: Z.LITERY[e.p], w: v0}); }
         else kroki.push({pl: "odrzut", a: i, w: v1, dur: 1000});
-        if (g.done) { if (!g.win) kroki.push({s: "catch", n: g.n, w: v1, powod: "karty"}); kroki.push(...odsloniecie(g, v1)); }
+        if (e.halas) s.ost.dl = e.halas;
+        if (g.done) { if (!g.win) kroki.push({s: "catch", n: g.n, w: v1, powod: g.cat >= 100 ? "kot" : "karty"}); kroki.push(...odsloniecie(g, v1)); }
       } else {
         const i = e.i, id = e.typ;
         s.ost = {i, typ: id, c: e.mark, dl: e.delta, po: e.po};
@@ -217,7 +218,7 @@
       const s = z();
       return s.sumy.map((p, i) => ({i, p, m: 1 + s.sumy.filter(x => x > p).length})).sort((a, b) => b.p - a.p || a.i - b.i);
     }
-    const wynik = () => { const g = z().g; return {win: g.win ? 1 : 0, ag: g.agents.slice(), ser: g.m === "C" ? g.gold : (g.gold === 1 ? 0 : 1), powod: g.win ? "" : g.m === "C" ? "karty" : g.cat >= 100 ? "kot" : "limit"}; };
+    const wynik = () => { const g = z().g; return {win: g.win ? 1 : 0, ag: g.agents.slice(), ser: g.m === "C" ? g.gold : (g.gold === 1 ? 0 : 1), powod: g.win ? "" : g.cat >= 100 ? "kot" : g.m === "C" ? "karty" : "limit"}; };
 
     /* ---------- PAKIETY ---------- */
     function publiczne() {

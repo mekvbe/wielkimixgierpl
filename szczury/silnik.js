@@ -7,17 +7,18 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  // N -> k: zamiany rur na skrzyżowania, agC: agenci w puli ról, reka: karty na rękę (Klasyczny);
+  // N -> k: zamiany rur na skrzyżowania, agC: agenci w puli ról, reka: karty na rękę,
+  //      huk: o ile petarda budzi kota (Klasyczny);
   //      ag: agenci, D: długość trasy, B: średni koszt tury, lim: limit tur (Chaos)
   const USTAWIENIA = {
-    3: {k: 2, agC: 1, reka: 6, ag: 1, D: 7, B: 6.125, lim: 24},
-    4: {k: 0, agC: 1, reka: 6, ag: 1, D: 7, B: 7, lim: 24},
-    5: {k: 3, agC: 2, reka: 6, ag: 1, D: 7, B: 7.625, lim: 24},
-    6: {k: 2, agC: 2, reka: 5, ag: 2, D: 7, B: 6.375, lim: 24},
-    7: {k: 4, agC: 3, reka: 5, ag: 2, D: 9, B: 5.25, lim: 28},
-    8: {k: 3, agC: 3, reka: 4, ag: 2, D: 9, B: 5.625, lim: 32},
-    9: {k: 2, agC: 3, reka: 4, ag: 3, D: 11, B: 3.75, lim: 36},
-    10: {k: 4, agC: 4, reka: 4, ag: 3, D: 11, B: 4.25, lim: 40}
+    3: {k: 2, agC: 1, reka: 6, huk: 20, ag: 1, D: 7, B: 6.125, lim: 24},
+    4: {k: 0, agC: 1, reka: 6, huk: 20, ag: 1, D: 7, B: 7, lim: 24},
+    5: {k: 3, agC: 2, reka: 6, huk: 20, ag: 1, D: 7, B: 7.625, lim: 24},
+    6: {k: 2, agC: 2, reka: 5, huk: 20, ag: 2, D: 7, B: 6.375, lim: 24},
+    7: {k: 4, agC: 3, reka: 5, huk: 15, ag: 2, D: 9, B: 5.25, lim: 28},
+    8: {k: 3, agC: 3, reka: 4, huk: 20, ag: 2, D: 9, B: 5.625, lim: 32},
+    9: {k: 2, agC: 3, reka: 4, huk: 20, ag: 3, D: 11, B: 3.75, lim: 36},
+    10: {k: 4, agC: 4, reka: 4, huk: 15, ag: 3, D: 11, B: 4.25, lim: 40}
   };
   const MIN = 3, MAX = 10, RUNDY = 3;
 
@@ -71,7 +72,7 @@
       gold: o.gold != null ? o.gold : Math.floor(r() * 3),
       hands: Array.from({length: n}, () => deck.splice(0, u.reka)), deck, total,
       board: {[BAZA]: 15}, owners: {}, broken: Array(n).fill(0), info: Array.from({length: n}, () => ({})),
-      open: [], t: 0, turn: o.starter || 0, points: (o.points || Array(n).fill(0)).slice(),
+      open: [], t: 0, cat: 0, turn: o.starter || 0, points: (o.points || Array(n).fill(0)).slice(),
       done: false, win: false, award: null
     };
   }
@@ -115,6 +116,11 @@
   }
   const mozliwe = (z, k) => zagrania(z, z.turn, z.hands[z.turn][k]);
 
+  /* Kot w Klasycznym: awaria i petarda podnoszą jego czujność. Przy 100% runda się kończy i wygrywają agenci.
+     Stan bez pola cat (runda zaczęta przed tą zasadą, porównanie z Balans.cjs) gra po staremu. */
+  const HALAS_AWARII = 10;
+  const halas = (n, id) => id === "bomb" ? USTAWIENIA[n].huk : /^b[124]$/.test(id) ? HALAS_AWARII : 0;
+
   /* Ruch: {k, p, m, v}, p = -1 to odrzucenie. Zwraca zdarzenie publiczne, bez karty odrzuconej i bez wyniku węchu. */
   function ruchKlasyczny(z, a) {
     const i = z.turn, h = z.hands[i], id = a && Number.isInteger(a.k) ? h[a.k] : undefined;
@@ -129,6 +135,7 @@
     else if (a.v) { z.broken[p] &= ~a.v; e.typ = "naprawa"; e.v = a.v; e.zostaje = z.broken[p]; }
     else { e.v = +id[1]; z.broken[p] |= e.v; e.typ = "awaria"; }
 
+    if (z.cat != null && (e.typ === "awaria" || e.typ === "petarda")) { e.halas = halas(z.n, id); z.cat = Math.min(100, z.cat + e.halas); }
     let dalej = !!m && p !== -1;
     while (dalej && !z.win) {
       dalej = false;
@@ -145,7 +152,7 @@
     h.splice(a.k, 1);
     if (!z.win && z.deck.length) h.push(z.deck.pop());
     z.t++;
-    z.done = z.win || !z.hands.some(x => x.length);
+    z.done = z.win || z.cat >= 100 || !z.hands.some(x => x.length);
     if (z.done) {
       const s = siec(z.board), A = z.agents.length;
       z.award = z.hands.map((_, j) => z.win
@@ -187,6 +194,7 @@
         if (/^b[124]$/.test(id)) v = zly && p !== i ? 11 : -5;
         if (id === "bomb" && zly) { const b = Object.assign({}, z.board); delete b[p]; v = 12 + 2 * (s.size - siec(b).size); }
         if (id === "nose") v = znana || info[p] != null && info[p] === 0 ? -6 : 5;
+        if (z.cat != null && z.cat + halas(z.n, id) >= 100 && halas(z.n, id)) v += zly ? 30 : -40; // ten ruch budzi kota
         v += r() * (szum || 3);
         if (v > wynik) { wynik = v; best = Object.assign({k}, a); }
       }
@@ -303,7 +311,7 @@
   return {
     USTAWIENIA, MIN, MAX, RUNDY, los, tasuj, agenci,
     pole, X, Y, BAZA, LODOWKI, ZLOTE, SPRZET, LITERY, NAZWA_SPRZETU, obok, bit, naprzeciw, obrot, talia,
-    nowaKlasyczna, siec, pasuje, zagrania, mozliwe, ruchKlasyczny, nastepnyStart, botKlasyczny,
+    nowaKlasyczna, siec, pasuje, zagrania, mozliwe, halas, ruchKlasyczny, nastepnyStart, botKlasyczny,
     AKCJE, RAZ, nowyChaos, kolej, plan, koszt, dostepne, kierunek, wybory, doPilnowania, ruchChaosu, turaChaosu, botChaosu
   };
 });

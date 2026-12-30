@@ -51,6 +51,7 @@ test("rozdanie: ręka, stos i role dla 3-10 graczy", () => {
   }
 });
 
+// Symulator nie zna kota w Klasycznym, więc porównanie idzie bez niego (cat: null).
 test("klasyczny: zgodność z Balans.cjs krok po kroku", () => {
   let ruchy = 0;
   for (let n = 3; n <= 10; n++) for (const alt of [false, true]) {
@@ -58,7 +59,7 @@ test("klasyczny: zgodność z Balans.cjs krok po kroku", () => {
     for (let g = 0; g < PROBY; g++) {
       const zi = Math.imul(g + 91177, 2654435761) >>> 0, b = B.initC(zi, 1, g % n);
       const z = Object.assign(S.nowaKlasyczna({n, starter: g % n, agents: zbior(b.ai), gold: b.gold}),
-        {hands: b.hands.map(h => h.slice()), deck: b.deck.slice()});
+        {hands: b.hands.map(h => h.slice()), deck: b.deck.slice(), cat: null});
       const rB = ziarno(zi ^ 77), rS = ziarno(zi ^ 77); b.r = rB;
       while (!b.done) {
         const k = g % b.hands[b.turn].length;
@@ -187,6 +188,38 @@ test("porażka: nagroda agentów zależy od ich faktycznej liczby", () => {
     assert.ok(z.done && !z.win); assert.deepEqual(z.award, z.award.map((_, i) => i < ile ? porcje : 0));
     assert.equal(S.nastepnyStart(z), 1);
   }
+});
+
+test("kot w Klasycznym: budzą go tylko awarie i petardy, przy 100% wygrywają agenci", () => {
+  for (let n = 3; n <= 10; n++) {
+    const huk = S.USTAWIENIA[n].huk, z = pusta(n); z.board[P(1, 2)] = 15; z.board[P(2, 2)] = 15; z.turn = 0;
+    assert.equal(z.cat, 0); assert.deepEqual(["bomb", "b1", "b2", "b4", "f1", "f3", "nose", 10, 17].map(id => S.halas(n, id)), [huk, 10, 10, 10, 0, 0, 0, 0, 0]);
+    const ruch = (karta, v) => { z.turn = 0; z.hands[0][0] = karta; return S.ruchKlasyczny(z, Object.assign({k: 0, m: 0}, v)); };
+    assert.equal(ruch("b2", {p: 1}).halas, 10); assert.equal(z.cat, 10);
+    assert.equal(ruch("bomb", {p: P(2, 2)}).halas, huk); assert.equal(z.cat, 10 + huk);
+    for (const [k, v] of [["f2", {p: 1, v: 2}], ["nose", {p: 0}], [15, {p: P(2, 2), m: 15}], ["bomb", {p: -1}]]) { assert.equal(ruch(k, v).halas, undefined); assert.equal(z.cat, 10 + huk); }
+    z.cat = 95; const e = ruch("bomb", {p: P(2, 2)});
+    assert.ok(e.halas === huk && z.cat === 100 && z.done && !z.win);
+    assert.deepEqual(z.award, z.award.map((_, i) => i === 1 ? 5 : 0)); assert.throws(() => S.ruchKlasyczny(z, {k: 0, p: -1}));
+  }
+  const z = S.nowaKlasyczna({n: 4, agents: []}); z.cat = 90; z.hands[0][0] = "b1"; S.ruchKlasyczny(z, {k: 0, p: 2, m: 0});
+  assert.ok(z.done); assert.deepEqual(z.award, [0, 0, 0, 0], "bez agenta nikt nie zarabia na pobudce");
+  const s = S.nowaKlasyczna({n: 4}); delete s.cat; s.hands[s.turn][0] = "b1"; S.ruchKlasyczny(s, {k: 0, p: 2, m: 0}); assert.ok(!s.done && s.cat === undefined, "runda zapisana przed zmianą gra po staremu");
+});
+
+test("kot w Klasycznym: balans botów", () => {
+  const ile = 250, op = []; // stałe ziarno: wynik zawsze ten sam
+  for (let n = 3; n <= 10; n++) {
+    let win = 0, kot = 0;
+    for (let g = 0; g < ile; g++) {
+      const r = ziarno(Math.imul(g + 1, 2654435761) >>> 0); for (let i = 0; i < 5; i++) r();
+      const z = S.nowaKlasyczna({n, starter: g % n, los: r}); while (!z.done) S.ruchKlasyczny(z, S.botKlasyczny(z, r, 3));
+      if (z.win) win++; else if (z.cat >= 100) kot++;
+    }
+    op.push(`${n}: ${Math.round(100 * win / ile)}/${Math.round(100 * kot / ile)}`);
+    assert.ok(win / ile > .38 && win / ile < .62, `N=${n}: ekipa ${win / ile}`); assert.ok(kot / ile > .04 && kot / ile < .4, `N=${n}: kot ${kot / ile}`);
+  }
+  console.log("   gracze: wygrane ekipy % / pobudki kota %:", op.join(", "));
 });
 
 test("puste ręce są pomijane, pełne okrążenie kolejki", () => {
