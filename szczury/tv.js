@@ -115,17 +115,17 @@
       U.ekran = "";
       if (!w) return;
       e.info.textContent = H ? `Ruch ${Math.min(w.t + 1, g.u.lim)}` : `Runda ${g.r}`;
-      e.sub.textContent = H ? `z ${g.u.lim}` : "z 3";
+      e.sub.textContent = H ? `z ${g.u.lim}` : w.cat == null ? "z 3" : `z 3 • talia ${w.d}`;
       if (g.demo) { e.info.textContent = "Przykład"; e.sub.textContent = window.SZCZURY_TRYBY[g.try].nazwa; }
       e.kolej.textContent = "";
       const kto = g.f ? g.f.k.a : w.tu;
       if (kto != null) e.kolej.append(h("small", {text: g.f ? "Ruch" : "Kolej"}), osoba(kto, N(kto).length > 13 ? "dl" : ""));
-      if (H) kotek(g, w); else { e.prawy.className = "sz-prawy sz-talia"; e.prawy.textContent = ""; e.prawy.append(h("i", {}), h("b", {class: "num", text: String(w.d)}), h("span", {text: "w talii"})); }
+      if (w.cat != null) kotek(g, w); else { e.prawy.className = "sz-prawy sz-talia"; e.prawy.textContent = ""; e.prawy.append(h("i", {}), h("b", {class: "num", text: String(w.d)}), h("span", {text: "w talii"})); }
       gracze(g, w);
       if (g.f) film(g); else { stopFilm(); rysuj(g, {}); e.napis.textContent = opisRuchu(g.os, N); e.napis.className = "sz-napis" + (g.os ? " jest" : ""); }
     }
     function kotek(g, w) {
-      const e = U.e.prawy, f = g.f && g.f.k.pl === "jazda" ? g.f.k : null, v = w.cat;
+      const e = U.e.prawy, f = g.f && g.f.k.pl, v = w.cat;
       if (!e.classList.contains("sz-kot")) { e.className = "sz-prawy sz-kot"; e.innerHTML = `${KOT}<div><small>Czujność kota</small><div class="sz-pasek"><i></i></div></div><b class="num"></b>`; U.kot = null; }
       const daj = x => { e.querySelector("i").style.transform = `scaleX(${x / 100})`; e.querySelector("b").textContent = x + "%"; e.dataset.stan = x >= 75 ? "zle" : x >= 45 ? "uwaga" : "ok"; };
       clearInterval(U.licz);
@@ -168,7 +168,7 @@
     }
     function krokPlanszy(g, k) {
       const e = U.e, r = X.ruch(true), co = {rura: `${N(k.a)} dokłada rurę`, wybuch: "Rura zniszczona", sprzet: `${N(k.c)}: ${g.w.br && g.w.br[k.c] ? "awaria" : "sprzęt działa"}`, odrzut: `${N(k.a)} odrzuca kartę`}[k.pl];
-      e.napis.textContent = k.pl === "jazda" ? opisRuchu({i: k.a, typ: k.id, dl: k.dl}, N) : co; e.napis.className = "sz-napis jest";
+      e.napis.textContent = k.pl === "jazda" ? opisRuchu({i: k.a, typ: k.id, dl: k.dl}, N) : co + (k.dl ? ` (kot ${k.dl > 0 ? "+" : "−"}${Math.abs(k.dl)}%)` : ""); e.napis.className = "sz-napis jest";
       if (k.pl === "rura") {
         rysuj(g, {nowa: k.p});
         const [x, y] = B.xy(k.p), n = e.pl.querySelector('[data-p="nowawT"]'); graj(8, U.od / 1000, k.dur);

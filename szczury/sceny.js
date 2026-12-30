@@ -382,6 +382,30 @@
     };
   };
   // Oczy w ciemności, pościg za całą grupą, skok i pyszczki pod łapą
+  /* Kot w biegu, z boku: tułów, ogon i cztery nogi rysowane co klatkę od biodra do stopy.
+     Kontur bliższych nóg leży pod tułowiem, a wypełnienie na nim, więc nogi wyrastają z ciała bez szwu. */
+  const RUDY = "#f79a45", RUDY2 = "#d4743a", PASY = "#b9512a", ZIEMIA = 232;
+  const NOGI = [{x: -96, y: 78, kier: -1, faza: .55, dal: 1}, {x: -452, y: 62, kier: 1, faza: .5, dal: 1}, {x: -140, y: 88, kier: -1, faza: 0}, {x: -478, y: 78, kier: 1, faza: 0}];
+  const stopa = (i, dal) => p("st" + i, `<path d="M-36 -20C-46 14 -34 32 4 32C48 32 66 20 60 0C54 -22 24 -32 -2 -32C-20 -32 -32 -30 -36 -20Z" fill="${dal ? "#e2cfae" : "#fff0d6"}" ${L} stroke-width="8"/><path d="M26 12V28M44 8V23" ${L} stroke-width="6"/>`);
+  const nogaD = (o, i, kolor, gr) => `<path data-p="${o}${i}" fill="none" stroke="${kolor}" stroke-width="${gr}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const biegnacy = () => p("ogB", `<path d="M0 0C-90 30 -170 -30 -150 -150" fill="none" stroke="${INK}" stroke-width="66" stroke-linecap="round"/><path d="M0 0C-90 30 -170 -30 -150 -150" fill="none" stroke="${RUDY}" stroke-width="50" stroke-linecap="round"/><path d="M-151 -122L-150 -150" stroke="#fff0d6" stroke-width="50" stroke-linecap="round"/><path d="M-76 32L-84 -14M-134 0L-172 -26" stroke="${PASY}" stroke-width="15" stroke-linecap="round" transform="translate(4 -6)"/>`) +
+    [0, 1].map(i => nogaD("ko", i, INK, 84) + nogaD("no", i, RUDY2, 68) + stopa(i, 1)).join("") + [2, 3].map(i => nogaD("ko", i, INK, 92)).join("") +
+    `<path d="M-570 40C-580 -70 -470 -112 -330 -92C-220 -78 -140 -130 -20 -96C60 -40 50 110 -60 142C-190 160 -330 128 -450 146C-530 150 -566 110 -570 40Z" fill="${RUDY}" ${L} stroke-width="9"/><path d="M-90 136C-200 152 -330 122 -436 140C-380 104 -180 92 -90 136Z" fill="#fff0d6"/>` +
+    `<path d="M-250 -88L-262 -26M-318 -92L-328 -18M-388 -96L-400 -26M-456 -94L-474 -34" stroke="${PASY}" stroke-width="20" stroke-linecap="round"/>` + [2, 3].map(i => nogaD("no", i, RUDY, 76) + stopa(i)).join("");
+  // Kot z przodu: tułów za szczurami i ramiona, które je obejmują. Łapy leżą osobno, przed szczurami.
+  const obejmuje = x => {
+    const ramie = `M560 610C${x + 40} 560 ${x - 70} 660 ${x} 800`, oba = (k, gr) => ["", ' transform="matrix(-1 0 0 1 1600 0)"'].map(t => `<path d="${ramie}" fill="none" stroke="${k}" stroke-width="${gr}" stroke-linecap="round"${t}/>`).join("");
+    const pasy = ["", ' transform="matrix(-1 0 0 1 1600 0)"'].map(t => `<path d="M${x - 72} 690L${x - 24} 704M${x - 66} 742L${x - 18} 742" stroke="${PASY}" stroke-width="20" stroke-linecap="round"${t}/>`).join("");
+    return oba(INK, 138) + `<path d="M440 1700C440 800 500 500 800 500C1100 500 1160 800 1160 1700Z" fill="${RUDY}" ${L} stroke-width="10"/><path d="M610 1700V860C610 600 990 600 990 860V1700Z" fill="#fff0d6"/>` + oba(RUDY, 120) + pasy;
+  };
+  function galop(daj, f) {
+    NOGI.forEach((o, i) => {
+      const a = 2 * f + o.faza, w = o.kier * Math.cos(a), x = o.x + 30 + w * 165, y = ZIEMIA - 24 - Math.max(0, -o.kier * Math.sin(a)) * 74 - (o.dal ? 14 : 0), kx = (o.x + x) / 2 + (o.kier > 0 ? 46 : -34), ky = (o.y + y) / 2 + 8;
+      const d = `M${o.x} ${o.y}Q${kx.toFixed(1)} ${ky.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`;
+      daj("ko" + i).setAttribute("d", d); daj("no" + i).setAttribute("d", d);
+      daj("st" + i).setAttribute("transform", `translate(${(x + 6).toFixed(1)} ${y.toFixed(1)}) rotate(${(-w * o.kier * 4 + (w < 0 ? -w * 26 : -w * 14)).toFixed(1)})`);
+    });
+  }
   S.catch = d => {
     const n = d.n, zywe = [["k", 2, "kot"], ["K", 5, "kot"]], t = {}, usta = {k: [[0, "c"], [1500, "m"]], K: [[0, "m"], [3700, "c"]]}, rece = {}, brwi = {k: [[0, 8, 22]], K: [[0, 8, 22], [3700, 0, 6]]}, pow = {K: [[0, 0], [3900, 0], [4200, .45]]}, wzrok = {K: [[0, 0, 8], [3700, 0, 14]], k: [[0, 12, 4]]};
     const s = n > 6 ? .5 : n > 4 ? .58 : .68, kol = Math.ceil(n / 2);
@@ -392,22 +416,22 @@
     const pyl = czastki({id: "p", n: 16, x: 800, y: 760, t0: 3080, dl: 1000, v: 640, kat: -90, wach: 230, g: 60, sk: u => .7 + u * 1.7, svg: '<circle r="66" fill="url(#sz-dym)"/>'});
     Object.assign(t, {
       oczy: {o: [[0, 1], [1080, 1], [1200, 0]], s: [[0, 1], [700, 1], [1100, 1.35, "i"]]}, ok: {sy: [[0, .02], [260, .02], [520, 1, "o"], [640, .08], [740, 1, "o"]]}, noc: {o: [[0, 1], [1000, 1], [1250, 0]]},
-      scena1: {o: [[0, 0], [1000, 0], [1050, 1], [3060, 1], [3090, 0, "s"]]}, stado: {x: [[1000, -330], [2100, 40, "l"], [3060, 260, "i"]]},
-      kot1: {x: [[1000, -700], [2100, 30, "l"], [3060, 420, "i"]]},
+      scena1: {o: [[0, 0], [1000, 0], [1050, 1], [3060, 1], [3090, 0, "s"]]}, stado: {x: [[1000, -330], [2100, 160, "l"], [3060, 270, "i"]]},
+      kot1: {x: [[1000, -700], [2100, 310, "l"], [3060, 450, "i"]]},
       cien: {o: [[2500, 0], [3060, .85]], s: [[2500, .3], [3060, 1.4, "i"]]},
-      scena2: {o: [[3060, 0], [3080, 1, "s"]]}, "K.glowa": {y: [[3080, -560], [3260, 34, "i"], [3480, -8, "o"], [3700, 0]], sy: [[3260, 1], [3330, .84, "o"], [3560, 1.04], [3800, 1]], r: [[3900, 0], [4300, -5], [4800, 4]]},
-      LL: {y: [[3080, -620], [3240, 0, "i"], [3330, 0]]}, LP: {y: [[3080, -620], [3270, 0, "i"], [3360, 0]]}
+      scena2: {o: [[3060, 0], [3080, 1, "s"]]}, "K.glowa": {y: [[3080, -318], [3250, 0, "i"], [3310, 26, "o"], [3480, -8, "io"], [3700, 0]], sy: [[3260, 1], [3330, .84, "o"], [3560, 1.04], [3800, 1]], r: [[3900, 0], [4300, -5], [4800, 4]]},
+      tul: {y: [[3080, -620], [3250, 0, "i"], [3330, 0]]}, LL: {y: [[3080, -620], [3250, 0, "i"], [3330, 0]], sy: [[3250, 1], [3310, .8, "o"], [3480, 1]]}, LP: {y: [[3080, -620], [3250, 0, "i"], [3330, 0]], sy: [[3250, 1], [3310, .8, "o"], [3480, 1]]}
     });
     return {
       dur: 4900, foto: 4300, dz: 5, vb: "0 0 1600 900",
-      svg: tloF(262, 9) + p("scena1", p("stado", bieg.map(o => gracz("g" + o.i, o.i, {x: o.x, y: o.y, s: o.s, rL: [0, 0], rP: [0, 0]})).join("")) + p("kot1", g(200, 560, p("podsk", lapa("p1", -120, 210, 26) + kot("k", {s: 1.5}) + lapa("p2", 130, 220, -20)))) + p("cien", '<ellipse cx="800" cy="800" rx="560" ry="80" fill="#05030c"/>', 'style="opacity:0"'), 'style="opacity:0"') +
-        p("scena2", pyl.svg + kot("K", {x: 800, y: 420, s: 1.95}) + g(0, 0, pyszcz.map(o => g(o.x, o.y, `<g transform="scale(${n > 5 ? .56 : .64})">${gracz("h" + o.i, o.i, {rL: [60, 60], rP: [-60, -60]})}</g>`)).join("")) + p("LL", lapa("ll", n > 5 ? 330 : 380, 800, 8)) + p("LP", lapa("lp", n > 5 ? 1270 : 1220, 800, -8)), 'style="opacity:0"') +
+      svg: tloF(262, 9) + g(800, 820, p("cien", '<ellipse rx="560" ry="70" fill="#05030c"/>', 'style="opacity:0"')) + p("scena1", p("stado", bieg.map(o => gracz("g" + o.i, o.i, {x: o.x, y: o.y, s: o.s, rL: [0, 0], rP: [0, 0]})).join("")) + p("kot1", g(200, 606, `<g transform="scale(.8)">${p("podsk", biegnacy() + kot("k", {x: 20, y: -70, s: 1.18}))}</g>`)), 'style="opacity:0"') +
+        p("scena2", pyl.svg + p("tul", obejmuje(n > 5 ? 330 : 380)) + kot("K", {x: 800, y: 420, s: 1.95}) + g(0, 0, pyszcz.map(o => g(o.x, o.y, `<g transform="scale(${n > 5 ? .56 : .64})">${gracz("h" + o.i, o.i, {rL: [60, 60], rP: [-60, -60]})}</g>`)).join("")) + g(n > 5 ? 330 : 380, 860, p("LL", lapa("ll", 0, -56, 6))) + g(n > 5 ? 1270 : 1220, 860, p("LP", lapa("lp", 0, -56, -6))), 'style="opacity:0"') +
         p("noc", '<rect x="-400" y="-300" width="2400" height="1500" fill="#05030f"/>') + g(800, 430, p("oczy", p("ok", '<g fill="#ffe45e"><ellipse cx="-130" rx="86" ry="78"/><ellipse cx="130" rx="86" ry="78"/></g><g fill="#120b20"><ellipse cx="-130" rx="17" ry="62"/><ellipse cx="130" rx="17" ry="62"/></g><circle cx="-112" cy="-28" r="13" fill="#fff"/><circle cx="148" cy="-28" r="13" fill="#fff"/>'))),
       zywe, t, usta, rece, brwi, pow, wzrok,
       kl: [pyl.kl, (q, daj) => {
         bieg.forEach(({i}) => { const e = daj(`g${i}.cialo`), f = q / 62 + i * 1.3; e.setAttribute("transform", `translate(0 ${(-Math.abs(Math.sin(f)) * 46).toFixed(1)}) rotate(${(9 + 5 * Math.sin(f)).toFixed(1)})`); });
-        const f = q / 135; daj("podsk").setAttribute("transform", `translate(0 ${(-Math.abs(Math.sin(f)) * 70).toFixed(1)}) rotate(${(5 * Math.sin(f)).toFixed(1)})`);
-        daj("p1").setAttribute("transform", `rotate(${(30 * Math.sin(f * 2)).toFixed(1)})`); daj("p2").setAttribute("transform", `rotate(${(-30 * Math.sin(f * 2)).toFixed(1)})`);
+        const f = q / 135; daj("podsk").setAttribute("transform", `translate(0 ${(-Math.abs(Math.sin(f)) * 46).toFixed(1)}) rotate(${(-3 * Math.sin(2 * f)).toFixed(1)} -260 60)`);
+        galop(daj, f); daj("ogB").setAttribute("transform", `translate(-540 0) rotate(${(12 * Math.sin(2 * f + 1)).toFixed(1)})`);
       }]
     };
   };
@@ -418,7 +442,7 @@
     return {
       dur: 4400, foto: 4000, dz: 7, vb: "0 0 1600 900",
       svg: tloF(206, 11) + p("ref", '<path d="M800 -200L420 800H1180Z" fill="#fff4c0" opacity=".13"/><ellipse cx="800" cy="800" rx="390" ry="54" fill="#fff4c0" opacity=".2"/>') + '<ellipse cx="800" cy="806" rx="330" ry="40" fill="url(#sz-cien)"/>' +
-        g(800, 560, p("krec", p("cz", g(90, 130, p("ogo", og)) + `<path d="M-190 40C-210 180 -120 236 0 236C120 236 210 180 190 40Z" fill="url(#sz-rudy)" ${L} stroke-width="9"/><path d="M-190 100L-128 118M190 100L128 118M-176 160L-120 164M176 160L120 164" stroke="#b9512a" stroke-width="20" stroke-linecap="round"/><ellipse cy="150" rx="104" ry="76" fill="#fff0d6"/>` + lapa("a1", -110, 216, 0, {dl: 90}) + lapa("a2", 110, 216, 0, {dl: 90}) + kot("k", {y: -70, s: 1.32})))) + g(800, 250, p("orb", gw, 'style="opacity:0"')),
+        g(800, 560, p("krec", p("cz", g(90, 130, p("ogo", og)) + `<path d="M-190 40C-210 180 -120 236 0 236C120 236 210 180 190 40Z" fill="url(#sz-rudy)" ${L} stroke-width="9"/><path d="M-190 100L-128 118M190 100L128 118M-176 160L-120 164M176 160L120 164" stroke="#b9512a" stroke-width="20" stroke-linecap="round"/><ellipse cy="150" rx="104" ry="76" fill="#fff0d6"/>` + lapa("a1", -92, 214) + lapa("a2", 92, 214) + kot("k", {y: -70, s: 1.32})))) + g(800, 250, p("orb", gw, 'style="opacity:0"')),
       zywe: [["k", 1, "kot"]],
       t: {krec: {r: [[0, 0], [1650, 0], [1800, 16], [2500, -360, "io"], [3150, -720, "io"], [3350, -712, "o"], [3500, -720]], y: [[1650, 0], [1800, 20], [2100, -50], [2500, 0], [2800, -50], [3150, 0]]}, cz: {sy: [[3150, 1], [3260, .9, "o"], [3480, 1]]}, "k.glowa": {r: [[0, 0], [300, -9], [800, -9], [1050, 9], [1450, 9], [1650, 0], [3300, 7], [3700, -7], [4100, 5], [4400, 0]]}, ref: {o: [[0, 0], [300, 1]]}, orb: {o: [[3150, 0], [3350, 1]]}},
       wzrok: {k: [[0, 0, 0], [300, -14, 0], [800, -14, 0], [1050, 14, 0], [1450, 14, 0], [1650, 14, 8], [3150, 0, 0], [3400, -10, 4], [3700, 10, 4], [4000, 0, 0]]}, pow: {k: [[0, .35], [1450, .35], [1650, 0], [3150, 0], [3350, .35]]}, brwi: {k: [[0, 6, 14], [1450, 6, 14], [1650, -12, 0], [3300, -4, -12]]}, usta: {k: [[0, "u"], [1650, "m"], [3200, "o"], [3800, "u"]]},

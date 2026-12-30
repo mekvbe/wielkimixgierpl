@@ -185,6 +185,7 @@ body[data-bg="sz"]::after{background:
 .sz-op b{font:900 22px/1.05 var(--display)}
 .sz-op span{font-size:14px;line-height:1.35;color:#cfdde2}
 .sz-przyciski{display:flex;gap:8px}
+.sz-dol>.sz-przyciski{position:sticky;bottom:0;z-index:1;padding-top:10px;background:linear-gradient(transparent,#0a141c 10px)}
 .sz-przyciski .btn{flex:1 1 0;min-width:0;padding:10px 6px;font-size:16px}
 .sz-przyciski .primary{flex-grow:1.5}
 .sz-przyciski .btn:disabled{opacity:.45}
