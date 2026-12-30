@@ -65,6 +65,22 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .backbtn.tvback{position:fixed;top:3vh;left:3vw;z-index:20;width:auto;height:auto;border-radius:99px;padding:1.2vh 2.4vh;font-size:2.4vh;background:rgba(14,19,34,.85)}
 .start-corner{position:fixed;top:max(14px,env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));z-index:20;display:flex;align-items:center}
 .start-corner>*+*{margin-left:10px}
+.start-ver{position:fixed;top:max(14px,env(safe-area-inset-top,0px));left:max(14px,env(safe-area-inset-left,0px));z-index:20;height:40px;display:flex;align-items:center;white-space:pre;pointer-events:none;font-size:13px;font-weight:700;color:var(--muted)}
+.start-ver b{font-weight:800;color:var(--amber)}
+@media (max-width:460px){.start-ver span{display:none}}
+.fbbtn{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:20}
+.picker-box.fb{width:min(520px,100%);max-height:100%;gap:14px;overscroll-behavior:contain}
+.fb p{margin:0;color:#d0d7e9;font-size:14px}
+.fb form{display:grid;gap:14px}
+.fb .field label,.fb .fb-lab{font-size:13px;font-weight:700;color:#b4bdd6}
+.fb .seg{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.fb .seg button{min-height:44px;padding:7px 4px;border:1px solid transparent}
+.fb .seg button[aria-pressed="true"]{border-color:var(--amber)}
+.fb .fb-rate{grid-template-columns:repeat(5,minmax(0,1fr))}
+.fb input,.fb select,.fb textarea{font-size:16px;min-height:44px}
+.fb input[type=email]{background:var(--ink);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:9px 10px;font-family:inherit;width:100%;min-width:0}
+.fb textarea{min-height:110px}
+.fb .fb-err{color:#ff8b96;font-weight:700}
 .cornerbtn{background:rgba(14,19,34,.85);color:var(--text);border:1px solid var(--line);border-radius:99px;padding:10px 16px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
 .cornerbtn:hover,.cornerbtn:focus{border-color:var(--sel)}
 .coffee{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(14,19,34,.85);border:1px solid var(--line);-webkit-text-decoration:none;text-decoration:none;font-size:19px;opacity:.75;transition:opacity .15s, transform .15s}
@@ -73,7 +89,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   #goCast,#castMsg{display:none!important}
 }
 @media (max-height:680px){
-  #start{padding-top:68px;padding-bottom:16px}
+  #start{padding-top:68px;padding-bottom:68px}
   .start-wrap{gap:12px}
   #start .choice{padding:14px}
   #start .choice b{font-size:clamp(23px,7vw,32px)}
@@ -2659,10 +2675,13 @@ body[data-bg]::after{z-index:-2}
 
 <!-- START -->
 <section id="start" class="view" hidden>
+  <!-- wersja gry: przy nowym wydaniu zmień tekst tutaj -->
+  <div class="start-ver"><span>Wersja </span><b>BETA v1</b></div>
   <div class="start-corner">
     <button class="cornerbtn" id="goGames" type="button">Zobacz dostępne gry</button>
     <a class="coffee" id="coffee" href="https://buycoffee.to/wielkimixgierpl" target="_blank" rel="noopener" title="Postaw kawę i wesprzyj rozwój gry" aria-label="Postaw kawę i wesprzyj rozwój gry (buycoffee.to)">☕</a>
   </div>
+  <button class="cornerbtn fbbtn" id="goFeedback" type="button" hidden>Zgłoś błąd lub pomysł</button>
   <div class="start-wrap">
     <div class="logo">Wielki mix gier<span class="pl">PL</span></div>
     <div class="parade" id="parade" aria-hidden="true"></div>
@@ -9516,6 +9535,115 @@ Impreza | drętwa | legendarna`
     var cb = $("#govClose");
     if (cb) cb.focus();
   }
+  // Ankieta: zgłoszenia idą na maila przez web3forms.com. Klucz jest publiczny (zastępuje adres e-mail).
+  // Bez klucza przycisk ankiety się nie pokazuje.
+  var FEEDBACK_KEY = "";
+  var FEEDBACK_URL = "https://api.web3forms.com/submit";
+  var feedbackBox = null;
+  function openFeedback() {
+    // Zamknięte okno zostaje w pamięci, żeby nie zgubić wpisanego tekstu.
+    if (!feedbackBox) feedbackBox = buildFeedback();
+    feedbackBox.open();
+  }
+  function buildFeedback() {
+    var KINDS = [["Błąd", "Co się stało i w którym momencie gry?"], ["Pomysł", "Co warto dodać albo zmienić?"],
+      ["Opinia", "Co Ci się podoba, a co mniej?"], ["Inne", "O czym chcesz nam napisać?"]];
+    var kind = 0, rate = 0, busy = false;
+    var close = () => {
+      box.remove();
+      document.removeEventListener("keydown", esc);
+      $("#goFeedback").focus();
+    };
+    var esc = e => {
+      if (e.key === "Escape") close();
+    };
+    var press = (list, on) => list.forEach((b, i) => b.setAttribute("aria-pressed", String(i === on)));
+    var kindBtns = KINDS.map((k, i) => h("button", {type: "button", text: k[0], onclick: () => {
+      kind = i;
+      press(kindBtns, i);
+      msg.placeholder = KINDS[i][1];
+    }}));
+    var rateBtns = [1, 2, 3, 4, 5].map(n => h("button", {type: "button", text: n, "aria-label": `Ocena ${n} na 5`, onclick: () => {
+      rate = rate === n ? 0 : n;
+      press(rateBtns, rate - 1);
+    }}));
+    var game = h("select", {id: "fbGame"}, ["Ogólnie o stronie"].concat(GAMES.map(g => g.name)).map(n => h("option", {value: n, text: n})));
+    var msg = h("textarea", {id: "fbMsg", maxlength: 3000, required: true, placeholder: KINDS[0][1]});
+    var mail = h("input", {id: "fbMail", type: "email", maxlength: 120, autocomplete: "email"});
+    var err = h("p", {class: "fb-err", role: "alert", hidden: true});
+    var send = h("button", {class: "btn primary", type: "submit", text: "Wyślij"});
+    var fail = text => {
+      err.textContent = text;
+      err.hidden = false;
+    };
+    var submit = e => {
+      e.preventDefault();
+      if (busy) return;
+      var text = msg.value.trim();
+      if (!text) {
+        fail("Napisz chociaż jedno zdanie, żebyśmy wiedzieli, o co chodzi.");
+        msg.focus();
+        return;
+      }
+      var ver = $(".start-ver b").textContent;
+      var data = {
+        access_key: FEEDBACK_KEY,
+        subject: `WIELKIMIXGIERPL · ${KINDS[kind][0]} · ${game.value}`,
+        "Rodzaj": KINDS[kind][0],
+        "Gra": game.value,
+        "Ocena": rate ? rate + "/5" : "brak",
+        "Treść": text,
+        "Wersja": ver,
+        "Przeglądarka": navigator.userAgent,
+        "Ekran": innerWidth + "x" + innerHeight
+      };
+      if (mail.value.trim()) data.email = mail.value.trim();
+      busy = send.disabled = true;
+      send.textContent = "Wysyłam…";
+      err.hidden = true;
+      fetch(FEEDBACK_URL, {
+        method: "POST",
+        headers: {"Content-Type": "application/json", Accept: "application/json"},
+        body: JSON.stringify(data)
+      }).then(r => r.json().then(j => {
+        if (r.ok && j.success) return;
+        throw r.status;
+      })).then(() => {
+        // Następne otwarcie zaczyna od pustej ankiety.
+        feedbackBox = null;
+        var ok = h("button", {class: "btn primary", type: "button", onclick: close, text: "Zamknij"});
+        form.replaceWith(h("p", {role: "status", text: "Dzięki, wiadomość już do nas leci!"}), ok);
+        intro.remove();
+        closeBtn.remove();
+        ok.focus();
+      }).catch(code => {
+        busy = send.disabled = false;
+        send.textContent = "Wyślij";
+        fail(code === 429 ? "Za dużo wiadomości naraz. Spróbuj ponownie za kilka minut."
+          : "Nie udało się wysłać. Sprawdź internet i spróbuj jeszcze raz, Twój tekst nie zniknął.");
+      });
+    };
+    var intro = h("p", {text: "Coś nie działa albo masz pomysł na nową grę? Daj nam znać. Czytamy zgłoszenia i na ich podstawie poprawiamy gry i dodajemy nowe rzeczy."});
+    var form = h("form", {onsubmit: submit},
+      h("div", {class: "field"}, h("span", {class: "fb-lab", id: "fbKind", text: "Z czym do nas piszesz?"}),
+        h("div", {class: "seg", role: "group", "aria-labelledby": "fbKind"}, kindBtns)),
+      h("div", {class: "field"}, h("label", {for: "fbGame", text: "Której gry to dotyczy?"}), game),
+      h("div", {class: "field"}, h("label", {for: "fbMsg", text: "Opowiedz nam więcej"}), msg),
+      h("div", {class: "field"}, h("span", {class: "fb-lab", id: "fbRate", text: "Jak Ci się u nas gra? 1 – słabo, 5 – świetnie (opcjonalnie)"}),
+        h("div", {class: "seg fb-rate", role: "group", "aria-labelledby": "fbRate"}, rateBtns)),
+      h("div", {class: "field"}, h("label", {for: "fbMail", text: "Twój e-mail, jeśli mamy odpisać (opcjonalnie)"}), mail),
+      err, send);
+    var closeBtn = h("button", {class: "btn", type: "button", onclick: close, text: "Zamknij"});
+    var box = h("div", {class: "picker"}, h("div", {class: "picker-box fb", role: "dialog", "aria-modal": "true", "aria-label": "Pomóż nam ulepszyć gry"},
+      h("header", {}, h("h3", {text: "Pomóż nam ulepszyć gry"}), closeBtn), intro, form));
+    press(kindBtns, 0);
+    press(rateBtns, -1);
+    return {open() {
+      document.body.append(box);
+      document.addEventListener("keydown", esc);
+      closeBtn.focus();
+    }};
+  }
   function setupAirPlay() {
     var ua = navigator.userAgent;
     if (!/AppleWebKit/.test(ua) || !/Version\/.*Safari\//.test(ua) ||
@@ -9542,6 +9670,8 @@ Impreza | drętwa | legendarna`
   function initStart() {
     setupAirPlay();
     $("#goGames").onclick = openGamesOverview;
+    $("#goFeedback").hidden = !FEEDBACK_KEY;
+    $("#goFeedback").onclick = openFeedback;
     var p = $("#parade");
     p.textContent = "";
     AV.forEach((_, i) => p.append(avEl(i)));
