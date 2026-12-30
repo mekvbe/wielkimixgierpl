@@ -61,10 +61,14 @@ ${rad("sz-dym", [[0, "#f4e9dd", .95], [.7, "#b9a8a4", .8], [1, "#8c7f88", .5]], 
     p(id + ".zren" + s, `<circle r="${rx * .58}" fill="${INK}"/><circle cx="${rx * .22}" cy="${-ry * .22}" r="${rx * .2}" fill="#fff"/><circle cx="${-rx * .2}" cy="${ry * .2}" r="${rx * .1}" fill="#fff" opacity=".7"/>`) +
     g(0, -ry - 2, p(id + ".pow" + s, `<path d="M${-rx - 2} ${ry * .72}C${-rx - 4} -6 ${rx + 4} -6 ${rx + 2} ${ry * .72}C${rx} ${ry * 2.1} ${-rx} ${ry * 2.1} ${-rx - 2} ${ry * .72}Z" fill="${f}" ${L} stroke-width="5"/>`, 'style="transform:scaleY(.001)"')));
 
+  /* Ręka z dwóch odcinków, ale bez szwu: łatka w kolorze futra zakrywa kontur w łokciu, a druga ten na barku.
+     Dłoń leży 56 pod łokciem (tak liczy ik w film.js). */
+  const PALCE = '<ellipse cx="-14" cy="11" rx="8.5" ry="11" transform="rotate(24 -14 11)"/><ellipse cx="14" cy="11" rx="8.5" ry="11" transform="rotate(-24 14 11)"/><ellipse cy="16" rx="8.5" ry="12"/><ellipse cy="-1" rx="19" ry="17"/>';
+  const DLON = `<g ${L} stroke-width="10" fill="${INK}">${PALCE}</g><g fill="#ffc2b8">${PALCE}</g><path d="M-7 11V18M7 11V18" ${L} stroke-width="3.5" fill="none"/><ellipse cx="-5" cy="-6" rx="8" ry="5" fill="#fff" opacity=".35"/>`;
   function ramie(id, s, x, y, r1, r2, f, wReku) {
-    const kosc = (d) => `<path d="M0 0V${d}" ${L} stroke-width="38" fill="none"/><path d="M0 0V${d}" stroke="${f}" stroke-width="28" stroke-linecap="round" fill="none"/><path d="M-6 2V${d - 4}" stroke="#fff" opacity=".18" stroke-width="7" stroke-linecap="round"/>`;
-    return g(x, y, p(id + ".bark" + s, kosc(50) + g(0, 50, p(id + ".lok" + s, kosc(44) +
-      g(0, 56, (wReku || "") + `<g ${L} stroke-width="5" fill="#ffc2b8"><circle cx="-13" cy="6" r="9"/><circle cx="13" cy="6" r="9"/><circle cy="0" r="17"/></g><path d="M-6 8V15M5 9V15" ${L} stroke-width="3.5" fill="none"/>`)), r2)), r1);
+    const kreska = (a, b, k, w) => `<path d="M0 ${a}V${b}" stroke="${k}" stroke-width="${w}" stroke-linecap="round"/>`, odc = b => kreska(0, b, INK, 42) + kreska(0, b, f, 31);
+    return g(x, y, p(id + ".bark" + s, odc(50) + g(0, 50, p(id + ".lok" + s, odc(42) + g(0, 56, (wReku || "") + DLON)), r2) + kreska(36, 50, f, 31)), r1) +
+      `<circle cx="${x + (x > 0 ? -9 : 9)}" cy="${y + 3}" r="17" fill="${f}"/>`;
   }
 
   /* o: {f futro, k kolor chusty, nr, dodatek, wL, wP: przedmiot w łapie, rL/rP: [bark, łokieć] pozy łap} */
