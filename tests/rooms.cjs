@@ -73,6 +73,8 @@ const source=read("index.html").split("<script>").pop().split("</script>")[0]
       syncSfxVol=setMusic=playCues=pbSync=paintLive=()=>{};
     window.probe={state:()=>PT,tv:()=>T,priv:()=>PP,action:phoneDo,
       quiz(){_S.app="quiz"; _S.cfg.quiz.cat="pack"; quizStart(); _S.quiz.score=[4,8]; _S.quiz.run=true; changed();}};
+    window.probe.cards=()=>{_S.app="gz"; gzStart();};
+    window.probe.home=()=>{_S.app="menu"; _S.gz={phase:"setup"}; _S.roster.length=2; changed();};
     route();`);
 function add(name,code="MIX1") {
   const timers=[], storage=new Map();
@@ -125,6 +127,24 @@ async function advance(ms) {
   assert.equal(b.__wmg.engine(),false);
   assert.equal(a.__wmg.S().roster.length,2);
   assert.equal(other.__wmg.S().roster.length,1);
+  // Karty bez cenzury: ręka idzie przez sieć tylko do swojego telefonu, a zagranie wraca do prowadzącego.
+  a.__wmg.S().roster.push({name:"Bot",av:1,bot:true});
+  a.probe.cards();
+  a.__wmg.S().gz.jd=2;
+  await advance(5500);
+  const z=a.__wmg.S().gz, mine=b.probe.priv().gz;
+  assert.equal(z.phase,"play");
+  assert.deepEqual([...mine.h],[...z.hands[1]]);
+  assert.equal(other.probe.priv(),null);
+  assert.equal(tv.probe.priv(),null);
+  for(const c of z.hands[1]) assert.ok(!JSON.stringify(tv.probe.tv().g).includes(c),"TV zna rękę gracza");
+  const need=Math.max(1,z.black.split("___").length-1), pick=[...new Set(mine.h)].slice(0,need);
+  b.probe.action("gz",b.probe.state().g.k,pick);
+  await advance(400);
+  assert.deepEqual([...z.plays[1]],pick);
+  assert.deepEqual([...b.probe.priv().gz.pl],pick);
+  a.probe.home();
+  await advance(400);
   a.probe.quiz();
   await advance(1200);
   assert.equal(tv.probe.tv().app,"quiz");
@@ -162,7 +182,7 @@ async function advance(ms) {
   assert.equal(restored.key,key);
   assert.equal(restored.score.join(","),"4,8");
   assert.ok(restored.t>0 && restored.run);
-  console.log("OK: 2 rooms, TV, private delivery >4 KiB, denied write, idle deduplication, quiz failover and timer");
+  console.log("OK: 2 rooms, TV, private delivery >4 KiB, secret card hands, denied write, idle deduplication, quiz failover and timer");
 })().catch(e=>{ console.error(e);process.exitCode=1; });
 
 const {expired} = require("../tools/cleanup-rooms.cjs");

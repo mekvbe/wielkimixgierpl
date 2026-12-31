@@ -1,6 +1,6 @@
 # WIELKIMIXGIERPL – gry imprezowe przed telewizorem
 
-Telewizor pokazuje grę, a telefony dołączają kodem. W zestawie: Plansza, Czytanie w myślach, Ankieta, Quiz, Państwa-Miasta Party, Głupie zdania i No przecież to Ty! (Kalambury, Kto z nas? i Targ są jeszcze zablokowane). Nie trzeba się logować ani być w jednej sieci Wi-Fi.
+Telewizor pokazuje grę, a telefony dołączają kodem. W zestawie: Plansza, Czytanie w myślach, Ankieta, Quiz, Państwa-Miasta Party, Karty bez cenzury (18+) i No przecież to Ty! (Kalambury, Kto z nas? i Targ są jeszcze zablokowane). Nie trzeba się logować ani być w jednej sieci Wi-Fi.
 Strona działa na GitHub Pages, a telefony łączą się przez darmową bazę Firebase Realtime Database.
 Jest też gra **Szczury w kanale** dla 3–10 osób, z trybem klasycznym i Chaosem.
 
@@ -25,12 +25,12 @@ Przetestuj reguły na emulatorze i najpierw sprawdź wdrożenie na projekcie tes
 
 ### Testy
 
-Testy logiki, symulowanej sieci, przejęcia quizu i pełnej gry w Głupie zdania działają w Node.js 22+ bez zależności.
+Testy logiki, symulowanej sieci, przejęcia quizu i pełnej gry w Karty bez cenzury działają w Node.js 22+ bez zależności.
 
 ```sh
 node tests/rooms.cjs
 node tests/quiz.cjs
-node tests/glupie-zdania.cjs
+node tests/karty.cjs
 ```
 
 Szczury w kanale:
@@ -114,7 +114,7 @@ Przycisk **Zgłoś błąd lub pomysł** na stronie startowej wysyła zgłoszenia
 - `database.rules.json`: reguły bezpieczeństwa bazy, do wklejenia w konsoli Firebase.
 - `firebase/`: biblioteka Firebase JS SDK 8.10.1 (Apache-2.0).
 - `audio/`, `sfx/`, `pm/`, `mx/`: dźwięki, hasła i grafiki.
-- `gz/glupie-zdania.json`: treści Głupich zdań. Luka to `___`, talia 18+ ma klucze z końcówką `18`. Zakończenia w `prawda` muszą być prawdziwe.
+- `gz/karty.json`: talia Kart bez cenzury. `czarne` to pytania albo zdania z jedną lub dwiema lukami `___`, `biale` to odpowiedzi w mianowniku (co najmniej 200). Tylko własne teksty, karty z gier ze sklepu są chronione prawem autorskim.
 
 ## Zdjęcia do Planszy
 - `mx/kategorie.js` i `mx/<kategoria>/`: kategorie obrazkowe.
