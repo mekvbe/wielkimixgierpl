@@ -2694,6 +2694,202 @@ summary::-webkit-details-marker{display:none}
 /* Warstwy za treścią. Animujemy tylko położenie i przezroczystość. */
 body[data-bg]::before{z-index:-3}
 body[data-bg]::after{z-index:-2}
+/* Instrukcja „Jak grać”: wspólny system dla wszystkich gier.
+   Kolor karty: --a akcent, --p1/--p2 tło ilustracji, --d gruba dolna krawędź. */
+.ins{--ins-ink:#1b1226;--ins-txt:#e6ebfa;--ins-r:clamp(20px,2.6vh,26px);--spring:cubic-bezier(.3,1.7,.5,1)}
+.ins-ac-blue{--a:#7cc4ff;--p1:#5a86e6;--p2:#273f96;--d:#22347c}
+.ins-ac-purple{--a:#c9adff;--p1:#8c67dd;--p2:#452c8e;--d:#3a2577}
+.ins-ac-pink{--a:#ff9fcd;--p1:#c9548f;--p2:#6b2561;--d:#5a1f52}
+.ins-ac-teal{--a:#63dfe0;--p1:#2f9dab;--p2:#15506c;--d:#12435a}
+.ins-ac-orange{--a:#ffb274;--p1:#d2743f;--p2:#7c3226;--d:#692a20}
+.ins-ac-green{--a:#6fe6ac;--p1:#36a777;--p2:#17594d;--d:#134a40}
+.ins-ac-red{--a:#ff9292;--p1:#cb5260;--p2:#6f2442;--d:#5d1e37}
+.ins-ac-gold{--a:#ffd24d;--p1:#d09628;--p2:#7b4a15;--d:#683e11}
+.ins-art{position:relative;overflow:hidden;display:grid;place-items:center;background:var(--p2);background:radial-gradient(ellipse 78% 70% at 50% 42%,var(--p1),transparent 100%),linear-gradient(var(--p2),var(--p2))}
+.ins-art::after{content:"";position:absolute;left:0;right:0;bottom:0;height:24%;background:linear-gradient(transparent,rgba(9,6,26,.34));pointer-events:none}
+.ins-bg{position:absolute;top:0;left:0;width:100%;height:100%;opacity:.13}
+.ins-bg *{fill:none;stroke:#fff;stroke-width:3}.ins-bg .f{fill:#fff;stroke:none}
+.ins-fg{position:relative;z-index:1;display:block;width:100%;overflow:visible}
+.ins-art text,.ins-ic text{font-family:var(--display);font-weight:800}
+.ins strong{font-weight:800;color:var(--a)}
+/* numer jak żeton z planszówki */
+.ins-nr{--s:6.4vh;position:absolute;z-index:3;width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;color:#3a1d05;border:calc(var(--s)*.075) solid var(--ins-ink);background:#ffc93a;background:radial-gradient(circle at 34% 24%,#fff3b4,#ffd447 38%,#f3a01d 82%);box-shadow:inset 0 calc(var(--s)*-.07) 0 #c97812,0 calc(var(--s)*.09) 0 #7a420c,0 calc(var(--s)*.2) calc(var(--s)*.25) rgba(5,4,18,.5)}
+.ins-nr::before{content:"";position:absolute;top:8%;right:8%;bottom:8%;left:8%;border-radius:50%;border:calc(var(--s)*.04) dashed rgba(122,66,12,.55)}
+.ins-nr::after{content:"";position:absolute;top:10%;left:20%;width:34%;height:16%;border-radius:50%;background:rgba(255,255,255,.8);transform:rotate(-24deg)}
+.ins-nr span{position:relative;font-family:var(--display);font-weight:900;font-size:calc(var(--s)*.64);line-height:1}
+/* pasek postępu */
+.ins-prog{display:flex;gap:.9vw}
+.ins-prog span{flex:1;min-width:0;display:grid;gap:.8vh}
+.ins-prog i{position:relative;display:block;height:1.5vh;border-radius:1vh;overflow:hidden;background:#3a4370;box-shadow:inset 0 .25vh 0 rgba(5,4,18,.45)}
+.ins-prog i::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:inherit;background:linear-gradient(#ffe58a,#ffc02e);transform:translateX(-101%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.ins-prog .done i::after,.ins-prog .on i::after{transform:none}
+.ins-prog .done i::after{background:linear-gradient(#8fe9bd,#3fbf86)}
+.ins-prog small{font-size:min(2.3vh,1.5vw);font-weight:700;color:#aab4d8;white-space:nowrap}
+.ins-prog .on small{color:#ffd24d;font-weight:800}
+
+/* TV */
+.tvtop.ins-top{top:4.2vh;left:5vw;right:5vw}
+.ins-tv{position:relative;isolation:isolate;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:2.4vh;height:100%;min-height:0;padding:1vh 2vw 1.4vh}
+.ins-tv::before{content:"";position:fixed;z-index:-1;top:0;right:0;bottom:0;left:0;background:radial-gradient(ellipse 70% 75% at 50% 48%,rgba(38,46,98,.82),rgba(10,12,30,.9))}
+.ins-head{display:flex;align-items:center;gap:1.6vw}
+.ins-head small{order:1;flex:none;padding:.9vh 1.1vw;border-radius:1.4vh;background:#2a336a;font-size:min(2.6vh,1.75vw);font-weight:800;color:#ffd24d}
+.ins-head h1{margin:0;min-width:0;font-family:var(--display);font-weight:900;font-size:min(7.2vh,4.8vw);line-height:.98;text-transform:uppercase;color:#fff;text-shadow:0 .45vh 0 rgba(5,4,18,.55)}
+.ins-stage{position:relative;min-height:0;display:grid;align-items:center}
+.ins-stage>*{grid-area:1/1}
+.ins-cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,26vw));justify-content:center;gap:0 1.7vw}
+.ins-card{position:relative;display:flex;flex-direction:column;min-width:0;padding-bottom:2vh;border-radius:var(--ins-r);background:linear-gradient(178deg,#323c74,#1e2650 46%,#171d3f);border:max(2px,.32vh) solid var(--a);box-shadow:inset 0 0 3.4vh rgba(150,170,255,.16),0 .95vh 0 var(--d),0 2.6vh 3.4vh rgba(5,4,18,.5)}
+@supports (grid-template-rows:subgrid){.ins-card{display:grid;grid-row:span 3;grid-template-rows:subgrid;align-content:start}}
+.ins-card .ins-art{min-height:28vh;border-radius:calc(var(--ins-r) - 4px) calc(var(--ins-r) - 4px) 0 0;border-bottom:max(2px,.32vh) solid var(--a)}
+.ins-card .ins-nr{top:-1.5vh;left:-.7vw}
+.ins-card h2{margin:1.7vh 1.1vw 0;font-family:var(--display);font-weight:900;font-size:min(4.5vh,2.72vw);line-height:1.05;text-transform:uppercase;color:#fff;text-wrap:balance}
+.ins-card p{margin:1vh 1.1vw 0;font-size:min(3.2vh,1.77vw);line-height:1.3;font-weight:600;color:var(--ins-txt);text-wrap:pretty}
+/* 4:3: karty są wąskie, za to jest więcej miejsca w pionie */
+@media (max-aspect-ratio:3/2){.ins-card .ins-art{min-height:31vh}.ins-card h2{font-size:2.9vw}.ins-card p{font-size:2vw}.ins-why{font-size:2.05vw}}
+/* jedna karta na stronie: szeroka, obrazek obok tekstu */
+.ins-cards.one{grid-template-columns:minmax(0,70vw)}
+.ins-one{display:grid!important;grid-row:auto!important;grid-template-columns:44% 1fr;grid-template-rows:1fr auto auto 1fr!important;padding:0}
+.ins-one .ins-art{grid-row:1/5;min-height:44vh;border-radius:calc(var(--ins-r) - 4px) 0 0 calc(var(--ins-r) - 4px);border-bottom:0;border-right:max(2px,.32vh) solid var(--a)}
+.ins-one h2{grid-area:2/2;margin:0 2.4vw;font-size:min(7vh,4.4vw)}
+.ins-one p{grid-area:3/2;margin:1.6vh 2.4vw 0;font-size:min(4.1vh,2.5vw)}
+.ins-foot{display:flex;align-items:center;justify-content:space-between;gap:3vw;min-height:7vh}
+.ins-foot .ins-prog{flex:0 1 52vw;min-width:0}
+.ins-foot .ins-prog span{flex:0 1 12vw}
+.ins-go{margin:0;flex:none;display:flex;align-items:center;gap:1.1vw;font-size:min(2.6vh,1.75vw);font-weight:700;color:var(--ins-txt)}
+.ins-go strong{font-family:var(--display);font-weight:900;font-size:min(4.6vh,3vw);line-height:1;text-transform:uppercase;color:#3a1d05;padding:1.1vh 1.5vw;border-radius:1.8vh;border:max(2px,.35vh) solid var(--ins-ink);background:linear-gradient(#ffe58a,#ffb92a);box-shadow:0 .7vh 0 #7a420c}
+/* Kto wygrywa */
+.ins-win{min-width:0}
+.ins-tv .ins-win{display:grid;grid-template-columns:minmax(0,33vw) minmax(0,1fr);gap:2.6vw;align-items:center}
+.ins-cup{--p1:#8c67dd;--p2:#372375}
+.ins-tv .ins-cup{align-self:stretch;min-height:50vh;border-radius:var(--ins-r);border:max(2px,.35vh) solid #ffd24d;box-shadow:0 .95vh 0 #683e11,0 2.6vh 3.4vh rgba(5,4,18,.5)}
+.ins-tv .ins-cup .ins-fg{width:94%;height:auto;max-height:55vh}
+.ins-goal small{display:block;font-size:min(3.2vh,2.2vw);font-weight:800;color:#ffd24d}
+.ins-goal h2{margin:.5vh 0 0;font-family:var(--display);font-weight:900;font-size:min(7vh,4.5vw);line-height:1.05;text-transform:uppercase;color:#fff;text-wrap:balance;text-shadow:0 .45vh 0 rgba(5,4,18,.55)}
+.ins-scores{list-style:none;margin:2vh 0 0;padding:0;display:grid;grid-auto-rows:1fr;gap:1.6vh}
+.ins-score{display:grid;grid-template-columns:min(6.4vh,5vw) minmax(0,14.4vw) minmax(0,1fr);gap:1.1vw;align-items:center;min-height:8.2vh;padding:.5vh 1.2vw .5vh .9vw;border-radius:2vh;background:linear-gradient(178deg,#323c74,#1b2249);border:max(2px,.26vh) solid var(--a);box-shadow:0 .6vh 0 var(--d)}
+.ins-ic svg{display:block;width:100%;height:auto;overflow:visible}
+.ins-score b{position:relative;overflow:hidden;justify-self:stretch;padding:.8vh .5vw;border-radius:1.4vh;font-family:var(--display);font-weight:900;font-size:min(3.8vh,2.25vw);line-height:1;text-align:center;color:#1b1226;background:linear-gradient(rgba(255,255,255,.45),transparent 55%),var(--a);border:max(2px,.28vh) solid var(--ins-ink)}
+.ins-why{font-size:min(3.1vh,1.86vw);line-height:1.22;font-weight:650;color:var(--ins-txt);text-wrap:pretty}
+
+/* telefon */
+.ins-phone{--ins-r:20px}
+#phoneRoot>.pcard.ins-phone,.game-lobby.ins-phone{display:flex;flex-direction:column;align-items:stretch;gap:8px;height:100%;min-height:0;overflow:hidden;text-align:left}
+#phoneRoot>.pcard.ins-phone{flex:1 1 0;height:auto;padding:0;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible;-webkit-backdrop-filter:none;backdrop-filter:none;animation:none;transform:none}
+.ins-phone::before{content:"";position:fixed;z-index:-1;top:0;right:0;bottom:0;left:0;background:linear-gradient(rgba(33,40,86,.93),rgba(12,14,34,.96));pointer-events:none}
+.game-lobby.ins-phone{width:100%}
+.ins-phone>*{flex:none}
+.ins-phone>header small{display:block;font-size:14px;font-weight:800;color:#ffd24d}
+.pcard.ins-phone>header h2{font-size:clamp(25px,7.4vw,33px);color:#fff}
+.ins-phone .ins-prog{gap:6px}
+.ins-phone .ins-prog span{display:block}
+.ins-phone .ins-prog i{height:9px;border-radius:5px;box-shadow:inset 0 2px 0 rgba(5,4,18,.4)}
+.ins-phone .ins-prog small{display:none}
+.ins-phone>.ins-list{flex:1 1 0;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;list-style:none;margin:0 -4px;padding:8px 4px 14px 8px;-webkit-mask-image:linear-gradient(#000 calc(100% - 12px),transparent);mask-image:linear-gradient(#000 calc(100% - 12px),transparent);display:grid;grid-auto-rows:minmax(-webkit-min-content,176px);grid-auto-rows:minmax(min-content,176px);gap:11px;align-content:safe center}
+.ins-mcard{display:grid;grid-template-columns:minmax(0,36%) minmax(0,1fr);min-width:0;border-radius:var(--ins-r);background:linear-gradient(178deg,#323c74,#1b2249);border:2px solid var(--a);box-shadow:0 4px 0 var(--d)}
+.ins-thumb{position:relative;min-height:96px}
+.ins-thumb .ins-art{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:calc(var(--ins-r) - 2px) 0 0 calc(var(--ins-r) - 2px)}
+.ins-phone .ins-nr{--s:34px;top:-8px;left:-8px}
+.ins-mtxt{min-width:0;align-self:center;padding:7px 10px 8px 12px}
+/* jedna karta na stronie: obrazek nad tekstem */
+.ins-list.one{grid-auto-rows:auto}
+.ins-list.one .ins-mcard{grid-template-columns:minmax(0,1fr)}
+.ins-list.one .ins-thumb{height:clamp(190px,38vh,340px)}
+.ins-list.one .ins-art{border-radius:calc(var(--ins-r) - 2px) calc(var(--ins-r) - 2px) 0 0}
+.ins-list.one .ins-mtxt{padding:14px 18px 18px}
+.ins-list.one h3{font-size:32px}.ins-list.one p{font-size:18px}
+.ins-mtxt h3{margin:0 0 4px;font-family:var(--display);font-weight:900;font-size:clamp(20px,min(5.9vw,2.9vh),25px);line-height:1;text-transform:uppercase;color:#fff;text-wrap:balance}
+.ins-mtxt p{margin:0;font-size:clamp(15px,min(4.1vw,2vh),17px);line-height:1.32;font-weight:600;color:var(--ins-txt);text-wrap:pretty}
+.ins-hostmsg{margin:0;display:flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:8px 14px;border-radius:14px;background:#2a336a;font-size:16px;font-weight:700;color:#fff}
+.ins-hostmsg i{width:10px;height:10px;border-radius:50%;background:#ffd24d}
+.ins-phone>.ins-win{display:flex;flex-direction:column;gap:12px;justify-content:safe center}
+.ins-phone .ins-win>*{flex:none}
+.ins-hero{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:14px;align-items:center}
+.ins-phone .ins-cup{min-height:clamp(112px,20vh,180px);border-radius:var(--ins-r);border:2px solid #ffd24d;box-shadow:0 4px 0 #683e11}
+.ins-phone .ins-cup .ins-fg{width:96%}
+.ins-phone .ins-goal small{font-size:16px}
+.ins-phone .ins-goal h2{margin:2px 0 0;font-size:clamp(25px,7.6vw,34px);line-height:1}
+.ins-phone .ins-scores{margin:0;gap:10px}
+.ins-phone .ins-score{grid-template-columns:36px minmax(0,108px) minmax(0,1fr);gap:10px;min-height:clamp(56px,9vh,76px);padding:6px 11px 6px 9px;border-radius:16px;border-width:2px;box-shadow:0 4px 0 var(--d)}
+.ins-phone .ins-score b{padding:6px 5px;border-radius:10px;border-width:2px;font-size:21px}
+.ins-phone .ins-why{font-size:15px;line-height:1.28}
+.ins-phone .ins-score b.long{font-size:17px;padding:8px 2px}
+@media (max-height:700px){.ins-phone .ins-cup{min-height:104px}.ins-phone .ins-goal h2{font-size:25px}.ins-phone .ins-score{min-height:52px;padding-top:4px;padding-bottom:4px}.ins-phone .ins-scores,.ins-phone>.ins-win{gap:9px}}
+/* mało pozycji i wysoki telefon: duży puchar nad hasłem */
+@media (min-height:760px){.ins-win.few .ins-hero{grid-template-columns:minmax(0,1fr);gap:10px;text-align:center}.ins-win.few .ins-cup{min-height:0;height:clamp(168px,24vh,250px)}.ins-win.few .ins-cup .ins-fg{width:100%;height:clamp(160px,23vh,240px)}}
+.ins-soon{align-self:center;margin:4px 0 0;padding:8px 18px;border-radius:14px;border:2px solid var(--ins-ink);font-family:var(--display);font-weight:900;font-size:26px;line-height:1;text-transform:uppercase;color:#3a1d05;background:linear-gradient(#ffe58a,#ffb92a);box-shadow:0 4px 0 #7a420c}
+.game-lobby.tut-read footer{gap:2px;margin-top:0;padding:0;background:none}.tut-read header{gap:8px}.game-lobby.tut-read header h2{text-align:center;font-family:var(--display)!important;font-weight:900;letter-spacing:0;font-size:clamp(21px,6.2vw,28px)}.tut-read .ins-soon{display:none}
+
+/* ruch: tylko transform i opacity; słabsze telewizory (body.lite) dostają sam spokojny ekran */
+.ti{transform-box:fill-box;transform-origin:50% 50%}
+.ti-sheen{transform:translateX(-60px)}
+@media (prefers-reduced-motion:reduce){.ins-prog i::after{transition:none}}
+@media (prefers-reduced-motion:no-preference){
+  .ins-card{animation:insIn .5s calc(.2s + var(--i)*.1s) cubic-bezier(.2,.85,.25,1) both}
+  .ins-card .ins-nr{animation:insPop .5s calc(.46s + var(--i)*.1s) var(--spring) both}
+  .ins-tv .ins-cup{animation:insIn .5s .18s cubic-bezier(.2,.85,.25,1) both}
+  .ins-tv .ins-goal{animation:insIn .45s .24s cubic-bezier(.2,.85,.25,1) both}
+  .ins-tv .ins-score,.ins-in .ins-score{animation:insIn .42s calc(.32s + var(--i)*.1s) cubic-bezier(.2,.85,.25,1) both}
+  .ins-tv .ins-score b,.ins-in .ins-score b{animation:insPop .5s calc(.54s + var(--i)*.12s) var(--spring) both}
+  .ins-tv .ins-go strong{animation:insPop .5s .7s var(--spring) both}
+  .ins-out{animation:insOut .22s ease-in forwards;pointer-events:none}
+  .ins-out *{animation:none!important}
+  .ins-in>.ins-mcard{animation:insIn .4s calc(var(--i)*.09s) cubic-bezier(.2,.85,.25,1) both}
+  .ins-in .ins-mcard .ins-nr{animation:insPop .45s calc(.2s + var(--i)*.09s) var(--spring) both}
+  .ins-prog.ins-in .on i::after{animation:insFill .45s cubic-bezier(.2,.8,.2,1)}
+  .ins-hostmsg i{animation:tiBlink 1.8s ease-in-out infinite}
+  body:not(.lite) .ins-tv .ti-bob{animation:tiBob 3s ease-in-out infinite}
+  body:not(.lite) .ins-tv .ti-sway{animation:tiSway 3.6s ease-in-out infinite}
+  body:not(.lite) .ins-tv .ti-tilt{animation:tiSway 4.4s ease-in-out infinite}
+  body:not(.lite) .ins-tv .ti-pulse{animation:tiPulse 2.6s ease-in-out infinite}
+  body:not(.lite) .ins-tv .ti-tick{animation:tiTick 2s ease-in-out infinite}
+  body:not(.lite) .ins-tv .ti-star{animation:tiStar 2.8s ease-in-out infinite}
+  body:not(.lite) .ins-tv :is(.ti-blink,.ti-glow){animation:tiBlink 2.4s ease-in-out infinite}
+  body:not(.lite) .ins-tv .ti-nudge{animation:tiNudge 1.9s ease-in-out infinite}
+  body:not(.lite) .ins-tv .ti-nudgel{animation:tiNudge 1.9s ease-in-out infinite reverse;--nx:-5px}
+  body:not(.lite) .ins-tv .ti-slide{animation:tiSlide 4s ease-in-out infinite}
+  body:not(.lite) .ins-tv .ti-needle{animation:tiNeedle 4s ease-in-out infinite}
+  body:not(.lite) .ins-tv .ti-press{animation:tiPress 2.6s ease-in-out infinite}
+  body:not(.lite) .ins-tv .ti-stamp{animation:tiStamp 4s ease-out infinite both}
+  body:not(.lite) .ins-tv .ti-wheel{animation:tiWheel 9s cubic-bezier(.3,.1,.2,1) infinite}
+  body:not(.lite) .ins-tv .ti-valve{animation:tiWheel 7s ease-in-out infinite}
+  body:not(.lite) .ins-tv .ti-fanl{animation:tiFan 3.8s ease-in-out infinite;--fr:-5deg}
+  body:not(.lite) .ins-tv .ti-fanr{animation:tiFan 3.8s ease-in-out infinite;--fr:5deg}
+  body:not(.lite) .ins-tv .ti-hit{animation:tiHit 2.8s ease-in-out infinite}
+  body:not(.lite) .ins-tv .ti-fix{animation:tiFix 3s ease-in-out infinite}
+  body:not(.lite) .ins-tv .ti-zzz{animation:tiZzz 3s ease-in-out infinite both}
+  body:not(.lite) .ins-tv .ti-breathe{animation:tiBreathe 3.4s ease-in-out infinite}
+  body:not(.lite) .ins-tv .ti-scan{animation:tiScan 4.4s ease-in-out infinite}
+  body:not(.lite) .ins-tv .ti-spark{animation:tiSpark .7s steps(2,jump-none) infinite}
+  body:not(.lite) .ins-tv .ti-ride{animation:tiRide 3.4s ease-in-out infinite}
+  body:not(.lite) .ins-tv .ti-sheen{animation:tiSheen 4.2s ease-in-out 1s infinite both}
+}
+@keyframes insIn{from{opacity:0;transform:translateY(26px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes insPop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+@keyframes insOut{to{opacity:0;transform:translateX(calc(var(--dir,1)*-3vw))}}
+@keyframes insFill{from{transform:translateX(-101%)}}
+@keyframes tiBob{50%{transform:translateY(-4px)}}
+@keyframes tiSway{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+@keyframes tiPulse{50%{transform:scale(1.07)}}
+@keyframes tiTick{0%,70%,100%{transform:none}78%{transform:rotate(-4deg)}86%{transform:rotate(4deg)}}
+@keyframes tiStar{0%,100%{transform:none}45%{transform:scale(1.18) rotate(10deg)}}
+@keyframes tiBlink{50%{opacity:.4}}
+@keyframes tiNudge{50%{transform:translateX(var(--nx,5px))}}
+@keyframes tiSlide{0%,100%{transform:translateX(-9px)}50%{transform:translateX(7px)}}
+@keyframes tiNeedle{0%,100%{transform:rotate(-16deg)}50%{transform:rotate(8deg)}}
+@keyframes tiPress{0%,62%,100%{transform:none}74%{transform:scaleY(.84)}}
+@keyframes tiStamp{0%{opacity:0;transform:scale(1.6)}9%,100%{opacity:1;transform:none}}
+@keyframes tiWheel{0%,15%{transform:none}70%,100%{transform:rotate(360deg)}}
+@keyframes tiFan{0%,100%{transform:none}50%{transform:rotate(var(--fr))}}
+@keyframes tiHit{0%,55%,100%{transform:none}68%{transform:rotate(-13deg)}76%{transform:rotate(7deg)}}
+@keyframes tiFix{0%,45%,100%{transform:none}60%{transform:rotate(-20deg)}74%{transform:rotate(9deg)}}
+@keyframes tiZzz{0%{opacity:0;transform:translateY(9px)}35%{opacity:1}100%{opacity:0;transform:translateY(-11px)}}
+@keyframes tiBreathe{50%{transform:scale(1.02,1.05)}}
+@keyframes tiScan{0%,100%{transform:translate(-9px,3px)}50%{transform:translate(8px,-4px)}}
+@keyframes tiSpark{from{opacity:1;transform:scale(1.25)}to{opacity:.75;transform:scale(.8) rotate(18deg)}}
+@keyframes tiRide{0%,100%{transform:translateX(-4px)}50%{transform:translateX(5px)}}
+@keyframes tiSheen{0%{transform:translateX(-60px)}45%,100%{transform:translateX(190px)}}
+.tut-ask h3{margin:0;font-family:var(--display);font-weight:900;font-size:clamp(30px,9vw,40px);line-height:1;text-transform:uppercase}
+.tut-ask>p{margin:0;font-size:16px;color:#d3d9ea;text-wrap:balance}
+.tut-ask footer .btn,.tut-read footer .btn{width:100%;min-height:54px}
 .game-lobby .settings-link{background:#10182aed;border-color:#ffffff36}
 .game-lobby .why{margin:0;font-size:13px;text-wrap:balance}
 @media (prefers-reduced-motion:no-preference){
@@ -9971,6 +10167,7 @@ Impreza | drętwa | legendarna`
       _S.cfgOpen = false;
     }
     if (gameLocked(_S.browse) && _S.cfgOpen) _S.cfgOpen = false;
+    if (_S.tut && !tutText(_S.tut.id, {}) || _S.tut && gameLocked(_S.tut.id)) _S.tut = null;
     _S.cfg.floor.time = snapTo(+_S.cfg.floor.time || 25, FLOOR_TIMES);
     _S.cfg.floor.pen = snapTo(+_S.cfg.floor.pen || 3, FLOOR_PENS);
     _S.cues = [];
@@ -10757,6 +10954,12 @@ Impreza | drętwa | legendarna`
     };
     var dd = dupList();
     if (dd.length) msg.dd = dd;
+    if (_S.tut && !_S.tut.ask) {
+      msg.app = "menu";
+      msg.pv = null;
+      msg.tut = {g: _S.tut.id, o: tutOpts(_S.tut.id), p: int(_S.tut.p, 0)};
+      return msg;
+    }
     if (_S.app === "floor") {
       Object.assign(msg, floorPayload());
       msg.ros = [];
@@ -10977,6 +11180,10 @@ Impreza | drętwa | legendarna`
       return;
     }
     if (vipPlayView() || menuOpen) return;
+    if (_S.tut) {
+      if (e.key === "Escape") tutBack();
+      return;
+    }
     if (editingGame && e.key === "Escape" && !document.querySelector("dialog[open]")) {
       showOptions(null);
       return;
@@ -11412,6 +11619,19 @@ Impreza | drętwa | legendarna`
     setBg(_S.app !== "menu" ? _S.app : _S.cfgOpen ? _S.browse : "");
     var root = $("#hostMain");
     if (!root) return;
+    if (_S.tut) {
+      var tutSig = JSON.stringify(["tut", _S.tut, tutOpts(_S.tut.id), hostWaiting]);
+      setAcc(_S.tut.id);
+      setBg(_S.tut.id);
+      if (tutSig !== lastMenuSig || !root.querySelector(".tut-ask,.tut-read")) {
+        lastMenuSig = tutSig;
+        root.textContent = "";
+        hostTut(root);
+        hostBanner(root);
+      }
+      if (menuOpen) renderMenuSheet();
+      return;
+    }
     if (!vipPlayView() && _S.app === "menu") {
       var sig = _S.browse==="fam"&&_S.cfgOpen?null:_S.cfgOpen ? JSON.stringify(["s", _S.browse, _S.cfg[_S.browse], _S.roster.map(p => [p.name, p.av, p.cat]), _S.teams, hostWaiting, _S.browse==="floor" && !!floorPresenterId(_S.cfg.floor.presenter)]) : JSON.stringify(["p", hostWaiting]);
       if (sig && sig === lastMenuSig && root.firstChild) {
@@ -11436,13 +11656,448 @@ Impreza | drętwa | legendarna`
     }
     if (menuOpen) renderMenuSheet();
   }
-  function startGame(id) {
-    if (!canConfigureGame()) return;
-    if (gameLocked(id) || id === "fam" && !familyReady()) return;
+  /* ---- SAMOUCZEK ---- plansza z zasadami przed każdą grą. Gospodarz wybiera: pokazać czy od razu grać.
+     _S.tut = {id, ask, p: numer strony}; gra rusza dopiero po tutGo(), więc w tym czasie nie chodzi żaden zegar. */
+  var tutAt = 0;
+  var tutNow = () => Date.now() - tutAt > 350; // podwójne dotknięcie „Zacznij grę” nie wybiera odpowiedzi
+  function tutOpts(id) {
+    var c = _S.cfg[id] || {}, o = {au: vipMode() && !(id === "floor" && c.presenter) ? 1 : 0};
+    if (id === "floor") Object.assign(o, {t: c.time, p: c.pen});
+    if (id === "ank") Object.assign(o, {b: c.buzz ? 1 : 0, d: c.doubleLast ? 1 : 0});
+    if (id === "quiz") Object.assign(o, {s: c.mode === "solo" ? 1 : 0, v: c.cat !== "pack" && o.au ? 1 : 0, t: c.time});
+    if (id === "pm") Object.assign(o, {t: c.rt, s: PMC.progi.sekundy_po_stop, r: c.rounds, u: PMC.punkty.unikalna, d: PMC.punkty.powtorzona, j: PMC.punkty.jedyna_w_kategorii});
+    if (id === "gz") Object.assign(o, {c: c.adult ? 0 : 1, a: c.all ? 1 : 0, w: c.swap ? 1 : 0, l: c.rando ? 1 : 0, n: gzGoal(c.goal, _S.roster.length)});
+    if (id === "sz") o.h = c.tryb === "H" ? 1 : 0;
+    return o;
+  }
+  function tutShow() {
+    if (!canConfigureGame() || !_S.tut || !tutNow()) return;
+    _S.tut.ask = false;
+    _S.tut.p = 0;
+    tutAt = Date.now();
+    cue("menu-info");
+    changed();
+  }
+  // strony z zasadami, a po nich ekran „Kto wygrywa”
+  var tutLast = (id, o) => tutText(id, o).pages.length;
+  function tutStep(d) {
+    if (!canConfigureGame() || !_S.tut || _S.tut.ask || !tutNow()) return;
+    _S.tut.p = Math.max(0, Math.min(tutLast(_S.tut.id, tutOpts(_S.tut.id)), int(_S.tut.p, 0) + d));
+    tutAt = Date.now();
+    cue("choose");
+    changed();
+  }
+  function tutGo() {
+    if (!canConfigureGame() || !_S.tut || !tutNow()) return;
+    var id = _S.tut.id;
+    _S.tut = null;
+    lastMenuSig = "";
+    // ktoś mógł wyjść w trakcie czytania zasad
+    if (!canStart(id)) return openSettings(id);
+    launchGame(id);
+  }
+  function tutBack() {
+    if (!canConfigureGame() || !_S.tut) return;
+    if (!_S.tut.ask && _S.tut.p > 0) return tutStep(-1);
+    _S.tut = null;
+    lastMenuSig = "";
+    changed();
+  }
+  var tutInt = (o, k) => int(o && o[k], 0);
+  /* Treść: {pages:[[tytuł strony, [[obrazek, nagłówek, opis], …]], …], win:[kto wygrywa, [[wartość, za co, ikona], …]]}.
+     *Gwiazdki* wyróżniają najważniejsze słowa. Najwyżej 4 karty na stronie, opis do 90 znaków.
+     Ostatni ekran to zawsze „Kto wygrywa”. Zmieniasz zasady gry? Popraw też tutaj. */
+  function tutText(id, o) {
+    var n = k => tutInt(o, k);
+    if (id === "floor") return {pages: [["Zasady", [
+      ["f1", "Wyzwij sąsiada", n("au") ? "Losujemy, kto zaczyna. Ta osoba *wybiera rywala* z sąsiedniego pola." : "Pretendent *wybiera rywala* z sąsiedniego pola."],
+      ["f2", "Kategoria rywala", "Pojedynek jest z *kategorii osoby, która broni* swojego pola."],
+      ["f3", "Odpowiadaj na czas", `Masz *${n("t")} s*, odpowiadasz ${n("au") ? "na telefonie" : "na głos"}. Dobrze? Rusza zegar rywala. ${n("au") ? "Błąd" : "Pas"} kosztuje ${n("p")} s.`],
+      ["f4", "Przejmij pola", "Zwycięzca zabiera *wszystkie pola rywala* i od razu wyzywa kolejną osobę."]]]],
+      win: ["Ostatnia osoba na planszy", [["+ pola", "za każdy wygrany pojedynek", "pola"], ["Odpadasz", "gdy skończy Ci się czas", "zegar"], ["Przerwana gra", "wygrywa ten, kto ma najwięcej pól", "korona"]]]};
+    if (id === "mys") return {pages: [["Zasady", [
+      ["m1", "Telepata zna liczbę", "Jedna osoba widzi na telefonie skalę i *ukrytą liczbę* od 0 do 100."],
+      ["m2", "Daje przykład", "Wpisuje coś, co *pasuje do tego miejsca* na skali. Liczby nie wolno zdradzić."],
+      ["m3", "Reszta zgaduje", "Każdy ustawia na telefonie liczbę, *którą telepata miał na myśli*."],
+      ["m4", "Odkrywamy liczbę", "*Im bliżej, tym lepiej*. Telepatą będzie po kolei każda osoba."]]]],
+      win: ["Najmniej punktów na koniec", [["0 pkt", "przy różnicy do 2", "cel"], ["12 pkt", "za pomyłkę o 12, i tak dalej", "roznica"], [MYS_MISS + " pkt", "za brak odpowiedzi", "x"], ["Średnia", "dla telepaty, z punktów pozostałych osób", "slupki"]]]};
+    if (id === "ank") return {pages: [["Zasady", [
+      n("b") && n("au") ? ["a1", "Kto pierwszy?", "Przeczytaj pytanie i *zgłoś się na telefonie*. Najszybsza drużyna zaczyna."] : ["a1b", "Gracie na zmianę", "Co pytanie *zaczyna inna drużyna*."],
+      ["a2", "Zgadnij, co mówią ludzie", "Szukacie *najczęstszych odpowiedzi* z ankiety. Każda trafiona powiększa pulę."],
+      ["a3", "Trzy błędy", "Po trzecim błędzie rywale mają *jedną próbę*, żeby przejąć pulę."],
+      ["a4", "Zgarnij pulę", "Rywale trafią? *Pula jest ich*. Pomylą się? Zostaje u Was."]]]],
+      win: ["Drużyna z większą liczbą punktów", [["+ pula", "dla drużyny, która wygra pytanie", "pula"], ["Więcej", "za popularniejsze odpowiedzi", "slupki"], ...(n("d") ? [["× 2", "w ostatnim pytaniu", "razy2"]] : [])]]};
+    if (id === "quiz") return {pages: [["Zasady", [
+      n("v") ? ["q1", "Wybierzcie kategorię", "Co 3 pytania *głosujecie na telefonach* na jedną z kategorii."] : ["q1", "Jedna kategoria", "Wszystkie pytania są z *pakietu, który wybrał gospodarz*."],
+      ["q2", "Odpowiadaj na telefonie", `Wybierz jedną z odpowiedzi. Na każde pytanie ${n("s") ? "masz" : "macie"} *${n("t")} s*.`],
+      n("s") ? ["q3s", "Spiesz się", "Im szybciej dasz dobrą odpowiedź, *tym więcej punktów* dostaniesz."] : ["q3", "Naradźcie się", "Liczy się *pierwsza odpowiedź z drużyny*. Ustalcie ją, zanim ktoś dotknie ekranu."],
+      ...(n("au") ? [["q4", "Liczby i kolejność", "Czasem wpisujesz liczbę i *wygrywa najbliższa*. Czasem układasz odpowiedzi po kolei."]] : [])]]],
+      win: n("s") ? ["Osoba z największą liczbą punktów", [["50-100", "za dobrą odpowiedź, zależnie od czasu", "zegar"], ["+ 25", "dla pierwszej dobrej odpowiedzi", "blysk"], ...(n("au") ? [["100 / 60 / 30", "za najbliższe liczby, za idealną + 50", "cel"], ["25", "za miejsce w kolejności, za całość + 25", "kolej"]] : [])]]
+        : ["Drużyna z większą liczbą punktów", [["1 pkt", "za dobrą odpowiedź", "ok"], ...(n("au") ? [["1 pkt", "za liczbę bliższą prawdziwej", "cel"], ["1 pkt", "za całą dobrą kolejność", "kolej"]] : [])]]};
+    if (id === "pm") return {pages: [["Zasady", [
+      ["p1", "Jedna litera", "Losujemy *literę i kategorie*. Są takie same dla wszystkich."],
+      ["p2", "Wpisz hasła", `Na telefonie wpisujesz *po jednym haśle* na tę literę. Masz ${n("t")} s.`],
+      ["p3", "Wciśnij STOP", `Masz wszystko? Wciśnij STOP. Pozostałym zostaje *najwyżej ${n("s")} s*.`],
+      ["p4", "Sprawdźcie hasła", "Zła litera odpada sama. Inne hasło odrzuca *ponad połowa pozostałych* osób."]]]],
+      win: [n("r") === 1 ? "Najwięcej punktów w tej rundzie" : `Najwięcej punktów po ${n("r")} rundach`, [[n("u") + " pkt", "za hasło, którego nie ma nikt inny", "gwiazda"], [n("d") + " pkt", "za hasło, które się powtórzyło", "para"], [n("j") + " pkt", "za jedyne hasło w kategorii", "korona"], ["0 pkt", "za puste albo odrzucone", "x"]]]};
+    if (id === "gz") return {pages: [["Zasady", [
+      n("a") ? ["g1b", "Czarna karta", "W każdej rundzie losujemy na telewizorze *pytanie albo zdanie z luką*."] : ["g1", "Losowanie", "Ruletka wybiera *pierwszego sędziego*. Co rundę losujemy też czarną kartę."],
+      ["g2", "Zagraj białą kartę", n("a") ? "Masz *10 kart*, widzisz je tylko Ty. Wybierz tę, która najlepiej pasuje." : "Masz *10 kart*, widzisz je tylko Ty. Wszyscy oprócz sędziego zagrywają najlepszą."],
+      n("a") ? ["g3b", "Głosujecie wszyscy", "Karty są anonimowe. Głosujesz na *najśmieszniejszą*, ale nie na swoją."] : ["g3", "Sędzia wybiera", "Czyta karty na głos i wskazuje *najśmieszniejszą*. Nie wie, kto co zagrał."],
+      n("a") ? ["g4", "Punkt dla najlepszej", "Autor zwycięskiej karty *dostaje punkt*, a Wy dobieracie nowe karty."] : ["g4", "Nowy sędzia", "Autor zwycięskiej karty *dostaje punkt*. Potem sędziuje kolejna osoba."]]],
+      ["Warto wiedzieć", [
+        ["g5", "Dwie luki", "Czarna karta ma dwie luki? Zagrywasz dwie białe. *Kolejność ma znaczenie*."],
+        ...(n("w") ? [["g6", "Słabe karty?", "Możesz *wymienić całą rękę*. Kosztuje to jeden punkt, więc najpierw musisz go mieć."]] : []),
+        ...(n("l") ? [["g7", "Ślepy los", "Co rundę gra też *losowa karta ze stosu*. Jeśli wygra, punktu nie dostaje nikt."]] : []),
+        ...(n("a") ? [] : [["g8", "Sędzia zaspał?", "Gdy nie wybierze na czas, zwycięską kartę *wybieracie w głosowaniu*."]])]]],
+      win: [`Pierwsza osoba, która zdobędzie ${n("n")} pkt`, [["+ 1 pkt", "za zwycięską białą kartę", "karta"], ["Remis", "w głosowaniu daje punkt każdej z tych osób", "para"], ...(n("w") ? [["−1 pkt", "za wymianę całej ręki", "wymiana"]] : [])]]};
+    if (id === "sz") return n("h") ? {pages: [["Zasady", [
+      ["s1", "Kto jest agentem?", "Telefon pokaże Ci *tajną rolę*: szczur z ekipy albo koci agent. Nie zdradzaj jej."],
+      ["h2", "Jeden wózek", "Prowadzicie go wszyscy. W swojej turze możesz *dobudować tor albo jechać*."],
+      ["h3", "Znajdźcie ser", "Jest w *jednej z dwóch lodówek*. Znajdźcie go i wróćcie z nim do bazy."],
+      ["s4", "Nie obudźcie kota", "Prawie każdy ruch go budzi. Telefon pokaże Ci *koszt, zanim zatwierdzisz*."]]],
+      ["Sztuczki", [
+        ["h5", "Prąd wody", "Z prądem jedziesz dalej, pod prąd bliżej. *Zawór odwraca kierunek*."],
+        ["h6", "Raz na mecz", "Masz *sprint, węszenie* za serem, *kocimiętkę*, która uspokaja kota, i *wołanie* kota."],
+        ["h7", "Pilnuj podejrzanych", "Raz na mecz kogoś pilnujesz. Ta osoba w następnej turze *tylko buduje albo jedzie*."]]]],
+      win: ["Cała ekipa albo koci agenci", [["Ekipa", "gdy wózek wróci z serem do bazy", "ser"], ["Agenci", "gdy kot się obudzi", "kot"], ["Agenci", "gdy skończą się ruchy", "zegar"]]]}
+      : {pages: [["Zasady", [
+      ["s1", "Kto jest agentem?", "Telefon pokaże Ci *tajną rolę*: szczur z ekipy albo koci agent. Nie zdradzaj jej."],
+      ["s5", "Jedna karta na turę", "*Zagrywasz kartę* albo odrzucasz ją zakrytą. Potem dobierasz nową."],
+      ["s2", "Budujcie rury", "Rury muszą *łączyć się z bazą*. Uważajcie, bo niektóre są w środku zatkane."],
+      ["s3", "Znajdźcie ser", "Jest w *jednej z trzech lodówek*. Gdy do niego dotrzecie, ekipa wygrywa rundę."]]],
+      ["Karty specjalne", [
+        ["s6", "Awaria i naprawa", "Kto ma zepsuty klucz, latarkę lub kask, *nie buduje*. Naprawić może go każdy."],
+        ["s7", "Petarda", "*Usuwa jedną rurę* z planszy. Przyda się ekipie i agentom."],
+        ["s8", "Węch", "Sprawdzasz, czy w wybranej lodówce jest ser. *Wynik widzisz tylko Ty*."],
+        ["s4", "Nie obudźcie kota", "Awarie i petardy go budzą, naprawy uspokajają. *Przy 100% runda się kończy*."]]]],
+      win: ["Najwięcej porcji sera po 3 rundach", [["3 porcje", "dla szczura, gdy ekipa dotrze do sera", "ser"], ["+ 1", "za ostatnią rurę do sera", "rura"], ["+ 1", "za Twoją rurę na złocie, gdy ekipa wygra", "gwiazda"], ["3-5 porcji", "dla agenta, gdy ekipa nie zdąży", "kot"]]]};
+    if (id === "fam") return {pages: [["Zgadywanie", [
+      ["r1", "Tajna ankieta", "Na początku odpowiadasz na telefonie na *dwa pytania o sobie*. Nie podawaj imienia."],
+      ["r5", "Palec wskazujący", "Kto najbardziej pasuje do pytania? Punktujesz, gdy *wskażesz to co większość*."],
+      ["r2", "Czyj to sekret?", "Czytamy odpowiedź z ankiety, a Wy *zgadujecie autora*. Autor zarabia na pomyłkach."],
+      ["r6", "Ile kosztuje godność?", "Za ile ktoś zrobiłby coś głupiego? Liczą się *najbliższe kwoty*."]]],
+      ["Znacie się?", [
+        ["r7", "Kto zna mnie najlepiej?", "Jedna osoba odpowiada, a pozostali *zgadują, co wybrała*."],
+        ["r8", "Czy myślimy tak samo?", "Dwie osoby odpowiadają na to samo pytanie. Reszta obstawia, *czy się zgodzą*."],
+        ["r9", "Rodzinny casting", "Rozdajcie role w zwariowanej historii. *Każdy wciela się w jedną postać*."],
+        ["r10", "Rodzinny sąd", "Ktoś oskarża, ktoś broni, a reszta głosuje. Gracie *dla zabawy, bez punktów!*"]]],
+      ["Gra na żywo", [
+        ["r11", "Wyzwania i pojedynki", "Krótkie gry na telefonie, solo albo *jeden na jednego*. Reszta obstawia wynik."],
+        ["r3", "Pokaż to! i 5 sekund", "Pokazujesz hasło bez słów albo podajesz *trzy odpowiedzi w 5 sekund*."],
+        ["r12", "Kim jestem?", "Trzy osoby odgadują swoją postać. Zadają na głos *najwyżej pięć pytań*."],
+        ["r13", "Rodzinny milion", "W finale oddajesz komuś *pół miliona* i przewidujesz, ile osób wybierze Ciebie."]]]],
+      win: ["Najwięcej punktów na gali", [["100-300", "za trafne typy", "cel"], ["300", "za wygrany pojedynek albo udane wyzwanie", "puchar"], ["do 1200", "w „Kim jestem?”, każde pytanie zabiera 200", "pytanie"], ["do 750", "w finale „Rodzinny milion”", "milion"]]]};
+    return null;
+  }
+  /* Obrazki kroków: SVG 240×150 w stylu awatarów (gruby kontur INK), kolor gry z --g1.
+     Ludziki to awatary graczy z rękami i nogami, a rekwizyty „Szczurów” są z szczury/postacie.js. */
+  function tutSvg(k) {
+    var G = "var(--g1)", W = "#fff8ea", K = INK, N = "#414b80", N2 = "#2b3260", RD = "#ff5d5d", GR = "#4fd18b", YE = "#ffd23f", BL = "#59b7ff", MU = "#9aa5d6";
+    var P = window.SZCZURY_POSTACIE || null, R = P ? P.R : {};
+    if (P) P.defs();
+    var st = w => `stroke:${K};stroke-width:${w == null ? 4 : w};stroke-linejoin:round;stroke-linecap:round`;
+    var at = (x, y, s, body, rot) => `<g transform="translate(${x} ${y})${rot ? ` rotate(${rot})` : ""} scale(${s})">${body}</g>`;
+    // większe kształty dostają miękki cień i połysk (gradienty z TUT_DEFS), dzięki temu cały zestaw ma tę samą głębię
+    var CI = "rgba(9,6,26,.3)";
+    var r = (x, y, w, hh, f, rx, sw) => { var big = sw !== 0 && f !== "none" && w * hh > 700, q = (X, Y, W1, H1, z) => `<rect x="${X}" y="${Y}" width="${W1}" height="${H1}" rx="${rx || 0}" style="${z}"/>`; return (big ? q(x - 1, y + 5, w + 2, hh, "fill:" + CI) : "") + q(x, y, w, hh, `fill:${f};${sw === 0 ? "" : st(sw)}`) + (big ? q(x + 1.5, y + 1.5, w - 3, hh - 3, "fill:url(#tu-v)") : ""); };
+    var c = (x, y, q, f, sw) => { var big = sw !== 0 && q >= 12; return (big ? `<circle cx="${x}" cy="${y + 4}" r="${q + 1}" style="fill:${CI}"/>` : "") + `<circle cx="${x}" cy="${y}" r="${q}" style="fill:${f};${sw === 0 ? "" : st(sw)}"/>` + (big ? `<circle cx="${x}" cy="${y}" r="${q - 1.5}" style="fill:url(#tu-o)"/>` : ""); };
+    var sh = (d, f, sw) => `<path d="${d}" style="fill:${f};${sw === 0 ? "" : st(sw)}"/>` + (sw === 0 || f === "none" ? "" : `<path d="${d}" style="fill:url(#tu-v)"/>`);
+    // ruch: nazwa animacji .ti-…, rysunek, punkt obrotu w % własnej ramki, opóźnienie w sekundach
+    var an = (name, body, o, d) => `<g class="ti ti-${name}"${o || d ? ` style="${o ? `transform-origin:${o};` : ""}${d ? `animation-delay:${d}s` : ""}"` : ""}>${body}</g>`;
+    var l = (d, f, w) => `<path d="${d}" style="fill:none;stroke:${f};stroke-width:${w};stroke-linecap:round;stroke-linejoin:round"/>`;
+    var ln = (d, f, w) => l(d, K, w + 7) + l(d, f, w); // kreska z konturem
+    var t = (x, y, s, txt, f, a) => `<text x="${x}" y="${y}" style="fill:${f || K};font-size:${s}px;text-anchor:${a || "middle"}">${txt}</text>`;
+    var tb = (x, y, s, txt, f) => `<text x="${x}" y="${y}" style="fill:${f};font-size:${s}px;text-anchor:middle;stroke:${K};stroke-width:7;stroke-linejoin:round;paint-order:stroke">${txt}</text>`;
+    var shine = (x, y, w) => l(`M${x} ${y}h${w}`, "rgba(255,255,255,.6)", 3);
+    var gnd = (x, y, q) => `<ellipse cx="${x}" cy="${y}" rx="${q}" ry="${q * .13}" style="fill:rgba(10,8,24,.38)"/>`;
+    var arr = (x, y, w, f) => ln(`M${x} ${y}h${w}m-10 -10l10 10l-10 10`, f || W, 6);
+    // zakrzywiona strzałka z grotem ustawionym zgodnie z końcem łuku
+    var luk = (x0, y0, cx, cy, x1, y1) => { var a = Math.atan2(cy - y1, cx - x1), z = q => `${(x1 + 13 * Math.cos(a + q)).toFixed(1)} ${(y1 + 13 * Math.sin(a + q)).toFixed(1)}`; return ln(`M${x0} ${y0}Q${cx} ${cy} ${x1} ${y1}M${z(.75)}L${x1} ${y1}L${z(-.75)}`, W, 5); };
+    var ok = (x, y, s) => at(x, y, s || 1, ln("M0 0l9 10l18 -21", GR, 8));
+    var no = (x, y, s) => at(x, y, s || 1, ln("M0 0l20 20m0 -20l-20 20", RD, 8));
+    var burst = (x, y, q, f) => { var d = ""; for (var i = 0; i < 20; i++) { var a = i * Math.PI / 10, z = i % 2 ? q * .72 : q; d += (i ? "L" : "M") + (x + z * Math.sin(a)).toFixed(1) + " " + (y - z * Math.cos(a)).toFixed(1); } return `<path d="${d}Z" transform="translate(0 4)" style="fill:${CI}"/>` + sh(d + "Z", f); };
+    // awatar z rękami i nogami; a: {l, r: dłoń w układzie 100×100, n: bez nóg, f: rysunek z przodu}
+    var lud = (i, x, y, s, a) => {
+      a = a || {};
+      var col = AV[i].c, L = a.l || [10, 74], Q = a.r || [90, 74];
+      var arm = (x0, h0) => `M${x0} 60Q${(x0 + h0[0]) / 2 + (h0[0] < x0 ? -6 : 6)} ${(60 + h0[1]) / 2 + 10} ${h0[0]} ${h0[1]}`, hand = h0 => c(h0[0], h0[1], 8, W, 3);
+      return at(x, y, s / 100, (a.n ? "" : gnd(50, 111, 34) + ln(a.g || "M40 80V104M60 80V104", col, 7) + (a.g ? "" : `<ellipse cx="36" cy="107" rx="10" ry="6" style="fill:${W};${st(3)}"/><ellipse cx="64" cy="107" rx="10" ry="6" style="fill:${W};${st(3)}"/>`)) +
+        (a.h ? "" : ln(arm(32, L), col, 7) + ln(arm(68, Q), col, 7)) +
+        avSvg(avIdx(i)).replace("<svg ", '<svg width="100" height="100" style="overflow:visible" ').replace(/<ellipse cx="50" cy="95"[^>]*>/, "") + (a.h ? "" : hand(L) + hand(Q)) + (a.f || ""));
+    };
+    var tok = (i, x, y, s) => lud(i, x, y, s, {n: 1, h: 1});
+    var tel = (x, y, body) => r(x, y, 80, 136, N2, 14) + r(x + 7, y + 14, 66, 108, "#f3f5ff", 6, 3) + r(x + 29, y + 5, 22, 4, MU, 2, 0) + at(x + 7, y + 14, 1, body || "");
+    var clock = (x, y, q, txt, on) => r(x - 6, y - q - 13, 12, 12, on ? YE : MU, 3) + c(x, y, q, on ? YE : MU) + c(x, y, q * .78, W, 3) + (on ? sh(`M${x} ${y}V${y - q * .74}A${q * .74} ${q * .74} 0 0 1 ${x + q * .64} ${y + q * .37}Z`, G, 0) : "") + t(x, y + q * .27, q * .78, txt, on ? K : "#7a7f9c");
+    var card = (x, y, rot, f, txt, mark) => `<g transform="rotate(${rot} ${x + 26} ${y + 37})">` + r(x, y, 52, 74, f, 7, 3.5) + (f === "#17141f" ? r(x + 4, y + 4, 44, 66, "none", 4, 0) + `<rect x="${x + 4}" y="${y + 4}" width="44" height="66" rx="4" style="fill:none;stroke:#fff6;stroke-width:1.5"/>` : "") +
+      (txt ? t(x + 26, y + 47, 30, txt, f === "#17141f" ? W : mark || K) : l(`M${x + 10} ${y + 16}h32M${x + 10} ${y + 27}h24M${x + 10} ${y + 38}h28`, f === "#17141f" ? "#fffc" : mark || "#b9b2a6", 5)) + "</g>";
+    var CZ = "#17141f";
+    var bub = (x, y, w, hh, txt, s, side) => { var q = side > 0 ? x + w - 38 : x + 18, e = y + hh, d = side > 0 ? `M${q} ${e}L${q + 17} ${e + 18}L${q + 20} ${e}` : `M${q} ${e}L${q + 3} ${e + 18}L${q + 20} ${e}`; return `<rect x="${x}" y="${y + 5}" width="${w}" height="${hh}" rx="14" style="fill:${CI}"/><rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="14" style="fill:${W};${st()}"/>` + sh(d + "v-5h-20z", W, 0) + l(d, K, 4) + t(x + w / 2, y + hh / 2 + s * .36, s, txt, K); };
+    var star = (x, y, q, f) => { var d = ""; for (var i = 0; i < 10; i++) { var a = i * Math.PI / 5, z = i % 2 ? q * .46 : q; d += (i ? "L" : "M") + (x + z * Math.sin(a)).toFixed(1) + " " + (y - z * Math.cos(a)).toFixed(1); } return sh(d + "Z", f || YE); };
+    var crown = (x, y, s) => at(x, y, s, sh("M0 26L-3 3L13 13L24 -4L35 13L51 3L48 26Z", YE, 4) + c(24, 18, 3.5, RD, 0));
+    var coin = (x, y, q, txt) => c(x, y, q, YE) + c(x, y, q * .7, "#ffe68a", 2) + t(x, y + q * .36, q, txt || "1", "#8a5a00");
+    var pin = (x, y, f, txt) => sh(`M${x} ${y}C${x - 5} ${y - 14} ${x - 20} ${y - 20} ${x - 20} ${y - 36}A20 20 0 0 1 ${x + 20} ${y - 36}C${x + 20} ${y - 20} ${x + 5} ${y - 14} ${x} ${y}Z`, f) + t(x, y - 28, 20, txt);
+    var line = (y, p) => r(18, y, 204, 15, N2, 7) + (p ? r(18, y, 204 * p / 100, 15, G, 7) : "");
+    var gavel = (x, y, s, rot) => at(x, y, s, r(-5, -4, 10, 62, "#c97a3c", 4) + r(-27, -28, 54, 28, "#e29a52", 6) + r(-20, -28, 7, 28, YE, 0, 3) + r(13, -28, 7, 28, YE, 0, 3), rot);
+    var tile = (x, y, w, hh, f) => r(x, y, w, hh, f, 8, 3.5) + shine(x + 9, y + 7, w - 18);
+    var note = (x, y, rot, s) => at(x, y, s || 1, r(-44, -25, 88, 50, "#5fd08a", 7) + r(-36, -17, 72, 34, "none", 4, 0) + `<rect x="-36" y="-17" width="72" height="34" rx="4" style="fill:none;stroke:#2f8f58;stroke-width:3"/>` + c(0, 0, 14, W, 3) + t(0, 6, 17, "zł", "#2f8f58"), rot);
+    var lupa = (x, y, q, body) => ln(`M${x + q * .75} ${y + q * .75}l${q * .75} ${q * .85}`, "#c97a3c", 9) + c(x, y, q, "#cfe9ff", 5) + (body || "") + `<circle cx="${x}" cy="${y}" r="${q}" style="fill:none;stroke:${YE};stroke-width:5"/><circle cx="${x}" cy="${y}" r="${q + 4}" style="fill:none;${st(4)}"/>`;
+    var pipe = d => { var q = (f, w) => `<path d="${d}" style="fill:none;stroke:${f};stroke-width:${w};stroke-linejoin:round"/>`; return q(K, 36) + q("#3f7f80", 28) + q("#6fb3aa", 18) + q("#c8f0e6", 5); };
+    var fl = (x, y, rot, s) => P ? at(x, y, s || .27, R.kolnierz(), rot) : "";
+    var ser = (x, y, s) => P ? at(x, y, s, R.ser()) : "";
+    var lod = (x, y, s, lit, on) => P ? (on ? c(x, y - 205 * s, 250 * s, "#fff0b0", 0).replace("fill:", "opacity:.55;fill:") : "") + at(x, y, s, R.lodowka("tu" + lit + k, lit)) + (on ? ser(x + 4 * s, y - 72 * s, s * .62) : "") : "";
+    var rat = (x, y, s, i, o) => P ? at(x, y, s, P.szczur("tu" + k + i, Object.assign({f: P.futro(i), k: P.kolor(i), dodatek: i}, o || {}))) : "";
+    var kot = (x, y, s, usta, lid) => P ? at(x, y, s, P.kot("tu" + k, {usta: usta}).replace(/scaleY\(\.001\)/g, `scaleY(${lid || .001})`)) : "";
+    var kL = (d, hole) => sh(d, "url(#sz-metal)", 7) + (hole || ""), oczko = sh("M0 71L10 77V89L0 95L-10 89V77Z", N2, 5), leb = "A34 34 0 0 0 13 -93L13 -66L0 -56L-13 -66L-13 -93A34 34 0 0 0 -13 -31";
+    var klucz = (x, y, s, rot, zly) => at(x, y, s, zly ? at(12, -8, 1, kL(`M13 -31${leb}L-13 6L-4 -3L3 9L13 0Z`) + l("M-5 -24V-8", "#fff9", 5), 12) + at(-12, 10, 1, kL("M-13 20L-4 11L3 23L13 14V60A26 26 0 1 1 -13 60Z", oczko) + l("M-5 30V54", "#fff9", 5), -12) + l("M-40 4l-18 -6M40 8l18 -6M36 24l16 8", YE, 9)
+      : kL(`M13 -31${leb}V60A26 26 0 1 0 13 60Z`, oczko) + l("M-5 -24V54", "#fff9", 5), rot);
+    var A = {
+      // scena 260×250 na ekran „Kto wygrywa”
+      w1: () => [[22, 62, 20], [52, 26, -30], [86, 12, 60], [178, 14, 35], [212, 30, -15], [240, 66, 50], [14, 112, -20], [248, 116, 30]].map((b, i) => an("bob", `<g transform="rotate(${b[2]} ${b[0]} ${b[1]})">` + r(b[0] - 7, b[1] - 4, 14, 8, [RD, YE, GR, BL, W, G, BL, RD][i], 2, 2.5) + "</g>", "", -i * .4)).join("") +
+        `<ellipse cx="130" cy="236" rx="122" ry="13" style="fill:rgba(9,6,26,.4)"/>` + r(76, 188, 108, 50, G, 8) + r(66, 180, 128, 16, W, 6) + t(130, 230, 34, "1") +
+        an("sway", lud(9, -2, 130, 88, {l: [4, 12], r: [90, 12]}), "50% 100%") + an("sway", lud(1, 174, 130, 88, {l: [10, 12], r: [96, 12]}), "50% 100%", -1.6) +
+        ln("M84 52H62Q52 104 96 112M176 52H198Q208 104 164 112", "#f0a41c", 11) + sh("M118 138H142V164H118Z", "url(#tu-zl)") + r(98, 160, 64, 20, "url(#tu-zl)", 6) +
+        sh("M78 32H182V80Q182 136 130 144Q78 136 78 80Z", "url(#tu-zl)", 5) + `<ellipse cx="130" cy="33" rx="52" ry="9" style="fill:#a8660f;${st(5)}"/>` +
+        `<clipPath id="tu-cp"><path d="M81 40Q130 52 179 40V80Q179 133 130 141Q81 133 81 80Z"/></clipPath><g clip-path="url(#tu-cp)">${an("sheen", `<path d="M40 30L66 30L40 150L14 150Z" style="fill:#fffbe0;opacity:.75"/>`)}</g>` +
+        l("M92 56V82Q93 104 104 116", "#fff6c9", 7) + star(132, 86, 25, "#fff3b0") + an("star", star(222, 88, 12, W)) + an("star", star(40, 84, 10, W), "", -1.1),
+      f1: () => [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(i => tile(14 + i % 4 * 54, 10 + Math.floor(i / 4) * 45, 50, 41, i === 5 ? G : i === 6 ? RD : N)).join("") + tok(1, 67, 51, 46) + tok(6, 123, 51, 46) + an("nudge", luk(92, 46, 118, 8, 146, 42)),
+      f2: () => lud(6, 18, 26, 96, {r: [86, 66], f: sh("M70 50L90 43L110 50V68Q108 86 90 94Q72 86 70 68Z", RD, 4) + sh("M90 43L110 50V68Q108 86 90 94Z", "#d93f4a", 0) + star(90, 67, 13)}) + an("bob", bub(122, 18, 108, 62, "", 18) + t(176, 45, 21, "Stolice") + t(176, 67, 21, "świata")),
+      f3: () => an("tick", clock(66, 72, 46, "18", true)) + clock(180, 76, 38, "25") + an("nudge", arr(114, 76, 20)) + tok(1, 4, 96, 52) + tok(6, 190, 98, 48),
+      f4: () => [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(i => tile(14 + i % 4 * 54, 10 + Math.floor(i / 4) * 45, 50, 41, [1, 2, 4, 5, 6, 8, 9, 10].includes(i) ? G : N)).join("") + lud(1, 78, 26, 92, {l: [4, 24], r: [96, 24]}) + an("bob", crown(103, 14, .8)) + an("pulse", burst(204, 34, 30, YE) + t(204, 44, 27, "+4")),
+      m1: () => tel(24, 7, t(33, 52, 42, "73") + r(7, 66, 52, 12, N2, 6, 3) + r(7, 66, 38, 12, G, 6, 3) + t(33, 99, 13, "TYLKO DLA CIEBIE", "#7a7f9c").replace("font-size:13px", "font-size:9px")) + an("blink", l("M128 62q-12 -16 0 -32M222 62q12 -16 0 -32M138 54q-6 -9 0 -18M212 54q6 -9 0 -18", G, 5)) + lud(3, 126, 26, 98, {r: [88, 30], l: [12, 30]}),
+      m2: () => lud(0, 6, 8, 78, {r: [94, 52]}) + bub(94, 14, 124, 50, "Sauna", 30) + line(106, 73) + an("slide", c(167, 113, 13, W)) + t(20, 144, 17, "zimne", W, "start") + t(220, 144, 17, "gorące", W, "end"),
+      m3: () => { var a = (q, p, f, w) => { var z = v => { var u = Math.PI * (1 - v / 100); return `${(120 + 84 * Math.cos(u)).toFixed(1)} ${(122 - 84 * Math.sin(u)).toFixed(1)}`; }; return `<path d="M${z(q)}A84 84 0 0 1 ${z(p)}" style="fill:none;stroke:${f};stroke-width:${w}"/>`; }; return a(0, 100, K, 36) + a(1.5, 33, BL, 28) + a(33, 66, YE, 28) + a(66, 98.5, RD, 28) + an("needle", ln("M120 120L162 62", W, 8), "0% 100%") + c(120, 122, 15, W) + tb(36, 147, 18, "0", W) + tb(204, 147, 18, "100", W); },
+      m4: () => line(88) + r(130, 88, 46, 15, YE, 0) + pin(130, 87, BL, "61") + pin(176, 87, RD, "73") + an("pulse", burst(62, 46, 36, YE) + t(62, 45, 24, "12") + t(62, 61, 15, "pkt")) + t(30, 128, 17, "0", W) + t(212, 128, 17, "100", W) + l("M130 112v8h46v-8", W, 4),
+      a1: () => lud(1, 2, 34, 86, {r: [104, 44]}) + lud(6, 152, 34, 86, {l: [-4, 44]}) + sh("M78 126Q78 100 120 100T162 126V134H78Z", N2) + an("press", sh("M88 104Q88 62 120 62T152 104Q136 114 120 114T88 104Z", RD) + l("M100 84Q104 74 114 71", "#ffd0cb", 6), "50% 100%") + an("blink", l("M120 46V30M92 52L82 38M148 52L158 38", YE, 7)),
+      a1b: () => r(22, 92, 74, 48, TC[0], 8) + r(144, 92, 74, 48, TC[1], 8) + t(59, 128, 34, "1") + t(181, 128, 34, "2") + lud(4, 25, 16, 68, {r: [104, 40]}) + lud(9, 147, 16, 68) + an("nudge", luk(104, 30, 120, 10, 137, 30)) + an("nudgel", luk(137, 66, 120, 86, 104, 66)),
+      a2: () => r(20, 6, 200, 138, N2, 12) + [["Kawa", 42], ["Prysznic", 27], ["3"], ["4"]].map((b, i) => r(30, 14 + i * 31, 180, 27, b[1] ? W : N, 6, 3) + (b[1] ? r(166, 14 + i * 31, 44, 27, G, 6, 3) + t(42, 35 + i * 31, 20, b[0], K, "start") + t(188, 35 + i * 31, 20, b[1]) : t(120, 35 + i * 31, 19, b[0], MU))).join(""),
+      a3: () => [44, 120, 196].map((x, i) => `<g transform="rotate(${(i - 1) * 5} ${x} 75)">` + r(x - 32, 40, 64, 70, "#4c1f33", 12) + an("stamp", ln(`M${x - 15} 60l30 30m0 -30l-30 30`, RD, 11), "", i * .25) + "</g>").join(""),
+      a4: () => gnd(66, 136, 50) + sh("M44 46Q66 54 88 46Q118 76 112 112Q108 136 66 136T20 112Q14 76 44 46Z", "#d99a55") + sh("M42 46L34 24Q50 32 58 20Q66 32 76 20Q82 32 98 24L90 46Q66 54 42 46Z", "#e9b374") + ln("M44 47Q66 55 88 47", YE, 4) + t(66, 108, 42, "86") + an("nudge", arr(124, 78, 18)) + lud(9, 156, 32, 78, {l: [6, 18], r: [94, 18]}),
+      q1: () => [["Geografia", [1, 6, 9]], ["Film", [4]], ["Nauka", []]].map((x, i) => r(18, 7 + i * 47, 204, 40, i ? N : G, 10) + t(32, 35 + i * 47, 22, x[0], i ? W : K, "start") + x[1].map((a, j) => an("bob", tok(a, 184 - j * 32, 9 + i * 47, 36), "", -j * .5)).join("")).join(""),
+      q2: () => tel(30, 7, r(8, 7, 50, 9, MU, 4, 0) + ["A", "B", "C", "D"].map((x, i) => r(6 + i % 2 * 28, 26 + (i >> 1) * 39, 26, 34, [BL, YE, GR, RD][i], 6, 3) + t(19 + i % 2 * 28, 50 + (i >> 1) * 39, 21, x)).join("")) + lud(7, 128, 24, 98, {l: [-26, 36]}),
+      q3: () => an("bob", bub(66, 4, 108, 42, "B czy C?", 22)) + lud(1, 2, 54, 76, {r: [84, 50]}) + lud(12, 162, 54, 76, {l: [16, 50]}) + lud(6, 80, 62, 76),
+      q3s: () => an("nudgel", l("M6 50h26M2 76h24M10 102h24", W, 6)) + clock(82, 78, 48, "3 s", true) + an("pulse", burst(184, 74, 50, YE) + t(184, 88, 38, "+95")),
+      q4: () => line(62) + an("slide", pin(138, 60, W, "206")) + tok(4, 84, 34, 40) + tok(9, 176, 34, 40) + [0, 1, 2].map(i => r(42 + i * 56, 100, 42, 38, [RD, YE, GR][i], 9) + t(63 + i * 56, 129, 27, i + 1)).join("") + l("M87 119h8M143 119h8", W, 6),
+      p1: () => an("sway", `<g transform="rotate(-6 64 75)">` + r(20, 16, 90, 118, W, 12) + t(65, 110, 92, "K", RD) + "</g>") + [["Państwo", BL], ["Miasto", YE], ["Zwierzę", GR]].map((x, i) => r(130, 13 + i * 44, 98, 36, x[1], 10) + t(179, 38 + i * 44, 21, x[0])).join(""),
+      p2: () => tel(30, 7, [["Kuba"], ["Kraków"], ["Ko"]].map((x, i) => r(5, 8 + i * 32, 56, 25, i === 2 ? "#fff3b8" : W, 5, 3) + t(11, 27 + i * 32, 17, x[0], K, "start") + (i === 2 ? an("blink", l("M34 78v14", K, 2.5)) : "")).join("")) + lud(11, 134, 26, 96, {l: [-4, 50], f: at(-4, 50, 1, sh("M-5 0V-40H7V0L1 13Z", YE, 3) + r(-5, -49, 12, 10, "#ff9eb0", 3, 3) + sh("M-5 0H7L1 13Z", W, 3), 48)}),
+      p3: () => lud(2, 22, 32, 90, {r: [139, 92]}) + ln("M150 92V142", "#c9d2ea", 6) + an("pulse", at(150, 52, .86, sh("M-24 -56H24L56 -24V24L24 56H-24L-56 24V-24Z", W) + sh("M-20 -47H20L47 -20V20L20 47H-20L-47 20V-20Z", "#e5383b", 0) + t(0, 14, 39, "STOP", W))) + c(147, 115, 7.5, W, 3),
+      p4: () => [["Kuba", 1], ["Kraków", 1], ["Koza?", 0]].map((x, i) => r(14, 8 + i * 47, 122, 39, W, 9) + t(28, 35 + i * 47, 24, x[0], K, "start") + an("stamp", x[1] ? ok(154, 27 + i * 47) : no(155, 17 + i * 47), "", i * .25)).join("") + tok(9, 184, 105, 32) + tok(1, 208, 105, 32),
+      g1: () => gnd(120, 142, 70) + c(120, 74, 68, "#a8682f") + an("wheel", Array.from({length: 12}, (_, i) => { var a = i * Math.PI / 6, b = a + Math.PI / 6, p = q => `${(120 + 58 * Math.sin(q)).toFixed(1)} ${(74 - 58 * Math.cos(q)).toFixed(1)}`; return sh(`M120 74L${p(a)}A58 58 0 0 1 ${p(b)}Z`, i % 2 ? "#26222f" : "#e0343f", 2.5); }).join("")) + `<circle cx="120" cy="74" r="62" style="fill:none;stroke:${YE};stroke-width:5"/>` + c(120, 74, 31, YE) + c(120, 74, 25, "#3a2c56", 3) + tok(1, 97, 49, 46) + c(154, 28, 8, W),
+      g1b: () => card(36, 42, -16, CZ) + card(152, 42, 16, CZ) + an("bob", at(120, 75, 1.45, card(-26, -37, 0, CZ, " ") + l("M-16 -18h26M-16 -4h32", "#fff", 4) + l("M-16 14h32", RD, 4))),
+      g2: () => [-2, -1, 0, 1, 2].map(i => `<g transform="translate(${120 + i * 33} ${74 + i * i * 5 - (i === 1 ? 24 : 0)}) rotate(${i * 10})">` + (i === 1 ? an("bob", card(-26, -37, 0, W, "", RD)) : card(-26, -37, 0, W, "")) + "</g>").join("") + lud(10, 92, 92, 56, {n: 1, l: [-14, 48], r: [114, 48]}),
+      g3: () => lud(14, 4, 26, 94, {r: [98, 34], f: an("hit", gavel(98, 26, .8, 30), "0% 100%")}) + card(110, 48, -8, W) + at(192, 72, 1.15, card(-26, -37, 8, W, "", RD)) + an("star", star(218, 32, 17)),
+      g3b: () => card(18, 30, -5, W) + card(94, 24, 0, W, "", RD) + card(170, 30, 5, W) + an("star", star(146, 26, 16)) + tok(6, 76, 100, 38) + tok(9, 103, 104, 38) + tok(4, 130, 100, 38) + tok(12, 178, 106, 34),
+      g4: () => lud(2, 18, 30, 98, {l: [4, 22], r: [96, 22]}) + an("pulse", burst(180, 74, 48, YE) + t(180, 90, 46, "+1")) + an("blink", l("M10 40l-5 -9M116 30l6 -8M64 26v-12", YE, 5)),
+      g5: () => at(66, 75, 1.55, card(-26, -37, -5, CZ, " ", "") + at(0, 0, 1, l("M-16 -14h28M-14 4h28", W, 4), -5)) + an("fanl", card(124, 40, -7, W, "1", RD), "50% 100%") + an("fanr", card(178, 40, 7, W, "2", RD), "50% 100%"),
+      g6: () => [0, 1, 2].map(i => card(8 + i * 15, 42, i * 9 - 9, "#cfc8ba")).join("") + [0, 1, 2].map(i => card(150 + i * 15, 42, i * 9 - 9, W, "", RD)).join("") + an("nudge", luk(101, 46, 118, 22, 137, 44)) + an("nudgel", luk(139, 104, 122, 128, 103, 106)) + coin(120, 75, 16),
+      g7: () => [0, 1, 2, 3].map(i => r(46 - i * 6, 46 - i * 8, 62, 88, CZ, 8, 3) + `<rect x="${49 - i * 6}" y="${49 - i * 8}" width="56" height="82" rx="6" style="fill:none;stroke:#8d88a6;stroke-width:2"/>`).join("") + tb(59, 78, 40, "?", W) + an("nudge", arr(118, 80, 16)) + at(184, 82, 1.2, card(-26, -37, 8, W, "", RD)) + an("sway", at(216, 28, .95, r(-14, -14, 28, 28, W, 6) + c(-6, -6, 3, K, 0) + c(6, 6, 3, K, 0) + c(6, -6, 3, K, 0) + c(-6, 6, 3, K, 0), 14)),
+      g8: () => lud(3, 20, 32, 96, {l: [20, 88], r: [80, 88], f: gavel(96, 92, .55, 76)}) + an("zzz", tb(112, 62, 20, "z", W)) + an("zzz", tb(126, 49, 25, "z", W), "", .5) + an("zzz", tb(143, 36, 31, "Z", W), "", 1) + clock(186, 92, 38, "0", false),
+      s1: () => { var z = (i, f, b) => an(i ? "fanr" : "fanl", r(20 + i * 104, 8, 96, 134, W, 12) + r(28 + i * 104, 16, 80, 118, f, 8, 3) + b, "50% 100%"); return z(0, "#3b6f66", rat(66, 131, .24, 0, {dodatek: null})) + z(1, "#8a3650", kot(172, 78, .21, "c")); },
+      s5: () => r(14, 24, 76, 106, "#fff3d6", 11) + at(52, 77, .5, pipe("M-58 0H0Q20 0 20 20V58")) + an("nudge", arr(106, 58, 24)) + an("nudgel", ln("M136 98h-30m10 -10l-10 10l10 10", W, 6)) + [2, 1, 0].map(i => r(156 + i * 5, 24 - i * 6 + 6, 68, 100, ["#4f7f8a", "#42707a", "#35606a"][i], 10)).join("") + tb(190, 94, 46, "?", YE),
+      s2: () => pipe("M-90 114H66Q104 114 104 76V66") + fl(22, 114) + fl(58, 114) + an("blink", `<rect x="72" y="6" width="64" height="58" rx="10" style="fill:rgba(255,210,63,.22);stroke:${YE};stroke-width:5;stroke-dasharray:10 8"/>`) + rat(184, 142, .27, 1, {rL: [122, 12], wL: klucz(0, 62, .95, 180)}),
+      s3: () => lod(44, 138, .25, "A") + lod(198, 138, .25, "C") + lod(121, 142, .29, "B", true),
+      s4: () => an("breathe", kot(120, 69, .31, "u", .75), "50% 100%") + r(20, 120, 200, 22, N2, 11) + r(20, 120, 148, 22, RD, 11) + shine(32, 127, 118) + an("zzz", tb(212, 38, 26, "Z", W)) + an("zzz", tb(190, 20, 19, "z", W), "", .7) + an("zzz", tb(40, 34, 22, "z", W), "", 1.2),
+      s6: () => klucz(54, 76, .62, 32, true) + an("nudge", arr(106, 76, 20)) + an("fix", klucz(180, 74, .62, 32)) + an("stamp", ok(202, 118, 1.1)),
+      s7: () => pipe("M-90 104H62") + pipe("M178 104H330") + fl(22, 104) + fl(218, 104) + sh("M62 84l12 9l-10 9l12 10l-14 12M178 84l-12 9l10 9l-12 10l14 12", "none", 5) + an("pulse", burst(120, 82, 56, "#ff9a3d") + burst(120, 82, 38, YE)) + (P ? at(120, 92, .62, R.petarda("tup")) + an("spark", l("M127 -4v-7M143 6l7 -4M111 6l-7 -4", YE, 4)) : ""),
+      s8: () => lod(64, 142, .31, "B") + an("scan", lupa(158, 62, 42, ser(158, 62, .2))),
+      h2: () => l("M-90 138H330", "#6b4a35", 10) + l("M-90 130H330", "#c9d2ea", 6) + an("ride", P ? at(120, 117, .36, R.wozek("tuw", at(-78, -46, .62, P.szczur("tuh1", {f: P.futro(0), dodatek: 0})) + at(78, -46, .62, P.szczur("tuh2", {f: P.futro(1), dodatek: 3}))) ) : ""),
+      h3: () => ln("M-90 78H66Q92 78 100 58Q108 40 134 40H160M66 78Q92 78 100 98Q108 116 134 116H160", "#c9d2ea", 6) + an("ride", P ? at(44, 64, .17, R.wozek("tuw3", at(0, -46, .8, P.szczur("tuh3", {f: P.futro(0), dodatek: 3})))) : "") + lod(196, 70, .155, "A") + lod(196, 146, .155, "B", true),
+      h5: () => pipe("M-90 75H330") + fl(16, 75) + fl(224, 75) + an("nudge", ln("M34 75h30m-11 -10l11 10l-11 10M84 75h30m-11 -10l11 10l-11 10", BL, 6)) + an("valve", P ? at(170, 75, .33, R.zawor("tuz")) : ""),
+      h6: () => [0, 1, 2, 3].map(i => r(8 + i * 57, 30, 53, 74, [BL, YE, GR, RD][i], 11) + shine(18 + i * 57, 38, 33)).join("") + l("M22 54l13 13l-13 13M36 54l13 13l-13 13", K, 6) + c(89, 62, 10, W, 5) + l("M97 71l9 11", K, 7) + sh("M149 84Q128 66 149 46Q170 66 149 84Z", "#d8ffe2", 4) + l("M149 92V62M149 72l7 -6", K, 3.5) + at(206, 67, 1, sh("M-15 -7H-6L10 -18V18L-6 7H-15Z", W, 4) + l("M16 -8q6 8 0 16", K, 4)) + an("pulse", burst(120, 120, 28, YE) + t(120, 129, 23, "1×")),
+      h7: () => an("glow", sh("M58 76L330 -26V179L58 92Z", "rgba(255,236,150,.5)", 0)) + (P ? at(44, 84, .52, `<g>${R.latarka("tul").replace(/<g data-p="tul\.snop">.*?<\/g>/, "")}</g>`) : "") + rat(174, 142, .29, 2, {usta: "z", dodatek: null}) + an("bob", tb(122, 44, 34, "?", YE)),
+      r1: () => tel(34, 7, r(7, 8, 38, 8, MU, 4, 0) + r(7, 22, 52, 22, W, 5, 3) + l("M13 33h28", K, 3.5) + r(7, 50, 38, 8, MU, 4, 0) + r(7, 64, 52, 22, "#fff3b8", 5, 3) + l("M13 75h18", K, 3.5)) + lud(14, 130, 30, 92, {l: [-14, 54]}) + an("sway", at(100, 100, 1, l("M8 16V6Q8 -6 20 -6T32 6V16", K, 12) + l("M8 16V6Q8 -6 20 -6T32 6V16", "#c9d2ea", 5) + r(0, 14, 40, 30, YE, 7) + c(20, 26, 4, K, 0) + l("M20 27v8", K, 4))),
+      r5: () => lud(4, 2, 46, 76, {r: [102, 34]}) + lud(9, 162, 46, 76, {l: [-2, 34]}) + lud(14, 80, 42, 80, {l: [14, 84], r: [86, 84]}) + an("bob", sh("M108 4H132V16H142L120 32L98 16H108Z", YE)),
+      r2: () => bub(34, 5, 172, 46, "Boję się gęsi", 26) + tok(4, 14, 76, 62) + tok(9, 164, 76, 62) + an("scan", lupa(120, 102, 30, tb(120, 117, 42, "?", G))),
+      r6: () => lud(6, 2, 28, 94, {l: [20, 52], r: [80, 52]}) + an("sway", at(164, 72, 1, sh("M-64 0L-36 -38H66V38H-36Z", G) + c(-42, 0, 8, N2) + l("M-50 0Q-72 -10 -66 -30", W, 4) + t(14, 14, 38, "500 zł"), -7), "0% 50%"),
+      r7: () => bub(94, 6, 100, 42, "Pizza!", 26) + lud(14, 24, 18, 92) + r(128, 66, 74, 30, W, 8) + t(136, 88, 18, "Pizza", K, "start") + r(128, 106, 74, 30, W, 8) + t(136, 128, 18, "Sushi", K, "start") + tok(1, 200, 60, 38) + tok(9, 200, 101, 38) + an("stamp", ok(181, 82, .5)) + an("stamp", no(183, 115, .5), "", .3),
+      r8: () => bub(12, 5, 88, 40, "Góry", 25) + bub(140, 5, 88, 40, "Góry", 25, 1) + lud(4, 18, 58, 78, {r: [112, 42]}) + lud(9, 144, 58, 78, {l: [-12, 42]}) + an("star", star(120, 78, 20)),
+      r9: () => [["Szef", 4, BL], ["Haker", 14, G], ["Kucharz", 9, GR]].map((x, i) => an(["fanl", "bob", "fanr"][i], `<g transform="rotate(${(i - 1) * 4} ${44 + i * 76} 75)">` + r(10 + i * 76, 20, 68, 112, W, 9) + r(16 + i * 76, 26, 56, 72, x[2], 6, 3) + tok(x[1], 18 + i * 76, 42, 52) + t(44 + i * 76, 121, 18, x[0]) + "</g>", "50% 100%")).join(""),
+      r10: () => gnd(74, 138, 46) + ln("M74 24V130M46 134H102", YE, 7) + an("tilt", ln("M24 38Q74 24 124 38", YE, 7) + l("M24 42l-16 44M24 42l16 44M124 42l-16 44M124 42l16 44", W, 3) + sh("M4 86H44Q40 106 24 106T4 86Z", YE) + sh("M104 86H144Q140 106 124 106T104 86Z", YE), "50% 0%") + c(74, 22, 8, YE) + lud(13, 150, 34, 84, {l: [-2, 40], f: an("hit", gavel(-4, 32, .75, -28), "100% 100%")}),
+      r11: () => lud(10, 0, 30, 90, {r: [84, 62], f: at(76, 42, .36, r(0, 0, 66, 100, N2, 12, 9) + r(9, 10, 48, 78, BL, 5, 0))}) + lud(7, 150, 30, 90, {l: [16, 62], f: at(0, 42, .36, r(0, 0, 66, 100, N2, 12, 9) + r(9, 10, 48, 78, RD, 5, 0))}) + an("pulse", burst(120, 54, 30, YE) + t(120, 64, 27, "VS")),
+      r3: () => an("tick", clock(58, 78, 44, "5", true)) + an("sway", lud(4, 130, 22, 92, {l: [2, 12], r: [102, 46], g: "M40 80L30 104M60 80Q84 84 88 100"}), "50% 100%") + l("M120 46l-10 -6M124 26l-6 -10", YE, 5),
+      r12: () => lud(12, 72, 34, 94, {l: [0, 46], r: [100, 46]}) + r(72, 10, 96, 40, W, 7) + t(120, 40, 29, "PIRAT") + an("bob", tb(34, 74, 54, "?", YE)) + an("bob", tb(206, 74, 54, "?", YE), "", -1.2),
+      r13: () => lud(7, 2, 32, 90, {r: [98, 50]}) + lud(1, 152, 34, 86, {l: [0, 34], r: [92, 40]}) + note(120, 56, -14, .8) + note(124, 64, 2, .8) + note(122, 76, 12, .8) + an("pulse", sh("M120 24C112 10 96 20 120 38C144 20 128 10 120 24Z", RD))
+    };
+    // ikony punktacji, 48×48
+    var I = {
+      pola: () => tile(4, 5, 19, 19, N) + tile(25, 5, 19, 19, YE) + tile(4, 26, 19, 19, YE) + tile(25, 26, 19, 19, YE),
+      zegar: () => r(20, 2, 8, 8, YE, 2, 3) + c(24, 27, 18, YE) + c(24, 27, 13, W, 3) + l("M24 19V28L30 31", K, 4),
+      korona: () => at(3, 12, .88, sh("M0 32L-3 3L13 15L24 -8L35 15L51 3L48 32Z", YE, 5) + c(24, 21, 4.5, RD, 0)),
+      cel: () => c(24, 24, 20, RD) + c(24, 24, 13, W, 3) + c(24, 24, 6, RD, 3),
+      roznica: () => l("M6 34H42M6 27V41M42 27V41", W, 5) + ln("M12 16H36M18 10L12 16L18 22M30 10L36 16L30 22", YE, 4),
+      x: () => at(10, 10, 1.4, ln("M0 0l20 20m0 -20l-20 20", RD, 6)),
+      ok: () => ln("M9 26L20 37L40 12", GR, 8),
+      slupki: () => r(5, 27, 11, 17, BL, 3, 3.5) + r(19, 17, 11, 27, GR, 3, 3.5) + r(33, 5, 11, 39, YE, 3, 3.5),
+      pula: () => sh("M16 15Q24 19 32 15Q44 27 42 37Q40 45 24 45T6 37Q4 27 16 15Z", "#d99a55") + sh("M15 15L12 5Q19 8 24 4Q29 8 36 5L33 15Q24 19 15 15Z", "#e9b374", 3.5) + t(24, 39, 20, "pkt"),
+      razy2: () => burst(24, 24, 22, YE) + t(24, 32, 22, "×2"),
+      blysk: () => sh("M27 3L9 27H21L17 45L39 19H26L31 3Z", YE),
+      kolej: () => [0, 1, 2].map(i => r(4 + i * 14, 30 - i * 11, 13, 15 + i * 11, [RD, YE, GR][i], 3, 3) + t(10.5 + i * 14, 42, 13, i + 1)).join(""),
+      gwiazda: () => star(24, 25, 21),
+      para: () => r(5, 6, 23, 32, W, 4, 3.5) + r(20, 11, 23, 32, YE, 4, 3.5),
+      karta: () => r(10, 4, 28, 40, W, 5) + l("M17 14h14M17 22h11", "#b9b2a6", 4) + star(30, 35, 9),
+      wymiana: () => ln("M9 17H37M29 9L37 17L29 25", GR, 4) + ln("M39 33H11M19 25L11 33L19 41", RD, 4),
+      ser: () => sh("M4 24L40 8Q46 16 44 24V42H4Z", YE) + sh("M4 24H44", "none", 3.5) + c(15, 33, 4, "#e0a520", 2.5) + c(31, 35, 5, "#e0a520", 2.5),
+      kot: () => kot(24, 26, .115, "u") || c(24, 24, 18, "#ff9a3d"),
+      rura: () => at(24, 24, .62, `<path d="M-38 0H38" style="stroke:${K};stroke-width:42;fill:none"/><path d="M-36 0H36" style="stroke:#4f9a98;stroke-width:34;fill:none"/><path d="M-36 -8H36" style="stroke:#c8f0e6;stroke-width:6;fill:none"/>` + r(-38, -26, 14, 52, YE, 4, 5) + r(24, -26, 14, 52, YE, 4, 5)),
+      puchar: () => ln("M13 10H6Q5 24 16 25M35 10H42Q43 24 32 25", "#f0a41c", 3) + r(19, 30, 10, 8, "url(#tu-zl)", 0, 3.5) + r(13, 37, 22, 8, "url(#tu-zl)", 2, 3.5) + sh("M12 4H36V18Q36 31 24 33Q12 31 12 18Z", "url(#tu-zl)"),
+      pytanie: () => tb(24, 41, 48, "?", YE),
+      milion: () => at(24, 24, 1, r(-22, -14, 44, 28, "#5fd08a", 4) + c(0, 0, 9, W, 3) + t(0, 5, 13, "zł", "#2f8f58"), -8)
+    };
+    return A[k] ? A[k]() : I[k] ? I[k]() : "";
+  }
+
+  /* KOMPONENTY INSTRUKCJI. Wspólne dla wszystkich gier; kolory ustawia klasa ins-ac-… (jeden kolor na kartę),
+     a wygląd na TV i telefonie zmienne CSS w bloku „Instrukcja”. */
+  var TUT_DEFS = '<defs><linearGradient id="tu-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#12082e" stop-opacity=".24"/></linearGradient>' +
+    '<radialGradient id="tu-o" cx=".36" cy=".26" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#12082e" stop-opacity=".26"/></radialGradient>' +
+    '<linearGradient id="tu-zl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0a0"/><stop offset=".35" stop-color="#ffd23f"/><stop offset=".7" stop-color="#f2a51e"/><stop offset="1" stop-color="#c97812"/></linearGradient></defs>';
+  // kolor każdej karty: dobrany tak, żeby rysunek odcinał się od tła, a cztery karty na stronie były różne
+  var TUT_AC = {
+    f1: "blue", f2: "orange", f3: "purple", f4: "teal",
+    m1: "purple", m2: "pink", m3: "blue", m4: "teal",
+    a1: "blue", a1b: "orange", a2: "teal", a3: "pink", a4: "purple",
+    q1: "purple", q2: "teal", q3: "blue", q3s: "blue", q4: "pink",
+    p1: "blue", p2: "teal", p3: "purple", p4: "pink",
+    g1: "teal", g1b: "orange", g2: "blue", g3: "purple", g3b: "purple", g4: "pink", g5: "orange", g6: "teal", g7: "purple", g8: "blue",
+    s1: "purple", s5: "teal", s2: "blue", s3: "orange", s6: "blue", s7: "purple", s8: "teal", s4: "pink",
+    h2: "blue", h3: "teal", h5: "purple", h6: "teal", h7: "blue",
+    r1: "purple", r5: "blue", r2: "teal", r6: "pink", r7: "blue", r8: "purple", r9: "teal", r10: "pink", r11: "purple", r3: "blue", r12: "orange", r13: "teal"
+  };
+  var TUT_IC = {x: "red", zegar: "blue", kot: "orange", slupki: "blue", roznica: "purple", para: "purple", wymiana: "red", ok: "green", kolej: "teal", rura: "teal", milion: "green", pytanie: "purple", pola: "green", cel: "pink", blysk: "orange", razy2: "orange"};
+  // tło ilustracji w klimacie gry: plansza, fale myśli, reflektory, kartka w linie, cegły w kanale, promienie
+  var TUT_BG = {
+    floor: () => [0, 1, 2, 3, 4, 5, 6].map(i => `<path d="M120 60L${-120 + i * 80} 200"/>`).join("") + '<path d="M0 104H240M0 124H240M0 154H240"/>',
+    mys: () => [26, 52, 78, 104, 132].map(q => `<circle cx="120" cy="90" r="${q}"/>`).join(""),
+    ank: () => '<path class="f" d="M30 -10L-30 200H110ZM210 -10L130 200H270Z"/>',
+    pm: () => [0, 1, 2, 3, 4, 5, 6].map(i => `<path d="M0 ${20 + i * 27}H240"/>`).join("") + '<path d="M26 0V200"/>',
+    sz: () => [0, 1, 2, 3, 4, 5].map(i => `<path d="M0 ${i * 34 + 6}H240"/>` + [0, 1, 2, 3, 4].map(j => `<path d="M${j * 60 + (i % 2 ? 30 : 0)} ${i * 34 + 6}v34"/>`).join("")).join(""),
+    x: () => Array.from({length: 12}, (_, i) => { var z = a => `${(120 + 260 * Math.cos(a)).toFixed(0)} ${(96 + 260 * Math.sin(a)).toFixed(0)}`, a = i * Math.PI / 6; return `<path class="f" d="M120 96L${z(a)}L${z(a + Math.PI / 12)}Z"/>`; }).join("")
+  };
+  function InstructionIllustration(k, game) {
+    var box = h("div", {class: "ins-art" + (k === "w1" ? " ins-cup" : ""), "aria-hidden": "true"});
+    box.innerHTML = `<svg class="ins-bg" viewBox="0 0 240 190" preserveAspectRatio="xMidYMid slice">${(TUT_BG[k === "w1" ? "x" : game] || TUT_BG.x)()}</svg>` +
+      `<svg class="ins-fg" viewBox="${k === "w1" ? "0 0 260 250" : "0 -18 240 180"}">${TUT_DEFS}${tutSvg(k)}</svg>`;
+    return box;
+  }
+  function InstructionNumberBadge(nr) {
+    return h("b", {class: "ins-nr", "aria-label": "Zasada " + nr}, h("span", {text: String(nr)}));
+  }
+  // *gwiazdki* → wyróżnienie; krótkie słowa trzymają się następnego, żeby nie wisiały na końcu wiersza
+  function tutRich(s) {
+    return tutNb(s).split("*").map((x, i) => i % 2 ? h("strong", {text: x}) : x);
+  }
+  function tutNb(s) {
+    for (var i = 0; i < 2; i++) s = s.replace(/(^|[\s*(„])([aiouwz]|na|do|od|po|za|ze|we|ku) (?=\S)/gi, "$1$2\u00a0");
+    return s.replace(/(\d) (?=s\b|pkt\b|sekund)/g, "$1\u00a0").replace(/([+×/]) (?=\d)/g, "$1\u00a0");
+  }
+  function InstructionCard(s, nr, i, game, alone) {
+    return h("li", {class: "ins-card ins-ac-" + TUT_AC[s[0]] + (alone ? " ins-one" : ""), style: `--i:${i}`}, InstructionIllustration(s[0], game), InstructionNumberBadge(nr), h("h2", {text: tutNb(s[1])}), h("p", {}, tutRich(s[2])));
+  }
+  function InstructionCardMobile(s, nr, i, game) {
+    return h("li", {class: "ins-mcard ins-ac-" + TUT_AC[s[0]], style: `--i:${i}`}, h("div", {class: "ins-thumb"}, InstructionIllustration(s[0], game), InstructionNumberBadge(nr)), h("div", {class: "ins-mtxt"}, h("h3", {text: tutNb(s[1])}), h("p", {}, tutRich(s[2]))));
+  }
+  function InstructionScoreCard(f, i) {
+    var ic = h("span", {class: "ins-ic", "aria-hidden": "true"});
+    ic.innerHTML = `<svg viewBox="0 0 48 48">${TUT_DEFS}${tutSvg(f[2])}</svg>`;
+    return h("li", {class: "ins-score ins-ac-" + (TUT_IC[f[2]] || "gold"), style: `--i:${i}`}, ic, h("b", {class: f[0].length > 10 ? "long" : "", text: tutNb(f[0])}), h("span", {class: "ins-why", text: tutNb(f[1])}));
+  }
+  function InstructionProgress(x, p) {
+    var names = [...x.pages.map(q => q[0]), "Kto wygrywa"];
+    return h("div", {class: "ins-prog", role: "img", "aria-label": `Strona ${p + 1} z ${names.length}: ${names[p]}`}, names.map((t, i) => h("span", {class: i < p ? "done" : i === p ? "on" : ""}, h("i"), h("small", {text: t}))));
+  }
+  var tutNr = (x, p) => 1 + x.pages.slice(0, p).reduce((a, q) => a + q[1].length, 0);
+  // treść jednej strony: karty albo „Kto wygrywa”; mobile = układ na telefon
+  function tutPage(g, x, p, mobile) {
+    var pg = x.pages[p], nr = tutNr(x, p);
+    if (pg) return h("ol", {class: (mobile ? "ins-list" : "ins-cards") + (pg[1].length === 1 ? " one" : ""), style: `--n:${pg[1].length}`}, pg[1].map((s, i) => (mobile ? InstructionCardMobile : InstructionCard)(s, nr + i, i, g.id, pg[1].length === 1)));
+    var head = h("div", {class: "ins-goal"}, h("small", {text: "Kto wygrywa?"}), h("h2", {text: tutNb(x.win[0])})), rows = h("ul", {class: "ins-scores", style: `--n:${x.win[1].length}`}, x.win[1].map(InstructionScoreCard));
+    return mobile ? h("div", {class: "ins-win ins-list" + (x.win[1].length < 4 ? " few" : "")}, h("div", {class: "ins-hero"}, InstructionIllustration("w1"), head), rows, h("p", {class: "ins-soon", text: "Zaraz zaczynamy!"}))
+      : h("div", {class: "ins-win"}, InstructionIllustration("w1"), h("div", {class: "ins-wintxt"}, head, rows));
+  }
+  function tutName(g, o) {
+    if (g.id === "gz" && tutInt(o, "c")) return "Karty z cenzurą";
+    return g.id === "sz" ? `${g.name}: ${window.SZCZURY_TRYBY[tutInt(o, "h") ? "H" : "C"].nazwa}` : g.name;
+  }
+  var tutWho = gn => gn && gn !== "prowadzący" ? gn : "Prowadzący";
+  /* Plansza na TV. Nagłówek i postęp zostają na miejscu, a zmienia się tylko strona,
+     dlatego dołączenie gracza nie odtwarza animacji od nowa. */
+  function InstructionLayout(g, o) {
+    var x = tutText(g.id, o), last = x.pages.length, now = -1;
+    var kick = h("small"), page = h("div", {class: "ins-stage"}), prog = InstructionProgress(x, 0), go = h("p", {class: "ins-go"});
+    var el = h("div", {class: "ins ins-tv", "data-game": g.id, role: "status"}, h("header", {class: "ins-head"}, kick, h("h1", {text: tutName(g, o)})), page, h("footer", {class: "ins-foot"}, prog, go));
+    el.insShow = (p, who) => {
+      go.replaceChildren(...(p === last ? [h("strong", {text: "Zaraz zaczynamy!"}), `${who} uruchamia grę`] : [`${who} przełącza strony na telefonie`]));
+      if (p === now) return;
+      var old = page.lastElementChild, next = tutPage(g, x, p);
+      el.style.setProperty("--dir", p < now ? -1 : 1);
+      if (old) {
+        for (var q of [...page.children]) if (q !== old) q.remove();
+        old.classList.add("ins-out");
+        setTimeout(() => old.remove(), 240);
+      }
+      page.append(next);
+      kick.textContent = p === last || last === 1 ? "Jak grać" : `Jak grać · ${x.pages[p][0]}`;
+      el.classList.toggle("ins-final", p === last);
+      var fresh = InstructionProgress(x, p);
+      prog.setAttribute("aria-label", fresh.getAttribute("aria-label"));
+      [...prog.children].forEach((s, i) => s.className = fresh.children[i].className);
+      now = p;
+    };
+    return el;
+  }
+  var tutTvKey = () => JSON.stringify([T.tut.g, T.tut.o, T.code]);
+  function tvTut() {
+    var el = InstructionLayout(gameById(T.tut.g), T.tut.o);
+    el.dataset.key = tutTvKey();
+    el.insShow(T.tut.p, tutWho(String(T.gn || "")));
+    return el;
+  }
+  function tvTutKeep(st) {
+    var el = st.querySelector(".ins-tv");
+    if (!T.tut || !el || el.dataset.key !== tutTvKey()) return false;
+    el.insShow(T.tut.p, tutWho(String(T.gn || "")));
+    return true;
+  }
+  // telefon: animacja wejścia tylko przy zmianie strony, nie przy każdym odświeżeniu
+  var tutSeen = "";
+  function tutPhone(g, o, p) {
+    var x = tutText(g.id, o), key = JSON.stringify([g.id, o, p]), page = tutPage(g, x, p, true), prog = InstructionProgress(x, p);
+    if (key !== tutSeen) { page.classList.add("ins-in"); prog.classList.add("ins-in"); }
+    tutSeen = key;
+    return [prog, page];
+  }
+  function phoneTut(root) {
+    var g = gameById(PT.tut.g), o = PT.tut.o, p = PT.tut.p, last = tutLast(g.id, o), body = tutPhone(g, o, p);
+    root.append(h("div", {class: "pcard ins ins-phone", "data-game": g.id}, h("header", {}, h("small", {text: `Jak grać · ${p + 1} z ${last + 1}`}), h("h2", {text: tutName(g, o)})), ...body,
+      h("p", {class: "ins-hostmsg", role: "status"}, h("i", {"aria-hidden": "true"}), p === last ? "Gospodarz uruchamia grę" : "Gospodarz przełącza strony")));
+  }
+  function hostTut(root) {
+    var g = gameById(_S.tut.id), ask = _S.tut.ask, o = tutOpts(g.id), last = tutLast(g.id, o), p = Math.min(last, int(_S.tut.p, 0));
+    var b = (cls, text, fn) => h("button", {type: "button", class: cls, text, onclick: fn});
+    root.append(h("section", {class: "game-lobby " + (ask ? "tut-ask" : "ins ins-phone tut-read"), "data-game": g.id},
+      h("header", {}, h("button", {class: "iconbtn", type: "button", "aria-label": !ask && p ? "Poprzednia strona" : "Wróć", text: "‹", onclick: tutBack}), h("h2", {text: tutNb(tutName(g, o))})),
+      ...(ask ? [gameInfoArt(g), h("h3", {text: "Pokazać samouczek?"}), h("p", {text: "Krótkie zasady pojawią się na telewizorze i na telefonach graczy."})]
+        : tutPhone(g, o, p)),
+      h("footer", {}, ...(ask ? [b("btn primary big", "Tak, pokaż", tutShow), b("btn big", "Nie, od razu gramy", tutGo)]
+        : p === last ? [b("btn primary big", "Zaczynamy!", tutGo)] : [b("btn primary big", "Dalej", () => tutStep(1)), b("linkbtn", "Pomiń i zacznij grę", tutGo)]))));
+  }
+  function canStart(id) {
+    if (!canConfigureGame()) return false;
+    if (gameLocked(id) || id === "fam" && !familyReady()) return false;
     var gm = gameById(id),
       mx = id === "quiz" && _S.cfg.quiz.mode === "solo" ? gm.soloMax : gm.max;
-    if (id === "floor" && (floorRoster().length < MIN_FLOOR || floorPresenterMissing())) return;
-    if (_S.roster.length > mx) return;
+    if (id === "floor" && (floorRoster().length < MIN_FLOOR || floorPresenterMissing())) return false;
+    return _S.roster.length <= mx;
+  }
+  // Każdy start gry, także rewanż, zaczyna się od pytania o samouczek.
+  function startGame(id) {
+    if (!canStart(id)) return;
+    _S.tut = {id, ask: true};
+    tutAt = Date.now();
+    cue("ready");
+    changed();
+  }
+  function launchGame(id) {
     var prev = _S.app;
     _S.app = id;
     _S.browseOn = false;
@@ -11739,6 +12394,7 @@ Impreza | drętwa | legendarna`
   function openSettings(id, edit=false) {
     if (!canConfigureGame()) return;
     if (gameLocked(id)) return;
+    _S.tut = null;
     editingGame = edit && id !== "fam" ? id : null;
     _S.app = "menu";
     _S.browse = id;
@@ -12824,6 +13480,7 @@ Impreza | drętwa | legendarna`
     renderAudioBar();
   }
   function toMenu() {if(_S.app==="fam")delete _S.fam;
+    _S.tut = null;
     if (_S.floor.duel) _S.floor.duel.run = false;
     _S.kal.run = false;
     _S.quiz.run = false;
@@ -20747,6 +21404,7 @@ Impreza | drętwa | legendarna`
     if (!d || typeof d !== "object") return null;
     if (d.app !== "menu" && gameLocked(d.app)) d.app = "menu";
     if (d.pv && gameLocked(d.pv.g)) d.pv = null;
+    d.tut = d.app === "menu" && d.tut && typeof d.tut === "object" && gameById(d.tut.g) && tutText(d.tut.g, d.tut.o) ? {g: d.tut.g, o: d.tut.o || {}, p: Math.max(0, Math.min(tutLast(d.tut.g, d.tut.o), int(d.tut.p, 0)))} : null;
     d.code = String((_d$code = d.code) !== null && _d$code !== void 0 ? _d$code : "").replace(/[^A-Z0-9]/g, "").slice(0, 8);
     d.np = int(d.np, 0);
     d.dd = Array.isArray(d.dd) ? d.dd.map(x => String(x !== null && x !== void 0 ? x : "")).slice(0, 6) : [];
@@ -21282,7 +21940,7 @@ Impreza | drętwa | legendarna`
       if (T.app === "sz" && szTV.odswiez(st)) return;
       if (T.app !== "sz") szTV.wyjdz();
     }
-    var lobbyNow = T.app === "menu" && !(T.pv && gameById(T.pv.g) && T.pv.c);
+    var lobbyNow = T.app === "menu" && !T.tut && !(T.pv && gameById(T.pv.g) && T.pv.c);
     if (lobbyNow) {
       setAcc(T.pv && !T.pv.c ? T.pv.g : GAMES[tvFanIdx].id);
       setBg("");
@@ -21296,14 +21954,16 @@ Impreza | drętwa | legendarna`
       tvLobbyUpdate();
       return;
     }
+    if (tvTutKeep(st)) return;
     st.textContent = "";
     tvLive = [];
     tvCd = null;
     var app = T.app;
-    setAcc(app === "menu" ? T.pv && T.pv.g : app);
-    setBg(app === "menu" ? T.pv && T.pv.g : app);
+    var accTv = T.tut ? T.tut.g : app === "menu" ? T.pv && T.pv.g : app;
+    setAcc(accTv);
+    setBg(accTv);
     st.append(h("div", {
-      class: "l-top tvtop" + (app !== "menu" ? " playing" : "")
+      class: "l-top tvtop" + (app !== "menu" ? " playing" : "") + (T.tut ? " ins-top" : "")
     }, h("div", {
       class: "logo",
       style: "font-size:4vh"
@@ -21323,6 +21983,11 @@ Impreza | drętwa | legendarna`
     }), h("b", {
       text: T.code
     })), app === "menu" && T.pv && T.pv.t ? qrBox(T.code, "mini") : null)));
+    if (T.tut) {
+      tvRoundUpdate("menu");
+      st.append(tvTut());
+      return;
+    }
     if (app === "menu") {
       st.append(T.pv && gameById(T.pv.g) ? tvPreview() : tvLobby());
       return;
@@ -24185,8 +24850,9 @@ Impreza | drętwa | legendarna`
   }
   function renderPhoneBody(root, live) {
     if (!isEngine) {
-      setAcc(PT && phoneLive() && PT.app !== "menu" ? PT.app : "");
-      setBg(PT && phoneLive() && PT.app !== "menu" ? PT.app : "");
+      var accId = PT && phoneLive() ? PT.tut ? PT.tut.g : PT.app !== "menu" ? PT.app : "" : "";
+      setAcc(accId);
+      setBg(accId);
     }
     if (!PH.joined) return phoneJoin(root);
     if (!isEngine) root.append(phoneHeader());
@@ -24217,6 +24883,7 @@ Impreza | drętwa | legendarna`
     var g = PT.g || {},
       me = myIdx();
     if (me < 0 && PH.role === "player" && (PT.ros || []).length >= MAX_PLAYERS) return phoneWait(root, "Komplet graczy", `W tej grze jest już ${MAX_PLAYERS} osób · to maksimum. Możesz kibicować przy telewizorze albo dołączyć, gdy ktoś wyjdzie.`);
+    if (PT.tut) return phoneTut(root);
     if(PT.app==="fam")return familyPhone(root,g,me);if (PT.app === "quiz") return phoneQuiz(root, g, me);
     if (PT.app === "cu") return phoneCu(root, g, me);
     if (PT.app === "kzn") return phoneKzn(root, g, me);
