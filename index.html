@@ -1908,6 +1908,38 @@ body[data-acc="pm"] .pcard.pm-note.pm-pr2{gap:8px;padding-top:10px}
 .gz-judge .av{width:26vh;height:26vh}
 .gz-judge small{font-size:3vh;font-weight:800;letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
 .gz-judge h2{margin:0;font-family:var(--display);font-weight:900;font-size:11vh;line-height:1;text-transform:uppercase;color:#fff}
+/* ruletka: koło losuje sędziego, taśma czarną kartę */
+.gz-wheel{display:flex;justify-content:center;align-items:center;gap:5vw}
+.gz-wheel[hidden],.gz-draw[hidden]{display:none}
+.gz-rim{position:relative;flex:none;box-sizing:border-box;width:66vh;height:66vh;border-radius:50%;background:#3a1d10;background:radial-gradient(circle at 50% 50%,#1a0d07 62%,#6b3a1e 66%,#3a1d10 70%);box-shadow:0 0 0 .5vh #e8c56a,0 2.4vh 7vh #000c}
+.gz-disc,.gz-ball{position:absolute;top:0;right:0;bottom:0;left:0;will-change:transform}
+.gz-disc svg{display:block;width:100%;height:100%}
+.gz-disc > i{position:absolute;top:0;bottom:0;left:50%;width:0}
+.gz-disc > i .av{position:absolute;top:12.5%;left:-4.3vh;width:8.6vh;height:8.6vh}
+.gz-rim.many .gz-disc > i .av{top:13.5%;left:-3.1vh;width:6.2vh;height:6.2vh}
+.gz-ball i{position:absolute;left:50%;top:1.2%;width:3vh;height:3vh;margin-left:-1.5vh;border-radius:50%;background:#fff;background:radial-gradient(circle at 35% 30%,#fff 30%,#b9bcc8);box-shadow:0 .4vh 1vh #000b}
+.gz-hub{position:absolute;left:50%;top:50%;display:grid;place-items:center;width:22vh;height:22vh;margin:-11vh 0 0 -11vh}
+.gz-hub b{font-family:var(--display);font-weight:900;font-size:13vh;line-height:1;color:#e8c56a}
+.gz-hub .av{display:none;width:18vh;height:18vh}
+.gz-wheel.done .gz-hub b{display:none}
+.gz-wheel.done .gz-hub .av{display:block;animation:pop .35s ease-out backwards}
+.gz-wheel .gz-judge{justify-items:start;text-align:left;width:38vw}
+.gz-wheel .gz-judge h2{font-size:9vh;overflow-wrap:anywhere}
+.gz-wheel .got,.gz-wheel.done .ask{display:none}
+.gz-wheel.done .got{display:block;animation:pop .35s ease-out backwards}
+.gz-draw{display:grid;justify-items:center;grid-gap:5vh;gap:5vh;min-width:0}
+.gz-by{display:flex;align-items:center;gap:1vw;font-size:3.4vh;font-weight:800;color:var(--muted)}
+.gz-by .av{width:8vh;height:8vh}
+.gz-by b{font-family:var(--display);font-size:5vh;text-transform:uppercase;color:#fff}
+.gz-reel{position:relative;width:100%;height:56vh;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}
+.gz-reel::before,.gz-reel::after{content:"";position:absolute;z-index:2;left:50%;margin-left:-2vh;border:2vh solid transparent}
+.gz-reel::before{top:0;border-bottom-width:0;border-top:3.4vh solid var(--amber)}
+.gz-reel::after{bottom:0;border-top-width:0;border-bottom:3.4vh solid var(--amber)}
+.gz-tape{position:absolute;left:50%;top:6vh;display:flex;will-change:transform}
+.gz-tape .gz-bk{width:36vh;height:44vh;min-height:0;margin-right:2vh;padding:2.8vh 2.6vh 2vh;box-shadow:none;transition:opacity .3s,transform .3s}
+.gz-tape .gz-bk p{font-size:3.1vh}
+.gz-draw.done .gz-bk{opacity:.22}
+.gz-draw.done .gz-bk.hit{opacity:1;transform:scale(1.07);border-color:var(--g1);box-shadow:0 0 6vh -1vh var(--g1)}
 .gz-winner{display:grid;justify-items:center;grid-gap:2.4vh;gap:2.4vh}
 .gz-winner .gz-bk{width:calc(56vh * var(--z,1));min-height:calc(48vh * var(--z,1))}
 .gz-winner .gz-bk p{font-size:calc(4.6vh * var(--z,1))}
@@ -5051,10 +5083,10 @@ function fmDrawPhone(root,g,i){
     id: "gz",
     name: "Karty bez cenzury",
     av: 15,
-    desc: "Sędzia odkrywa czarną kartę, a reszta zagrywa z telefonu najgorszą białą, jaką ma na ręce. Najlepsza zgarnia punkt. Wulgarnie i tylko dla dorosłych.",
-    meta: "3-12 graczy · każdy na siebie · 18+",
+    desc: "Sędzia odkrywa czarną kartę, a reszta zagrywa z telefonu najgorszą białą, jaką ma na ręce. Najlepsza zgarnia punkt. W ustawieniach wybierasz karty 18+ albo z cenzurą.",
+    meta: "3-12 graczy · każdy na siebie · 18+ albo z cenzurą",
     adult: true,
-    tag: "Tylko dla dorosłych",
+    tag: "18+ albo z cenzurą",
     badge: "3-12",
     bg: "___",
     min: 3,
@@ -9783,7 +9815,8 @@ Impreza | drętwa | legendarna`
       gt: 30
     },
     gz: {
-      goal: 5,
+      adult: true,   // false = talia z cenzurą
+      goal: 0,   // 0 = Auto (gzGoal)
       rt: 60,
       all: false,
       rando: false,
@@ -11594,7 +11627,7 @@ Impreza | drętwa | legendarna`
     if (id === "kzn") return [`pakiet: ${packName(C.kzn, c.pack)}`, `${c.count} ${plural(c.count, "pytanie", "pytania", "pytań")}`];
     if (id === "mys") return [`karty: ${c.pack === "all" ? "mieszane" : packName(C.mys, c.pack).split(" (")[0].toLowerCase()}`, `każdy telepatą ${c.mult}×`, `podpowiedź: ${c.ht ? c.ht + " s" : "bez limitu"}`, `odpowiedź: ${c.gt ? c.gt + " s" : "bez limitu"}`];
     if (id === "gz") {
-      return [`gra do ${c.goal} pkt`, `${c.rt} s na zagranie`, c.all ? "głosują wszyscy" : "wybiera sędzia", "18+"];
+      return [`gra do ${gzGoal(c.goal, _S.roster.length)} pkt`, `${c.rt} s na zagranie`, c.all ? "głosują wszyscy" : "wybiera sędzia", c.adult ? "treści 18+" : "z cenzurą"];
     }
     if (id === "pm") {
       var pmn = pmMode() === "wl" && c.fix ? ((c.sel || []).length || c.n) : c.n;
@@ -12259,8 +12292,9 @@ Impreza | drętwa | legendarna`
       })));
       notes.push("Każdy ma 10 białych kart. Do niektórych czarnych zagrywa się dwie, w kolejności zaznaczenia. Po rundzie ręka uzupełnia się do 10.",
         "Gdy sędzia nie wybierze na czas albo straci telefon, decyduje głosowanie wszystkich.");
-      groups.push(sgroup("Rozgrywka", null, h("div", {class: "sgroup-pad"},
-        h("small", {class: "hint", text: "Gra do ilu czarnych kart"}), segG("goal", [[3, "3"], [5, "5"], [7, "7"], [10, "10"]]),
+      groups.push(sgroup(null, null, srow("Treści 18+", toggleSw("gzAdult", cfg.adult, v => { cfg.adult = v; changed(); }), cfg.adult ? "bez cenzury: wulgarnie i o seksie" : "z cenzurą: bez wulgaryzmów, seksu i alkoholu")),
+      sgroup("Rozgrywka", null, h("div", {class: "sgroup-pad"},
+        h("small", {class: "hint", text: "Gra do ilu czarnych kart"}), segG("goal", [[0, `Auto (${gzGoal(0, n)})`], [3, "3"], [5, "5"], [7, "7"], [10, "10"]]),
         h("small", {class: "hint", text: "Czas na zagranie"}), segG("rt", [[45, "45 s"], [60, "60 s"], [90, "90 s"]]),
         h("small", {class: "hint", text: "Kto wybiera najlepszą kartę"}), segG("all", [[false, "Sędzia"], [true, "Wszyscy"]]))),
       sgroup("Zasady domowe", null, srow("Ślepy los", toggleSw("gzRando", cfg.rando, v => cfg.rando = v), "co rundę gra też losowa karta ze stosu"),
@@ -19006,32 +19040,43 @@ Impreza | drętwa | legendarna`
   pmLoadConf();
 
   /* =====================================================================
-     KARTY BEZ CENZURY (18+) - czarna karta z pytaniem, białe karty z ręki
+     KARTY BEZ CENZURY - czarna karta z pytaniem, białe karty z ręki
      Rundę prowadzi sędzia (rola przechodzi po kolei): odkrywa karty i wybiera
      najlepszą. Ręce idą do telefonów prywatnie, nigdy we wspólnym stanie gry.
-     Treści: gz/karty.json. Id gry to nadal „gz”.
+     Treści: gz/karty.json, osobno talia 18+ i talia z cenzurą (cfg.gz.adult,
+     wybór obowiązuje od startu gry: z.mild). Id gry to nadal „gz”.
      ===================================================================== */
   const GZ_DEF = {czarne:["Co rozjebało mi weekend?", "Sekret udanego związku? ___.", "Na moim nagrobku będzie napisane: „___”.", "Oczekiwania: ___. Rzeczywistość: ___."],
-    biale:["goły dziadek w sandałach", "wściekły bóbr z zasadami", "wielkie nic", "komornik z poczuciem humoru", "zimna deska", "kac moralny do środy", "teściowa w kapciach", "jebany gołąb"]};
+    biale:["goły dziadek w sandałach", "wściekły bóbr z zasadami", "wielkie nic", "komornik z poczuciem humoru", "zimna deska", "kac moralny do środy", "teściowa w kapciach", "jebany gołąb"],
+    lagodne:{czarne:["Co obudziło całe osiedle?", "Nowy smak chipsów: ___.", "Moja autobiografia: „___”.", "Oczekiwania: ___. Rzeczywistość: ___."],
+      biale:["wściekły bóbr z zasadami", "wielkie nic", "komornik z poczuciem humoru", "zimna deska", "poniedziałek", "lama w windzie", "brak zasięgu", "ostatni pieróg"]}};
   let GZC = GZ_DEF;
   function gzLoadConf(){
     try {
       fetch("gz/karty.json", {cache:"no-store"}).then(r => r.ok ? r.json() : null).then(j => {
         if (!j || typeof j !== "object") return;
         const arr = (a, max) => Array.isArray(a) ? [...new Set(a.map(x => String(x == null ? "" : x).replace(/\s+/g, " ").trim().slice(0, max)).filter(Boolean))] : [];
-        const czarne = arr(j.czarne, 140).filter(x => x.split("___").length <= 3), biale = arr(j.biale, 80).filter(x => !x.includes("___"));
-        if (czarne.length && biale.length >= 200) GZC = {czarne, biale};   // 12 graczy trzyma na rękach 120 kart
+        const talia = (c, b, def) => {
+          const czarne = arr(c, 140).filter(x => x.split("___").length <= 3), biale = arr(b, 80).filter(x => !x.includes("___"));
+          return czarne.length && biale.length >= 200 ? {czarne, biale} : def;   // 12 graczy trzyma na rękach 120 kart
+        };
+        GZC = Object.assign({}, talia(j.czarne, j.biale, GZ_DEF), {lagodne:talia(j.czarneLagodne, j.bialeLagodne, GZ_DEF.lagodne)});
       }).catch(() => {});
     } catch(e){}
   }
-  const GZ_HAND = 10, GZ_ROUND_MS = 4000, GZ_READ_MS = 20000, GZ_AUTO_MS = 5000, GZ_JUDGE_MS = 60000, GZ_VOTE_MS = 40000, GZ_WIN_MS = 9000;
+  const GZ_HAND = 10, GZ_READ_MS = 20000, GZ_AUTO_MS = 5000, GZ_JUDGE_MS = 60000, GZ_VOTE_MS = 40000, GZ_WIN_MS = 9000;
+  // Początek rundy to ruletka na TV: w pierwszej koło losuje sędziego, a w każdej taśma losuje czarną kartę. Czasy w ms od początku etapu.
+  const gzSpin = (rn, jd) => {
+    const wheel = rn === 1 && jd >= 0, from = 1300, got = from + 3800, card = wheel ? got + 1700 : from, end = card + 3600;
+    return {wheel, from, got, card, end, ms:end + 1300};
+  };
   const GZ_ACT = ["play", "read", "judge", "vote"], GZ_CLOCK = ["play", "judge", "vote"];
   const gzKey = () => { const z = _S.gz; return z.key + ":" + z.rn + ":" + z.phase + ":" + z.sh; };
   const gzGaps = b => Math.max(1, String(b || "").split("___").length - 1);   // pytanie bez luki: jedna biała karta
   const gzId = s => { let x = 5381; for (let i = 0; i < s.length; i++) x = (x * 33 + s.charCodeAt(i)) >>> 0; return x.toString(36); };
   // karta ze stosu; gdy stos się skończy, wtasowujemy odrzucone (bez tych, które ktoś trzyma)
   function gzDraw(kind){
-    const z = _S.gz, all = GZC[kind], u = kind === "czarne" ? "ub" : "uw";
+    const z = _S.gz, all = (z.mild ? GZC.lagodne : GZC)[kind], u = kind === "czarne" ? "ub" : "uw";
     let pool = all.filter(x => !z[u].includes(gzId(x)));
     if (!pool.length){
       const held = kind === "biale" ? Object.keys(z.hands).reduce((a, i) => a.concat(z.hands[i]), []) : [z.black];
@@ -19042,12 +19087,14 @@ Impreza | drętwa | legendarna`
   function gzDeal(){ const z = _S.gz; _S.roster.forEach((_, i) => { const h = z.hands[i] = z.hands[i] || []; while (h.length < GZ_HAND) h.push(gzDraw("biale")); }); }
   function gzBoard(){ const p = (_S.gz && _S.gz.pts) || {}; return _S.roster.map((_, i) => [i, p[i] || 0]).sort((a, b) => b[1] - a[1] || a[0] - b[0]); }
   const gzLive = () => [...phoneIdxSet()].filter(i => _S.roster[i]);
+  // „Auto”: cel zależny od liczby graczy, żeby partia trwała około 15-30 minut także w 12 osób
+  const gzGoal = (v, n) => int(v, 0) > 0 ? Math.min(15, int(v, 0)) : n <= 4 ? 7 : n <= 6 ? 5 : n <= 8 ? 4 : 3;
   function gzStart(){
     const c = _S.cfg.gz, n = _S.roster.length;
     if (n < 3 || n > SOLO_MAX) return;
-    _S.gz = {phase:"round", key:Math.random().toString(36).slice(2, 7), rn:0, jd:-1, sh:0, goal:Math.max(1, Math.min(15, int(c.goal, 5))), all:!!c.all,
-      hands:{}, plays:{}, order:[], vote:{}, sw:{}, pts:{}, gain:{}, ub:[], uw:[], black:"", res:null, rid:0, t:GZ_ROUND_MS, run:true};
-    gzNewRound(); newBattle(); cue("gamestart"); changed();
+    _S.gz = {phase:"round", key:Math.random().toString(36).slice(2, 7), rn:0, jd:-1, sh:0, goal:gzGoal(c.goal, n), all:!!c.all, mild:!c.adult,
+      hands:{}, plays:{}, order:[], vote:{}, sw:{}, pts:{}, gain:{}, ub:[], uw:[], black:"", res:null, rid:0, t:0, run:true};
+    gzNewRound(); _S.gz.t = gzSpin(1, _S.gz.jd).ms; newBattle(); cue("gamestart"); changed();
   }
   function gzNewRound(){
     const z = _S.gz, n = _S.roster.length;
@@ -19088,7 +19135,7 @@ Impreza | drętwa | legendarna`
   function gzAfterWin(){
     const z = _S.gz;
     if (gzBoard().some(x => x[1] >= z.goal)){ z.phase = "final"; z.run = false; z.rid++; cue("champion", 600); changed(); return; }
-    gzNewRound(); gzPhase("round", GZ_ROUND_MS);
+    gzNewRound(); gzPhase("round", gzSpin(z.rn, z.jd).ms);
   }
   // pominięcie bieżącego etapu (prowadzący / menu ☰ / Enter)
   function gzSkip(){ const z = _S.gz; if (z && z.run) z.t = 0; }
@@ -19136,10 +19183,10 @@ Impreza | drętwa | legendarna`
   function gzPayload(){
     const z = _S.gz, ph = z && z.phase;
     if (!ph || ph === "setup" || !z.hands) return {ph:"setup"};
-    if (ph === "final") return {ph, lb:gzBoard().slice(0, 12)};
-    const keys = o => Object.keys(o).map(Number), g = {ph, k:gzKey(), t:Math.round(z.t || 0), run:!!z.run, rid:z.rid, rn:z.rn, goal:z.goal, jd:z.jd, late:z.late ? 1 : 0,
+    if (ph === "final") return {ph, cz:z.mild ? 1 : 0, lb:gzBoard().slice(0, 12)};
+    const keys = o => Object.keys(o).map(Number), g = {ph, k:gzKey(), t:Math.round(z.t || 0), run:!!z.run, rid:z.rid, rn:z.rn, goal:z.goal, jd:z.jd, cz:z.mild ? 1 : 0, late:z.late ? 1 : 0,
       lb:gzBoard().slice(0, 12).map(([i, p]) => [i, p, z.gain[i] || 0])};
-    if (ph !== "round") g.bk = z.black;
+    g.bk = z.black;
     if (ph === "play") g.dn = keys(z.plays);
     if (ph === "vote") g.dn = keys(z.vote);
     if (ph === "read"){ g.n = z.order.length; g.sh = z.sh; g.cur = z.plays[z.order[z.sh - 1]]; }
@@ -19194,13 +19241,13 @@ Impreza | drętwa | legendarna`
   const gzBig = s => s.replace(/^„?./, x => x.toUpperCase());
   function gzBlack(p, fills, cls){
     const f = Array.isArray(fills) ? fills : [], parts = String(p || "").split("___"), el = h("p", {});
-    const put = (s, before) => {
-      let x = String(s || ""); if (/„$/.test(before)) x = x.replace(/[„”]/g, "");   // bez cudzysłowu w cudzysłowie
+    const put = (s, before, all) => {
+      let x = String(s || ""); if (all.lastIndexOf("„") > all.lastIndexOf("”")) x = x.replace(/[„”]/g, "");   // bez cudzysłowu w cudzysłowie
       return !before || /[.?!] $/.test(before) || /„$/.test(before) ? gzBig(x) : x;
     };
     if (parts.length === 1){ el.append(parts[0]); if (f[0]) el.append(h("br", {}), h("mark", {class:"fill", text:gzBig(f[0])})); }
-    else parts.forEach((s, i) => { el.append(s); if (i < parts.length - 1) el.append(h("mark", f[i] ? {class:"fill", text:put(f[i], s)} : {text:"\u00a0"})); });
-    return h("div", {class:"gz-bk" + (cls ? " " + cls : "")}, el, h("small", gzGaps(p) > 1 ? {text:"Zagraj 2 karty"} : {class:"zw", text:"Bez cenzury"}));
+    else parts.forEach((s, i) => { el.append(s); if (i < parts.length - 1) el.append(h("mark", f[i] ? {class:"fill", text:put(f[i], s, parts.slice(0, i + 1).join(""))} : {text:"\u00a0"})); });
+    return h("div", {class:"gz-bk" + (cls ? " " + cls : "")}, el, h("small", gzGaps(p) > 1 ? {text:"Zagraj 2 karty"} : {class:"zw", text:((T || PT || {}).g || {}).cz ? "Z cenzurą" : "Bez cenzury"}));
   }
   const gzWhite = (texts, cls) => h("div", {class:"gz-wh" + (cls ? " " + cls : "")}, (Array.isArray(texts) ? texts : []).map(t => h("p", {text:gzBig(String(t))})));
   /* ---- KARTY BEZ CENZURY: TV ---- */
@@ -19209,6 +19256,65 @@ Impreza | drętwa | legendarna`
     const over = () => box.lastElementChild.getBoundingClientRect().bottom - box.firstElementChild.getBoundingClientRect().top > box.clientHeight + 1
       || el.lastElementChild.getBoundingClientRect().right > box.getBoundingClientRect().right + 1;   // ekrany 4:3 i 5:4
     for (let z = 95; z >= 45 && over(); z -= 5) el.style.setProperty("--z", String(z / 100));
+  }
+  // krótki stuk kulki albo karty o wskaźnik
+  function gzClack(loud){
+    const A = AUc(); if (!started || !audio || !sfxGain || !A.s || !A.sv || document.hidden) return;
+    try {
+      const o = audio.createOscillator(), e = audio.createGain(), at = audio.currentTime;
+      o.type = "triangle"; o.frequency.setValueAtTime(loud ? 1500 : 1150, at); o.frequency.exponentialRampToValueAtTime(260, at + .045);
+      e.gain.setValueAtTime(loud ? .5 : .28, at); e.gain.exponentialRampToValueAtTime(.001, at + .06);
+      o.connect(e); e.connect(sfxGain); o.start(at); o.stop(at + .07);
+    } catch(e){}
+  }
+  // Wynik zna już silnik gry, tu tylko go pokazujemy. Położenie liczymy z czasu etapu, więc przebudowa ekranu niczego nie cofa.
+  function gzRoulette(box, g, jd, judge){
+    const plan = gzSpin(int(g.rn, 1), judge ? jd : -1), n = T.ros.length, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let seed = parseInt(gzId(String(g.k)), 36) || 1;
+    const rnd = () => (seed = (seed * 16807 + 11) % 2147483647) / 2147483647, out = (k, p) => 1 - Math.pow(1 - k, p);
+    const part = (t, a, b) => t < a ? 0 : still ? 1 : Math.min(1, (t - a) / (b - a));
+    // koło: każdy gracz ma tyle samo pól, a pól jest parzyście, żeby czerwone i czarne szły na zmianę
+    let wheel = null, disc, ball, turn, seg;
+    if (plan.wheel){
+      let m = 1; while (n * m < 10 || n * m % 2) m++;
+      const all = n * m, hit = jd + n * Math.floor(rnd() * m); seg = 360 / all; turn = -hit * seg + (rnd() - .5) * seg * .2;
+      const xy = (a, r) => `${(r * Math.sin(a * Math.PI / 180)).toFixed(2)} ${(-r * Math.cos(a * Math.PI / 180)).toFixed(2)}`;
+      disc = h("div", {class:"gz-disc"});
+      disc.innerHTML = `<svg viewBox="-100 -100 200 200" aria-hidden="true">${Array.from({length:all}, (_, i) => `<path d="M0 0L${xy((i - .5) * seg, 86)}A86 86 0 0 1 ${xy((i + .5) * seg, 86)}Z" fill="${i % 2 ? "#17171b" : "#c4142c"}" stroke="#e8c56a" stroke-width=".9"/>`).join("")}<circle r="38" fill="#0c0c0f" stroke="#e8c56a" stroke-width="1.6"/></svg>`;
+      for (let i = 0; i < all; i++) disc.append(h("i", {style:`transform:rotate(${(i * seg).toFixed(2)}deg)`}, avEl(tvAv(i % n))));
+      ball = h("div", {class:"gz-ball"}, h("i", {}));
+      wheel = h("div", {class:"gz-wheel"}, h("div", {class:"gz-rim" + (all > 16 ? " many" : "")}, disc, ball, h("div", {class:"gz-hub"}, h("b", {text:"?"}), avEl(tvAv(jd)))),
+        h("div", {class:"gz-judge"}, h("small", {text:"Sędziuje"}), h("h2", {class:"ask", text:"Kto to będzie?"}), h("h2", {class:"got", style:`color:${pcol(jd)};font-size:${Math.min(9, 105 / Math.max(1, judge.length)).toFixed(1)}vh`, text:judge})));
+      box.append(wheel);
+    }
+    // taśma czarnych kart: obok wylosowanej lecą przypadkowe z tej samej talii
+    const AT = 30, pool = (g.cz ? GZC.lagodne : GZC).czarne.filter(x => x !== g.bk), slip = (rnd() - .5) * .6;
+    const tape = h("div", {class:"gz-tape"}, Array.from({length:AT + 5}, (_, i) => gzBlack(i === AT || !pool.length ? g.bk : pool[Math.floor(rnd() * pool.length)])));
+    const reel = h("div", {class:"gz-draw"}, h("div", {class:"gz-by"}, judge ? avEl(tvAv(jd)) : null, h("span", {text:judge ? "Sędziuje" : "Bez sędziego:"}), h("b", {style:judge ? `color:${pcol(jd)}` : "", text:judge || "wybieracie wszyscy"})),
+      h("div", {class:"gz-reel"}, tape));
+    box.append(reel);
+    let last = null, max = 0;
+    const clack = at => { if (last !== null && at !== last) gzClack(); last = at; };
+    const step = () => {
+      if (!box.isConnected) return;
+      const t = max = Math.max(max, plan.ms - liveMs()), onWheel = !!wheel && t < plan.card;
+      if (wheel) wheel.hidden = !onWheel;
+      reel.hidden = onWheel;
+      if (onWheel){
+        const k = part(t, plan.from, plan.got), a = turn - 1800 * (1 - out(k, 3.2)), b = 2520 * (1 - out(k, 2.6)), drop = Math.max(0, Math.min(1, (k - .6) / .3));
+        disc.style.transform = `rotate(${a.toFixed(2)}deg)`; ball.style.transform = `rotate(${b.toFixed(2)}deg)`;
+        ball.firstChild.style.top = (1.2 + 5.2 * drop + (drop < 1 ? Math.abs(Math.sin(drop * 9)) * -1.6 * drop : 0)).toFixed(2) + "%";
+        clack(Math.round(-a / seg));
+        if (k >= 1 && !wheel.classList.contains("done")){ wheel.classList.add("done"); if (t < plan.got + 400) sfx("choose"); }
+      } else {
+        const k = part(t, plan.card, plan.end), x = 2 + (AT - 2 + slip) * out(Math.min(1, k / .9), 3.4) - (k > .9 ? slip * out((k - .9) / .1, 2) : 0);
+        tape.style.transform = `translateX(${(-x * 38 - 18).toFixed(2)}vh)`;
+        clack(Math.round(x));
+        if (k >= 1 && !reel.classList.contains("done")){ reel.classList.add("done"); tape.children[AT].classList.add("hit"); if (t < plan.end + 400) gzClack(true); }
+      }
+      if (t < plan.ms) requestAnimationFrame(step);
+    };
+    step();
   }
   function tvGz(st){
     const g = T.g || {}, ph = g.ph;
@@ -19221,13 +19327,12 @@ Impreza | drętwa | legendarna`
     }
     const jd = int(g.jd, -1), judge = T.ros[jd] ? tvName(jd) : "", dn = (Array.isArray(g.dn) ? g.dn : []).map(Number);
     const who = i => [avEl(tvAv(i)), h("b", {style:`color:${pcol(i)}`, text:tvName(i)})];
-    const info = {round:"Nowa runda", play:"Zagrywacie karty", read:judge && !g.late ? `Czyta ${judge}` : "Odkrywamy karty", judge:`Wybiera ${judge}`, vote:"Głosujecie", win:"Czarna karta wędruje do…"}[ph] || "";
+    const info = {round:"Losowanie", play:"Zagrywacie karty", read:judge && !g.late ? `Czyta ${judge}` : "Odkrywamy karty", judge:`Wybiera ${judge}`, vote:"Głosujecie", win:"Czarna karta wędruje do…"}[ph] || "";
     const main = tvGame(st, {info, sub:`Runda ${int(g.rn, 1)} · gra do ${int(g.goal, 5)} ${plural(int(g.goal, 5), "punktu", "punktów", "punktów")}`, clock:GZ_CLOCK.includes(ph) && g.run ? {get:liveMs, run:true} : null,
       side:ph === "win" && !(Array.isArray(g.win) && g.win.length > 2) ? tvSideTable("Czarne karty", lb.slice(0, 9).map(x => [int(x[0], 0), int(x[1], 0), String(int(x[1], 0)), "", int(x[2], 0) > 0, ""])) : null});
     const box = h("div", {class:"gz"}); main.append(box);
     if (ph === "round"){
-      box.append(h("div", {class:"gz-judge"}, judge ? avEl(tvAv(jd)) : null, h("small", {text:judge ? "Sędziuje" : "Bez sędziego"}), h("h2", {text:judge || "Wybieracie wszyscy"})));
-      return;
+      gzRoulette(box, g, jd, judge); return;
     }
     if (ph === "play"){
       box.append(h("div", {class:"gz-row"}, gzBlack(g.bk), h("div", {class:"gz-seats"}, T.ros.map((_, i) => i === jd ? null :
@@ -19278,6 +19383,7 @@ Impreza | drętwa | legendarna`
     const place = my ? lb.findIndex(x => int(x[1], 0) === int(my[1], 0)) + 1 : 0, ptsTxt = my ? `${int(my[1], 0)} pkt · ${place}. miejsce` : "";
     if (ph === "final") return phoneWait(root, place === 1 && int(my[1], 0) > 0 ? "Wygrywasz!" : "Koniec gry", ptsTxt);
     const k = String(g.k || ""), jd = int(g.jd, -1), judging = jd === me, jn = (PT.ros[jd] || [""])[0];
+    if (ph === "round" && jn && int(g.rn, 1) === 1) return phoneWait(root, "Losujemy sędziego", "Patrz na telewizor.");   // nie zdradzamy wyniku przed ruletką
     if (ph === "round") return phoneWait(root, judging ? "Sędziujesz!" : `Runda ${int(g.rn, 1)}`, judging ? "Reszta zagrywa, a ty odkrywasz i wybierasz." : jn ? `Sędziuje ${jn}` : "Najlepszą kartę wybiorą wszyscy.");
     if (ph === "win"){
       const w = (Array.isArray(g.win) ? g.win : []).filter(Array.isArray), mineWon = w.some(x => int(x[0], -1) === me), a = w.length ? int(w[0][0], -1) : -2;
@@ -21206,7 +21312,7 @@ Impreza | drętwa | legendarna`
       text: "PL"
     })), app !== "menu" ? h("span", {
       class: "gchip",
-      text: gameById(app).name + (app === "floor" && T.d && ["ready", "countdown", "duel", "result"].includes(T.ph) ? " · Pojedynek" : "")
+      text: (app === "gz" && T.g && T.g.cz ? "Karty z cenzurą" : gameById(app).name) + (app === "floor" && T.d && ["ready", "countdown", "duel", "result"].includes(T.ph) ? " · Pojedynek" : "")
     }) : null, h("div", {
       class: "l-codewrap"
     }, h("div", {
@@ -21352,7 +21458,7 @@ Impreza | drętwa | legendarna`
     if (app === "quiz" && (ph === "q" || ph === "reveal")) return ["q" + g.qi, `Pytanie ${int(g.qi, 1)}`, `z ${int(g.qn, 1)}`];
     if (app === "kzn" && ph && ph !== "setup" && ph !== "final") return ["k" + g.qi, `Pytanie ${int(g.qi, 1)}`, `z ${int(g.qn, 1)}`];
     if (app === "mys" && ph && ph !== "setup" && ph !== "final") return ["m" + g.r, `Runda ${int(g.r, 1)}`, int(g.tp, -1) >= 0 ? `telepata: ${tvName(int(g.tp, 0))}` : ""];
-    if (app === "gz" && ph === "round") return ["z" + g.rn, `Runda ${int(g.rn, 1)}`, T.ros[int(g.jd, -1)] ? `Sędziuje ${tvName(int(g.jd, -1))}` : "Głosują wszyscy"];
+    if (app === "gz" && ph === "round") return ["z" + g.rn, `Runda ${int(g.rn, 1)}`, !T.ros[int(g.jd, -1)] ? "Głosują wszyscy" : int(g.rn, 1) === 1 ? "Losujemy sędziego" : `Sędziuje ${tvName(int(g.jd, -1))}`];
     if (app === "pm" && ph === "draw") return ["p" + g.r, `Wydanie nr ${int(g.r, 1)}`, `z ${int(g.rn, 1)}`];
     if (app === "ank" && ph === "q") return ["a" + g.qi, `Pytanie ${int(g.qi, 1)}`, `z ${int(g.qn, 1)}`];
     if (app === "kal" && ph && ph !== "setup" && ph !== "final") return ["t" + g.tn, `Tura ${int(g.tn, 1)}`, (T.tm[int(g.team, 0) ? 1 : 0] || [""])[0]];

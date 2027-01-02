@@ -131,7 +131,7 @@ async function advance(ms) {
   a.__wmg.S().roster.push({name:"Bot",av:1,bot:true});
   a.probe.cards();
   a.__wmg.S().gz.jd=2;
-  await advance(5500);
+  await advance(13000);
   const z=a.__wmg.S().gz, mine=b.probe.priv().gz;
   assert.equal(z.phase,"play");
   assert.deepEqual([...mine.h],[...z.hands[1]]);

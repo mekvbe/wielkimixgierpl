@@ -7,10 +7,15 @@ const read = p => fs.readFileSync(p, "utf8");
 // Talia: najwyżej dwie luki, bez powtórek, dość kart na 12 rąk po 10.
 const deck = JSON.parse(read("gz/karty.json"));
 const gaps = s => s.split("___").length - 1;
-for (const s of deck.czarne) assert.ok(gaps(s) <= 2 && s.length <= 140, s);
-for (const s of deck.biale) assert.ok(!gaps(s) && s.length <= 80, s);
-for (const k of ["czarne", "biale"]) assert.equal(new Set(deck[k].map(x => x.toLowerCase())).size, deck[k].length, "powtórki: " + k);
+for (const s of [...deck.czarne, ...deck.czarneLagodne]) assert.ok(gaps(s) <= 2 && s.length <= 140, s);
+for (const s of [...deck.biale, ...deck.bialeLagodne]) assert.ok(!gaps(s) && s.length <= 80, s);
+for (const k of ["czarne", "biale", "czarneLagodne", "bialeLagodne"]) assert.equal(new Set(deck[k].map(x => x.toLowerCase())).size, deck[k].length, "powtórki: " + k);
 assert.ok(deck.biale.length >= 200 && deck.czarne.length >= 50 && deck.czarne.some(x => gaps(x) === 2));
+assert.ok(deck.bialeLagodne.length >= 200 && deck.czarneLagodne.length >= 50 && deck.czarneLagodne.some(x => gaps(x) === 2));
+// Talia z cenzurą: bez wulgaryzmów, seksu, alkoholu i narkotyków.
+const BRZYDKIE = /kurw|jeb|pierd|chuj|cip[aąeęy]|fiut|kutas|dup[aąęyi]|cyck|suty?k|sra[ćjł]|sracz|gówn|rzyg|szcza|kib[el]l|ruch[au]j|seks|sex|orgazm|orgi|erekcj|wzwód|porno|nudes|dildo|wibrator|kondom|masturb|łechtacz|penis|jądr|string|striptiz|burdel|nago|goł[aąey]|wódk|bimber|bimbr|piw[oaku]|promil|flaszk|drink|wina?\b|pijan|kac[ae]?\b|zioło|dopalacz|narkot|viagr/i;
+for (const s of [...deck.czarneLagodne, ...deck.bialeLagodne]) assert.ok(!BRZYDKIE.test(s), "za ostre do talii z cenzurą: " + s);
+assert.ok(deck.biale.filter(s => BRZYDKIE.test(s)).length > 80);
 
 let time = 1700000000000;
 const timers = [], storage = new Map(), noop = () => {};
@@ -40,7 +45,7 @@ vm.runInContext(html
   .replace("var TEST = false;", "var TEST = true;")
   .replace("\n  route();", `
     renderHost=renderPhone=renderChips=wakeWant=paintLive=()=>{};
-    window.gz={act:gzAct, key:gzKey, board:gzBoard, priv:gzPriv, gaps:gzGaps, id:gzId, deck:()=>GZC, live:gzLive, tick:gzTick, bots:addBots,
+    window.gz={act:gzAct, key:gzKey, board:gzBoard, priv:gzPriv, gaps:gzGaps, id:gzId, deck:()=>GZC, deal:gzDeal, payload:gzPayload, spin:gzSpin, live:gzLive, tick:gzTick, bots:addBots,
       begin(){ _S.app="gz"; gzStart(); }, engine:()=>becomeEngine()};
     route();`), ctx, {filename: "index.js"});
 async function advance(ms, each) {
@@ -136,6 +141,26 @@ async function advance(ms, each) {
   assert.ok(await advance(15 * 60 * 1000, () => S().gz.rn > start && S().gz.phase === "play"));
   const all = Object.values(S().gz.hands).flat();
   assert.equal(all.length, 120); assert.equal(new Set(all).size, 120, "powtórki po przetasowaniu");
+
+  // „Treści 18+” wyłączone: cała gra tylko z talii z cenzurą, także po przetasowaniu; zmiana w trakcie działa od następnej gry.
+  const mild = new Set([...deck.czarneLagodne, ...deck.bialeLagodne]), only = ok => {
+    const z = S().gz; assert.ok(ok(z.black), z.black); for (const h of Object.values(z.hands)) for (const c of h) assert.ok(ok(c), c);
+  };
+  assert.equal(S().cfg.gz.adult, true);
+  S().cfg.gz.adult = false; G.begin(); assert.equal(S().gz.mild, true); only(x => mild.has(x));
+  S().cfg.gz.adult = true;
+  for (let i = 0; i < 4; i++) { S().gz.hands = {}; G.deal(); only(x => mild.has(x)); }
+  assert.equal(G.payload().cz, 1);
+  const hard = new Set([...deck.czarne, ...deck.biale]); G.begin(); assert.equal(S().gz.mild, false); only(x => hard.has(x)); assert.equal(G.payload().cz, 0);
+
+  // Ruletka: koło tylko w pierwszej rundzie i tylko z sędzią, a etap trwa dokładnie tyle, co animacja.
+  assert.ok(G.spin(1, 0).wheel && !G.spin(2, 0).wheel && !G.spin(1, -1).wheel);
+  for (const p of [G.spin(1, 0), G.spin(2, 0), G.spin(1, -1)]) assert.ok(p.from < p.end && p.card < p.end && p.end < p.ms && (!p.wheel || p.got < p.card));
+  G.begin(); assert.equal(S().gz.t, G.spin(1, S().gz.jd).ms); assert.equal(G.payload().bk, S().gz.black);
+
+  // Cel „Auto” maleje z liczbą graczy.
+  const full = S().roster.slice(); S().cfg.gz.goal = 0;
+  for (const [n, goal] of [[12, 3], [9, 3], [8, 4], [6, 5], [4, 7], [3, 7]]) { S().roster.length = n; G.begin(); assert.equal(S().gz.goal, goal, n + " graczy"); while (S().roster.length < 12) S().roster.push(full[S().roster.length]); }
 
   // Za mało graczy: gra nie startuje.
   S().gz = {phase: "setup"}; S().roster.length = 2; G.begin();
